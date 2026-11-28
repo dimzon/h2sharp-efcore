@@ -325,6 +325,9 @@ EF их не отдаёт генератору, как в апстриме).
    `TPCManyToManyQueryH2Test`, `TPTManyToManyQueryH2Test` и
    `NorthwindKeylessEntitiesQueryH2Test`: 872 passed, 8 skipped. Method-level
    трейты оставлены у 14 кейсов без LATERAL и defining-query-объекта.
+   Снят `BlockedByPort` с четырёх Northwind Include-сьютов и двух
+   no-tracking ManyToMany: 1340 passed, 8 skipped; 40 кейсов без LATERAL
+   остались method-level blocked.
    Закрыто в этом прогоне:
    * `TIME` без точности в H2 2.5 — это `TIME(0)`, поэтому провайдер пишет `time(7)`:
      `TimeOnly`/`LocalTime` переживают round trip.
