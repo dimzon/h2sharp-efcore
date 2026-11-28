@@ -327,6 +327,10 @@ EF их не отдаёт генератору, как в апстриме).
    поэтому `Take(5)` захватывал другую пятёрку по сравнению со стабильной
    in-memory сортировкой EF. В трёх H2-форках добавлен `ThenBy` по первичному
    ключу (`OrderID` / `CustomerID`) — это дефект теста, а не движка.
+   Та же правка применена к no-tracking include-сьютам; они и
+   `QueryExpressionInterceptionH2Test*` сняты с `BlockedByPort`
+   (476 passed в выборке). У первого interception-класса store был общим
+   со вторым — разделён.
    По визе пользователя добавлен контракт `H2ArrayParameterValue` (D-056) с
    явным типом элемента; EF-обёртка `H2EfArrayParameterValue` internal и
    применяется только к неоднозначной форме `byte[]` для `sbyte`-коллекций,

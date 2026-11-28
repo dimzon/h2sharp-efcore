@@ -28,21 +28,19 @@ public abstract class QueryExpressionInterceptionH2TestBase(
         }
     }
 
-    [Trait("Category", "BlockedByPort")]
     public class QueryExpressionInterceptionH2Test(QueryExpressionInterceptionH2Test.InterceptionH2Fixture fixture)
         : QueryExpressionInterceptionH2TestBase(fixture), IClassFixture<QueryExpressionInterceptionH2Test.InterceptionH2Fixture>
     {
         public class InterceptionH2Fixture : InterceptionH2FixtureBase
         {
             protected override string StoreName
-                => "QueryExpressionInterception";
+                => "QueryExpressionInterceptionWithoutDiagnostics";
 
             protected override bool ShouldSubscribeToDiagnosticListener
                 => false;
         }
     }
 
-    [Trait("Category", "BlockedByPort")]
     public class QueryExpressionInterceptionWithDiagnosticsH2Test(
         QueryExpressionInterceptionWithDiagnosticsH2Test.InterceptionH2Fixture fixture)
         : QueryExpressionInterceptionH2TestBase(fixture),
