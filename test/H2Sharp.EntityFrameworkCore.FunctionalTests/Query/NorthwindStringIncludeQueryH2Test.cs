@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore.TestModels.Northwind;
 using Xunit;
 
 namespace H2Sharp.EntityFrameworkCore.Query;
@@ -31,11 +32,20 @@ public class NorthwindStringIncludeQueryH2Test
     public override Task Include_collection_OrderBy_empty_list_does_not_contains(bool async)
         => base.Include_collection_OrderBy_empty_list_does_not_contains(async);
 
-    [ConditionalTheory]
-    [MemberData(nameof(IsAsyncData))]
-    [Trait("Category", "BlockedByPort")]
+    // The upstream sort key ties on many rows; add the primary key as a deterministic tiebreaker.
     public override Task Include_collection_OrderBy_list_contains(bool async)
-        => base.Include_collection_OrderBy_list_contains(async);
+    {
+        var list = new List<string> { "ALFKI" };
+        return AssertQuery(
+            async,
+            ss => ss.Set<Customer>()
+                .Include(c => c.Orders)
+                .Where(c => c.CustomerID.StartsWith("A"))
+                .OrderBy(c => list.Contains(c.CustomerID))
+                .ThenBy(c => c.CustomerID)
+                .Skip(1),
+            elementAsserter: (e, a) => AssertInclude(e, a, new ExpectedInclude<Customer>(c => c.Orders)));
+    }
 
     [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
