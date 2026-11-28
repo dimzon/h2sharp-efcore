@@ -34,6 +34,7 @@ public class H2QueryTranslationPostprocessor : RelationalQueryTranslationPostpro
     {
         var result = base.Process(query);
 
+        result = new H2ApplyFlatteningExpressionVisitor(RelationalDependencies.SqlExpressionFactory).Visit(result);
         result = new H2UnnestPostprocessor().Visit(result);
         result = new H2SetOperationTypingInjector().Visit(result);
 

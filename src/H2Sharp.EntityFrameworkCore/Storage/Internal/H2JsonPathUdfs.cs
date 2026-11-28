@@ -14,19 +14,22 @@ internal static class H2JsonPathUdfs
     internal const string Extract = "____ef_json_extract";
     internal const string Query = "____ef_json_query";
     internal const string ArrayElementsText = "____ef_json_array_elements_text";
+    internal const string JsonEach = "____ef_json_each";
 
     internal static void Register(IH2Extensions extensions)
     {
-        extensions.RegisterUdf<string?, string?, string?>(
+        extensions.RegisterUdf<byte[]?, string?, string?>(
             Extract, (document, segment) => JsonPath.ExtractText(document, segment), deterministic: true);
-        extensions.RegisterUdf<string?, string?, string?>(
+        extensions.RegisterUdf<byte[]?, string?, string?>(
             Query, (document, segment) => JsonPath.QueryJson(document, segment), deterministic: true);
-        extensions.RegisterTableUdf<string?>(ArrayElementsText, JsonPath.ArrayElementsText, deterministic: true);
+        extensions.RegisterTableUdf<byte[]?>(ArrayElementsText, JsonPath.ArrayElementsText, deterministic: true);
+        extensions.RegisterTableUdf<byte[]?, string?>(
+            JsonEach, (document, path) => JsonPath.JsonEach(document, path), deterministic: true);
     }
 
     private static class JsonPath
     {
-        internal static string? ExtractText(string? document, string? segment)
+        internal static string? ExtractText(byte[]? document, string? segment)
         {
             if (document is null || segment is null)
             {
@@ -40,7 +43,7 @@ internal static class H2JsonPathUdfs
                 : value.GetRawText();
         }
 
-        internal static string? QueryJson(string? document, string? segment)
+        internal static string? QueryJson(byte[]? document, string? segment)
         {
             if (document is null || segment is null)
             {
@@ -51,7 +54,31 @@ internal static class H2JsonPathUdfs
             return Select(json.RootElement, segment).GetRawText();
         }
 
-        internal static H2TableUdfResult ArrayElementsText(string? document)
+        internal static H2TableUdfResult JsonEach(byte[]? document, string? path)
+        {
+            H2TableUdfColumn[] columns =
+            [
+                new("key", typeof(int)),
+                new("value", typeof(string))
+            ];
+            if (document is null)
+            {
+                return new H2TableUdfResult(columns, Array.Empty<object?[]>());
+            }
+
+            using JsonDocument json = ParseDocument(document);
+            JsonElement array = Navigate(json.RootElement, path);
+            object?[][] rows = array.EnumerateArray()
+                .Select((element, index) => new object?[]
+                {
+                    index,
+                    element.ValueKind == JsonValueKind.String ? element.GetString() : element.GetRawText()
+                })
+                .ToArray();
+            return new H2TableUdfResult(columns, rows);
+        }
+
+        internal static H2TableUdfResult ArrayElementsText(byte[]? document)
         {
             H2TableUdfColumn[] columns =
             [
@@ -77,9 +104,9 @@ internal static class H2JsonPathUdfs
         // The PG test suites seed JSON with plain string literals, which H2 stores as JSON
         // string scalars. The provider's own writes are documents; unwrap the scalar form so
         // both shapes answer the same EF path.
-        private static JsonDocument ParseDocument(string text)
+        private static JsonDocument ParseDocument(byte[] bytes)
         {
-            JsonDocument document = JsonDocument.Parse(text);
+            JsonDocument document = JsonDocument.Parse(new ReadOnlyMemory<byte>(bytes));
             if (document.RootElement.ValueKind != JsonValueKind.String)
             {
                 return document;
@@ -88,6 +115,48 @@ internal static class H2JsonPathUdfs
             string inner = document.RootElement.GetString()!;
             document.Dispose();
             return JsonDocument.Parse(inner);
+        }
+
+        private static JsonElement Navigate(JsonElement root, string? path)
+        {
+            JsonElement current = root;
+            if (string.IsNullOrEmpty(path) || path == "$")
+            {
+                return current;
+            }
+
+            int position = path[0] == '$' ? 1 : 0;
+            while (position < path.Length)
+            {
+                if (path[position] == '.')
+                {
+                    position++;
+                    int start = position;
+                    while (position < path.Length && path[position] is not ('.' or '['))
+                    {
+                        position++;
+                    }
+
+                    current = current.GetProperty(path[start..position]);
+                }
+                else if (path[position] == '[')
+                {
+                    int start = ++position;
+                    while (position < path.Length && path[position] != ']')
+                    {
+                        position++;
+                    }
+
+                    current = current[int.Parse(path[start..position])];
+                    position++;
+                }
+                else
+                {
+                    position++;
+                }
+            }
+
+            return current;
         }
 
         private static JsonElement Select(JsonElement element, string segment)

@@ -1,4 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
+using System.Text;
+using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using H2Sharp.EntityFrameworkCore.Extensions.Internal;
 using H2Sharp.EntityFrameworkCore.Infrastructure.Internal;
 using H2Sharp.EntityFrameworkCore.Query.Expressions;
@@ -164,13 +167,119 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+#pragma warning disable EF1001 // CreateSelect for JSON-to-table is EF's provider hook.
     protected override ShapedQueryExpression TransformJsonQueryToTable(JsonQueryExpression jsonQueryExpression)
     {
-        // H2 2.5 has no function that turns a JSON document into a table: jsonb_to_recordset and
-        // json_to_recordset are PostgreSQL's.
-        throw new NotSupportedException(
-            "H2 2.5 cannot read a JSON document as a table: the functions jsonb_to_recordset and "
-            + "json_to_recordset are PostgreSQL's.");
+        // H2 has no jsonb_to_recordset, but the provider registers ____ef_json_each. Like SQLite's
+        // json_each, it is a table-valued function whose arguments can bind to the outer row, so
+        // the APPLY around this subquery can be flattened without LATERAL.
+        var entityType = jsonQueryExpression.EntityType;
+        RelationalTypeMapping textMapping = _typeMappingSource.FindMapping(typeof(string))!;
+        RelationalTypeMapping intMapping = _typeMappingSource.FindMapping(typeof(int))!;
+
+        string lastNamed = jsonQueryExpression.Path.LastOrDefault(ps => ps.PropertyName is not null)
+            .PropertyName ?? jsonQueryExpression.JsonColumn.Name;
+        string tableAlias = _queryCompilationContext.SqlAliasManager.GenerateTableAlias(lastNamed);
+        var jsonEach = new H2TableValuedFunctionExpression(
+            tableAlias,
+            H2JsonPathUdfs.JsonEach,
+            [
+                jsonQueryExpression.JsonColumn,
+                _sqlExpressionFactory.Constant(RenderPath(jsonQueryExpression.Path), textMapping)
+            ],
+            [new H2TableValuedFunctionExpression.ColumnInfo("key"), new H2TableValuedFunctionExpression.ColumnInfo("value")],
+            withOrdinality: false);
+
+        SelectExpression selectExpression = CreateSelect(jsonQueryExpression, jsonEach, "key", typeof(int), intMapping);
+        selectExpression.AppendOrdering(
+            new OrderingExpression(
+                selectExpression.CreateColumnExpression(jsonEach, "key", typeof(int), intMapping, columnNullable: false),
+                ascending: true));
+
+        var jsonColumn = selectExpression.CreateColumnExpression(
+            jsonEach, "value", typeof(string), textMapping, columnNullable: true);
+        var projections = new Dictionary<ProjectionMember, Expression>();
+
+        foreach (IProperty property in entityType.GetPropertiesInHierarchy())
+        {
+            if (property.GetJsonPropertyName() is string jsonPropertyName)
+            {
+                ProjectionMember member = new ProjectionMember().Append(new H2FakeMemberInfo(jsonPropertyName));
+                projections[member] = new JsonScalarExpression(
+                    jsonColumn,
+                    [new PathSegment(jsonPropertyName)],
+                    property.ClrType.UnwrapNullableType(),
+                    property.GetRelationalTypeMapping(),
+                    property.IsNullable);
+            }
+        }
+
+        foreach (INavigation navigation in entityType.GetNavigationsInHierarchy()
+                     .Where(n => n.ForeignKey.IsOwnership
+                         && n.TargetEntityType.IsMappedToJson()
+                         && n.ForeignKey.PrincipalToDependent == n))
+        {
+            string jsonNavigationName = navigation.TargetEntityType.GetJsonPropertyName()!;
+            ProjectionMember member = new ProjectionMember().Append(new H2FakeMemberInfo(jsonNavigationName));
+            projections[member] = new JsonScalarExpression(
+                jsonColumn,
+                [new PathSegment(jsonNavigationName)],
+                typeof(string),
+                textMapping,
+                !navigation.ForeignKey.IsRequiredDependent);
+        }
+
+        selectExpression.ReplaceProjection(projections);
+        selectExpression.PushdownIntoSubquery();
+        TableExpressionBase subquery = selectExpression.Tables[0];
+
+        SelectExpression outer = CreateSelect(jsonQueryExpression, subquery, "key", typeof(int), intMapping);
+        outer.AppendOrdering(
+            new OrderingExpression(
+                selectExpression.CreateColumnExpression(subquery, "key", typeof(int), intMapping, columnNullable: false),
+                ascending: true));
+
+        return new ShapedQueryExpression(
+            outer,
+            new RelationalStructuralTypeShaperExpression(
+                entityType,
+                new ProjectionBindingExpression(outer, new ProjectionMember(), typeof(ValueBuffer)),
+                nullable: false));
+    }
+
+#pragma warning restore EF1001
+
+    private static string RenderPath(IReadOnlyList<PathSegment> path)
+    {
+        var builder = new StringBuilder("$");
+        foreach (PathSegment segment in path)
+        {
+            if (segment.PropertyName is string propertyName)
+            {
+                builder.Append('.').Append(propertyName);
+            }
+            else if (segment.ArrayIndex is SqlConstantExpression { Value: int index })
+            {
+                builder.Append('[').Append(index).Append(']');
+            }
+            else
+            {
+                throw new NotSupportedException("H2 JSON-to-table needs a constant array index.");
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    private sealed class H2FakeMemberInfo(string name) : MemberInfo
+    {
+        public override string Name { get; } = name;
+        public override object[] GetCustomAttributes(bool inherit) => throw new NotSupportedException();
+        public override object[] GetCustomAttributes(Type attributeType, bool inherit) => throw new NotSupportedException();
+        public override bool IsDefined(Type attributeType, bool inherit) => throw new NotSupportedException();
+        public override Type? DeclaringType => throw new NotSupportedException();
+        public override MemberTypes MemberType => throw new NotSupportedException();
+        public override Type? ReflectedType => throw new NotSupportedException();
     }
 
     /// <summary>
