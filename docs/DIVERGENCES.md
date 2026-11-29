@@ -30,6 +30,10 @@
 больше не строит ручной pushdown/outer select: он возвращает один `SelectExpression`
 над table function, а корреляцию выпускает `CROSS JOIN LATERAL`.
 
+## Что пересмотрено после D-057
+
+Ранее в этом файле LATERAL описывался как недоступный (BulkUpdates, ComplexNavigations, include/many-to-many, `PrimitiveCollections`, `JsonQuery`). Эти формулировки — историческая запись состояния до D-057. Сейчас движок понимает `CROSS/LEFT JOIN LATERAL` и `LATERAL UNNEST`, а провайдер их выпускает. Рекомендация: снимать old `BlockedByPort` только после локального зелёного прогона конкретного теста; split-варианты всё ещё требуют отдельного исправления корреляции второго запроса.
+
 ## Реестр пересмотра: что трогать, когда порт закрывает issue
 
 Тесты с трейтом `BlockedByPort` утверждают отказ и сами просигнализируют, когда порт
@@ -361,6 +365,14 @@ EF их не отдаёт генератору, как в апстриме).
    `OrderBy_empty_list_*` сняты с `BlockedByPort`. Split-варианты остаются
    blocked: их второй запрос не связывает корреляцию LATERAL с загружаемой
    коллекцией (проверено отдельно, 30 отказов при снятии трейтов).
+   Не-split варианты (`NorthwindIncludeNoTracking`,
+   `NorthwindStringInclude`, `NorthwindEFPropertyInclude`) после D-057 зелёные:
+   706/0 в общей выборке; сняты 18 method-level трейтов, добавлены детерминирующие
+   `ThenBy` по `CustomerID`/`OrderID`.
+   Также снят LATERAL-трейт с `NorthwindAggregateOperatorsQueryH2Test.
+   Multiple_collection_navigation_with_FirstOrDefault_chained` (4/4 зелёные).
+   `ComplexNavigationsQuery` и many-to-many остаются blocked: внешняя колонка
+   внутри вложенной derived table по-прежнему не связывается движком.
    Та же правка применена к no-tracking include-сьютам; они и
    `QueryExpressionInterceptionH2Test*` сняты с `BlockedByPort`
    (476 passed в выборке). У первого interception-класса store был общим
@@ -798,7 +810,7 @@ GROUP BY "p"."TopicId"
 | место элемента в массиве | `array_position(arr, item)` | `Function "ARRAY_POSITION" not found`; `ARRAY_CONTAINS` отвечает, есть ли элемент, а не где он |
 | оператор пересечения двух массивов | `arr1 && arr2` | `&&` у H2 сравнивает bounding box геометрии, а не массивы; LINQ-запрос сохраняется как `EXISTS`/подзапрос вместо этого оператора |
 | оператор включения массива | `arr1 <@ arr2` | оператора `<@` для массивов нет; сохраняется обычный квантованный запрос, а не запрещается операция LINQ |
-| коррелированный UNNEST | `LEFT JOIN LATERAL unnest(t.arr) WITH ORDINALITY` | H2 поддерживает UNNEST, но не LATERAL и не разрешает внешние колонки в аргументах UNNEST: `42122 Column "t.Arr" not found`. Проверены настоящая таблица, CROSS/INNER JOIN, EXISTS, скалярный подзапрос и WITH ORDINALITY. Java `Parser.readTablePrimary()` создаёт `FunctionTable`, конструктор которого оптимизирует аргументы до связывания внешних колонок. Это ограничение эталона, а не дефект порта. Некоррелированный UNNEST порт читает (issue #23 закрыт) |
+| коррелированный UNNEST | `LEFT JOIN LATERAL unnest(t.arr) WITH ORDINALITY` | **Снято D-057**: порт добавил LATERAL как одобренное отклонение и пишет `CROSS JOIN LATERAL UNNEST(...)` / `FROM LATERAL UNNEST(...)`, связывая аргумент с внешним фильтром. В эталоне H2 2.5 по-прежнему нет LATERAL, поэтому JVM-оракула для этой формы нет |
 
 Отсутствие PostgreSQL-оператора не означает отсутствие операции: упрощения массивных
 предикатов в `<@` и `&&` убраны, запросы передаются базовому переводу EF через подзапросы.

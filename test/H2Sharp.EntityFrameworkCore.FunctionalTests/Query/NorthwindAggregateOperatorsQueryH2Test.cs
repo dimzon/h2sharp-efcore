@@ -180,10 +180,6 @@ WHERE "c"."CustomerID" = ANY ($__Select_0)
     public override Task Contains_over_entityType_with_null_should_rewrite_to_identity_equality_subquery_complex(bool async)
         => base.Contains_over_entityType_with_null_should_rewrite_to_identity_equality_subquery_complex(async);
 
-    // H2 2.5 has no LATERAL for this outer-apply shape.
-    [Trait("Category", "BlockedByPort")]
-    public override Task Multiple_collection_navigation_with_FirstOrDefault_chained(bool async)
-        => base.Multiple_collection_navigation_with_FirstOrDefault_chained(async);
 
     private void AssertSql(params string[] expected)
         => Fixture.TestSqlLoggerFactory.AssertBaseline(expected);
