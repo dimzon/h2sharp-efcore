@@ -170,9 +170,9 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
 #pragma warning disable EF1001 // CreateSelect for JSON-to-table is EF's provider hook.
     protected override ShapedQueryExpression TransformJsonQueryToTable(JsonQueryExpression jsonQueryExpression)
     {
-        // H2 has no jsonb_to_recordset, but the provider registers ____ef_json_each. Like SQLite's
-        // json_each, it is a table-valued function whose arguments can bind to the outer row, so
-        // the APPLY around this subquery can be flattened without LATERAL.
+        // H2 has no jsonb_to_recordset, but the provider registers ____ef_json_each. With the
+        // LATERAL support in the engine (D-057) the correlation stays as EF wrote it: the
+        // enclosing APPLY is emitted as CROSS JOIN LATERAL, no hand-built outer select.
         var entityType = jsonQueryExpression.EntityType;
         RelationalTypeMapping textMapping = _typeMappingSource.FindMapping(typeof(string))!;
         RelationalTypeMapping intMapping = _typeMappingSource.FindMapping(typeof(int))!;
@@ -230,20 +230,12 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
         }
 
         selectExpression.ReplaceProjection(projections);
-        selectExpression.PushdownIntoSubquery();
-        TableExpressionBase subquery = selectExpression.Tables[0];
-
-        SelectExpression outer = CreateSelect(jsonQueryExpression, subquery, "key", typeof(int), intMapping);
-        outer.AppendOrdering(
-            new OrderingExpression(
-                selectExpression.CreateColumnExpression(subquery, "key", typeof(int), intMapping, columnNullable: false),
-                ascending: true));
 
         return new ShapedQueryExpression(
-            outer,
+            selectExpression,
             new RelationalStructuralTypeShaperExpression(
                 entityType,
-                new ProjectionBindingExpression(outer, new ProjectionMember(), typeof(ValueBuffer)),
+                new ProjectionBindingExpression(selectExpression, new ProjectionMember(), typeof(ValueBuffer)),
                 nullable: false));
     }
 
