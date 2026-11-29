@@ -186,8 +186,10 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
                 Sql.AppendLine();
             }
 
-            if (tables[i] is H2UnnestExpression unnest
-                && UnnestCorrelationFinder.IsCorrelated(unnest.Array))
+            if ((tables[i] is H2UnnestExpression unnest
+                    && UnnestCorrelationFinder.IsCorrelated(unnest.Array))
+                || (tables[i] is SelectExpression subquery
+                    && UnnestCorrelationFinder.IsCorrelated(subquery)))
             {
                 Sql.Append(i == 0 ? "LATERAL " : "CROSS JOIN LATERAL ");
             }
@@ -1288,11 +1290,14 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
         private bool _correlated;
 
         public static bool IsCorrelated(SqlExpression array)
+            => IsCorrelated((Expression)array);
+
+        public static bool IsCorrelated(Expression expression)
         {
             var finder = new UnnestCorrelationFinder();
-            finder.Visit(array);
+            finder.Visit(expression);
             finder._collectAliases = false;
-            finder.Visit(array);
+            finder.Visit(expression);
             return finder._correlated;
         }
 

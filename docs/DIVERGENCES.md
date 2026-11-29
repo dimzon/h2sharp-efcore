@@ -21,7 +21,9 @@
 выпускает `CROSS JOIN LATERAL` / `LEFT JOIN LATERAL … ON TRUE` вместо отказа,
 и LATERAL-кейсы снимаются с `BlockedByPort` по мере проверки. Коррелированный
 `UNNEST` теперь пишется как `CROSS JOIN LATERAL UNNEST(...)` или как
-`FROM LATERAL UNNEST(...)` в скалярном подзапросе. Поэтому
+`FROM LATERAL UNNEST(...)` и `FROM LATERAL (query)` в скалярном подзапросе.
+Вложенные LATERAL-тела получают всю цепочку внешних aliases; условия
+коррелированных подзапросов остаются на уровне запроса. Поэтому
 `ForumArrayColumnExamples.Quantified_checks_run_on_the_port_through_LATERAL_UNNEST`
 проверяет реальные результаты на порту; только форма `Any(f => f != 2)`
 остаётся refuse-тестом, потому что EF её не транслирует.
@@ -371,8 +373,9 @@ EF их не отдаёт генератору, как в апстриме).
    `ThenBy` по `CustomerID`/`OrderID`.
    Также снят LATERAL-трейт с `NorthwindAggregateOperatorsQueryH2Test.
    Multiple_collection_navigation_with_FirstOrDefault_chained` (4/4 зелёные).
-   `ComplexNavigationsQuery` и many-to-many остаются blocked: внешняя колонка
-   внутри вложенной derived table по-прежнему не связывается движком.
+   После доработки движка `ComplexNavigationsQueryH2Test` полностью зелёный
+   (616/0), четыре TPC/TPT many-to-many suite — 956 passed / 16 skipped;
+   соответствующие method-level трейты сняты.
    Та же правка применена к no-tracking include-сьютам; они и
    `QueryExpressionInterceptionH2Test*` сняты с `BlockedByPort`
    (476 passed в выборке). У первого interception-класса store был общим
