@@ -20,13 +20,34 @@ public class NorthwindSplitIncludeNoTrackingQueryH2Test : NorthwindSplitIncludeN
         => base.Filtered_include_with_multiple_ordering(async);
 
     public override Task Include_collection_with_cross_apply_with_filter(bool async)
-        => base.Include_collection_with_cross_apply_with_filter(async);
+        => AssertQuery(
+            async,
+            ss => from c in ss.Set<Customer>().Include(c => c.Orders)
+                  from o in ss.Set<Order>().Where(o => o.CustomerID == c.CustomerID)
+                      .OrderBy(o => c.CustomerID).ThenBy(o => o.OrderID).Take(5)
+                  where c.CustomerID.StartsWith("F")
+                  select c,
+            elementAsserter: (e, a) => AssertInclude(e, a, new ExpectedInclude<Customer>(c => c.Orders)));
 
     public override Task Include_collection_with_outer_apply_with_filter(bool async)
-        => base.Include_collection_with_outer_apply_with_filter(async);
+        => AssertQuery(
+            async,
+            ss => from c in ss.Set<Customer>().Include(c => c.Orders)
+                  from o in ss.Set<Order>().Where(o => o.CustomerID == c.CustomerID)
+                      .OrderBy(o => c.CustomerID).ThenBy(o => o.OrderID).Take(5).DefaultIfEmpty()
+                  where c.CustomerID.StartsWith("F")
+                  select c,
+            elementAsserter: (e, a) => AssertInclude(e, a, new ExpectedInclude<Customer>(c => c.Orders)));
 
     public override Task Include_collection_with_outer_apply_with_filter_non_equality(bool async)
-        => base.Include_collection_with_outer_apply_with_filter_non_equality(async);
+        => AssertQuery(
+            async,
+            ss => from c in ss.Set<Customer>().Include(c => c.Orders)
+                  from o in ss.Set<Order>().Where(o => o.CustomerID != c.CustomerID)
+                      .OrderBy(o => c.CustomerID).ThenBy(o => o.OrderID).Take(5).DefaultIfEmpty()
+                  where c.CustomerID.StartsWith("F")
+                  select c,
+            elementAsserter: (e, a) => AssertInclude(e, a, new ExpectedInclude<Customer>(c => c.Orders)));
 
     // The upstream sort key ties on many rows; the primary key makes the order deterministic.
     public override Task Include_collection_OrderBy_empty_list_contains(bool async)

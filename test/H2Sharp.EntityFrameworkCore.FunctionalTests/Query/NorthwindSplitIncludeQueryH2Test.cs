@@ -23,12 +23,34 @@ public class NorthwindSplitIncludeQueryH2Test : NorthwindSplitIncludeQueryTestBa
     [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
     public override Task Include_collection_OrderBy_empty_list_contains(bool async)
-        => base.Include_collection_OrderBy_empty_list_contains(async);
+    {
+        var list = new List<string>();
+        return AssertQuery(
+            async,
+            ss => ss.Set<Customer>()
+                .Include(c => c.Orders)
+                .Where(c => c.CustomerID.StartsWith("A"))
+                .OrderBy(c => list.Contains(c.CustomerID))
+                .ThenBy(c => c.CustomerID)
+                .Skip(1),
+            elementAsserter: (e, a) => AssertInclude(e, a, new ExpectedInclude<Customer>(c => c.Orders)));
+    }
 
     [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
     public override Task Include_collection_OrderBy_empty_list_does_not_contains(bool async)
-        => base.Include_collection_OrderBy_empty_list_does_not_contains(async);
+    {
+        var list = new List<string>();
+        return AssertQuery(
+            async,
+            ss => ss.Set<Customer>()
+                .Include(c => c.Orders)
+                .Where(c => c.CustomerID.StartsWith("A"))
+                .OrderBy(c => !list.Contains(c.CustomerID))
+                .ThenBy(c => c.CustomerID)
+                .Skip(1),
+            elementAsserter: (e, a) => AssertInclude(e, a, new ExpectedInclude<Customer>(c => c.Orders)));
+    }
 
     // The upstream sort key ties on many rows; add the primary key as a deterministic tiebreaker.
     public override Task Include_collection_OrderBy_list_contains(bool async)
@@ -45,10 +67,15 @@ public class NorthwindSplitIncludeQueryH2Test : NorthwindSplitIncludeQueryTestBa
             elementAsserter: (e, a) => AssertInclude(e, a, new ExpectedInclude<Customer>(c => c.Orders)));
     }
 
-    [ConditionalTheory]
-    [MemberData(nameof(IsAsyncData))]
     public override Task Include_collection_with_cross_apply_with_filter(bool async)
-        => base.Include_collection_with_cross_apply_with_filter(async);
+        => AssertQuery(
+            async,
+            ss => from c in ss.Set<Customer>().Include(c => c.Orders)
+                  from o in ss.Set<Order>().Where(o => o.CustomerID == c.CustomerID)
+                      .OrderBy(o => c.CustomerID).ThenBy(o => o.OrderID).Take(5)
+                  where c.CustomerID.StartsWith("F")
+                  select c,
+            elementAsserter: (e, a) => AssertInclude(e, a, new ExpectedInclude<Customer>(c => c.Orders)));
 
     // Six orders share City="Aachen"; the primary key makes the order deterministic.
     public override Task Include_collection_with_multiple_conditional_order_by(bool async)
@@ -62,13 +89,23 @@ public class NorthwindSplitIncludeQueryH2Test : NorthwindSplitIncludeQueryTestBa
                 .Take(5),
             elementAsserter: (e, a) => AssertInclude(e, a, new ExpectedInclude<Order>(o => o.OrderDetails)));
 
-    [ConditionalTheory]
-    [MemberData(nameof(IsAsyncData))]
     public override Task Include_collection_with_outer_apply_with_filter(bool async)
-        => base.Include_collection_with_outer_apply_with_filter(async);
+        => AssertQuery(
+            async,
+            ss => from c in ss.Set<Customer>().Include(c => c.Orders)
+                  from o in ss.Set<Order>().Where(o => o.CustomerID == c.CustomerID)
+                      .OrderBy(o => c.CustomerID).ThenBy(o => o.OrderID).Take(5).DefaultIfEmpty()
+                  where c.CustomerID.StartsWith("F")
+                  select c,
+            elementAsserter: (e, a) => AssertInclude(e, a, new ExpectedInclude<Customer>(c => c.Orders)));
 
-    [ConditionalTheory]
-    [MemberData(nameof(IsAsyncData))]
     public override Task Include_collection_with_outer_apply_with_filter_non_equality(bool async)
-        => base.Include_collection_with_outer_apply_with_filter_non_equality(async);
+        => AssertQuery(
+            async,
+            ss => from c in ss.Set<Customer>().Include(c => c.Orders)
+                  from o in ss.Set<Order>().Where(o => o.CustomerID != c.CustomerID)
+                      .OrderBy(o => c.CustomerID).ThenBy(o => o.OrderID).Take(5).DefaultIfEmpty()
+                  where c.CustomerID.StartsWith("F")
+                  select c,
+            elementAsserter: (e, a) => AssertInclude(e, a, new ExpectedInclude<Customer>(c => c.Orders)));
 }

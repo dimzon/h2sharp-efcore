@@ -376,9 +376,13 @@ EF их не отдаёт генератору, как в апстриме).
    После доработки движка `ComplexNavigationsQueryH2Test` полностью зелёный
    (616/0), четыре TPC/TPT many-to-many suite — 956 passed / 16 skipped;
    соответствующие method-level трейты сняты.
-   Split-запросы исправлены в движке через стабильный top-N: сняты трейты с
-   `NorthwindSplitIncludeQueryH2Test`, `NorthwindSplitIncludeNoTrackingQueryH2Test`
-   и `ComplexNavigationsCollectionsSplitQueryH2Test` (1090 passed в общей выборке).
+   Split-запросы: сняты трейты с `NorthwindSplitIncludeQueryH2Test`,
+   `NorthwindSplitIncludeNoTrackingQueryH2Test` и
+   `ComplexNavigationsCollectionsSplitQueryH2Test`. Причина нестабильности —
+   неполный `ORDER BY` в самих тестах EF Core (баг-репорт
+   https://github.com/dotnet/efcore/issues/39848), поэтому в провайдерских
+   копиях добавлены детерминирующие `ThenBy`. Движок сохранил эталонный
+   top-N без полной сортировки.
    В shared-type split-сьюте остаётся один method-level блокер:
    `Complex_query_with_let_collection_projection_FirstOrDefault_with_ToList_on_inner_and_outer`.
    Та же правка применена к no-tracking include-сьютам; они и
