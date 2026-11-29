@@ -4,7 +4,6 @@ using Xunit;
 
 namespace H2Sharp.EntityFrameworkCore.Query;
 
-[Trait("Category", "BlockedByPort")]
 public class AdHocMiscellaneousQueryH2Test : AdHocMiscellaneousQueryRelationalTestBase
 {
     protected override ITestStoreFactory TestStoreFactory
@@ -16,14 +15,6 @@ public class AdHocMiscellaneousQueryH2Test : AdHocMiscellaneousQueryRelationalTe
 CREATE TABLE "ZeroKey" ("Id" int);
 INSERT INTO "ZeroKey" VALUES (NULL)
 """);
-
-    // Writes DateTime with Kind=Unspecified to timestamptz
-    public override Task SelectMany_where_Select(bool async)
-        => Task.CompletedTask;
-
-    // Writes DateTime with Kind=Unspecified to timestamptz
-    public override Task Subquery_first_member_compared_to_null(bool async)
-        => Task.CompletedTask;
 
     [ConditionalTheory(Skip = "https://github.com/dotnet/efcore/pull/27995/files#r874038747")]
     public override Task StoreType_for_UDF_used(bool async)

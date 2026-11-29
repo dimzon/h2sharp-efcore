@@ -259,6 +259,8 @@ EF их не отдаёт генератору, как в апстриме).
    H2-алиасы и `CAST(count(*) AS integer)`. Классы остаются blocked: 120
    отказов — `UPDATE ... FROM` и LATERAL, которых нет в H2 2.5, плюс
    расхождения в форме SQL для set-операций и complex types.
+   Три `Update_Where_Skip/Take*` в `NorthwindBulkUpdatesH2Test` больше не no-op:
+   добавлен детерминирующий `OrderBy(c => c.CustomerID)` перед `Skip`/`Take`.
    Полный gate после этой частичной подготовки без изменений: 13323 passed /
    0 failed functional, 325 model, 152 unit.
    `ComplexNavigationsQueryH2Test` снят с `BlockedByPort`: 602 passed, 7
@@ -270,12 +272,22 @@ EF их не отдаёт генератору, как в апстриме).
    `TPTInheritanceQueryH2Test`, `TPCFiltersInheritanceQueryH2Test` и
    `FiltersInheritanceQueryH2Test`: 234 passed, 8 skipped. Фильтрованные
    варианты получили собственные store (делили его с нефильтрованными).
-   `TPCInheritanceQueryH2Test` остаётся blocked: 16 отказов с на один row
-   больше на TPC-наборе.
+   `TPCInheritanceQueryH2Test` снят с `BlockedByPort`: 16 отказов-"лишняя строка"
+   оказались дефектом движка. `SELECT … FROM FINAL TABLE (INSERT …)` — запрос, и
+   при отказе после записи (FK-проверка `Setting_foreign_key_to_a_different_type_throws`)
+   строка оставалась: `Command.ExecuteQuery` не откатывал savepoint, в отличие от
+   `ExecuteUpdate`. Провайдерная регрессия — `H2TpcSaveChangesAtomicityTest`,
+   движковая — `DataChangeDeltaTableAtomicityTests`.
+   `TPTFiltersInheritanceQuerySqlServerTest` (файл `TPTFiltersInheritanceQueryH2Test.cs`,
+   фикстура — H2 с фильтрами) держал устаревший классовый `BlockedByPort`:
+   22/22 зелёные, трейт снят.
    Снят `BlockedByPort` с обоих классов `ConnectionInterceptionH2Test` и с
    `FunkyDataQueryH2Test` — после разделения store они зелёные.
-   `AdHocMiscellaneousQueryH2Test` остаётся blocked из-за одного теста,
-   ожидающего PG-исключение при NULL-ключе.
+   `AdHocMiscellaneousQueryH2Test` снят с `BlockedByPort`: типизированные геттеры
+   `H2DataReader` отказывают на NULL, поэтому EF получает ожидаемое
+   `ErrorMaterializingPropertyNullReference`. Два локальных no-op
+   (`SelectMany_where_Select`, `Subquery_first_member_compared_to_null`) удалены:
+   DateTime `Unspecified` теперь пишется в `TIMESTAMP WITH TIME ZONE` без ошибки.
    `ComplexTypeQueryH2Test` снят с `BlockedByPort`: 148 passed, 1 skipped.
    Базлайны переведены на H2-алиасы, `DbType = String` и
    `CAST(count(*) AS integer)`; 4 метода остались blocked (LATERAL и форма
@@ -327,6 +339,8 @@ EF их не отдаёт генератору, как в апстриме).
    поэтому `Take(5)` захватывал другую пятёрку по сравнению со стабильной
    in-memory сортировкой EF. В трёх H2-форках добавлен `ThenBy` по первичному
    ключу (`OrderID` / `CustomerID`) — это дефект теста, а не движка.
+   Тот же `ThenBy` снял method-level `BlockedByPort` в `NorthwindStringIncludeQueryH2Test`
+   и `NorthwindEFPropertyIncludeQueryH2Test`.
    Та же правка применена к no-tracking include-сьютам; они и
    `QueryExpressionInterceptionH2Test*` сняты с `BlockedByPort`
    (476 passed в выборке). У первого interception-класса store был общим
@@ -1469,6 +1483,13 @@ its expression no longer fails before SQL. Green gate is unaffected (6271/129/31
 * **Литералы — через `Dialect`.** `H2TimestampTzTypeMapping` для `DateTime` и
   `H2GeometryTypeMapping` больше не собирают SQL вручную: `Dialect.AppendTimestampWithTimeZone`
   и `Dialect.AppendGeometry`. Встроенные (embedded) строки JSON не трогались: это не SQL-литерал.
+
+* **Типизированные геттеры и NULL.** В .NET-слое нет JDBC: `DbDataReader.GetInt32`,
+  `GetBoolean` и остальные типизированные геттеры обязаны отказать на NULL.
+  `IsDBNull` и `GetValue`/`GetFieldValue<object>` возвращают NULL как `DBNull.Value`.
+  EF читает не-nullable свойство типизированным геттером и теперь получает ожидаемое
+  `ErrorMaterializingPropertyNullReference`. `AdHocMiscellaneousQueryH2Test`
+  снят с `BlockedByPort`.
 
 Итог: functional green gate **10925/0/11010** (85 пропущено), unit **151/151**, model
 **325/325** на `net9.0` и `net10.0`; полный functional — 10925 прошло, 85 пропущено,

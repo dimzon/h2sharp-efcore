@@ -712,17 +712,36 @@ WHERE "c"."CustomerID" LIKE 'F%'
 """);
     }
 
-    // Test is non-deterministic because of lack of ordering
+    // The upstream key has no ordering; CustomerID makes Skip/Take deterministic.
     public override Task Update_Where_Skip_set_constant(bool async)
-        => Task.CompletedTask;
+        => AssertUpdate(
+            async,
+            ss => ss.Set<Customer>().Where(c => c.CustomerID.StartsWith("F"))
+                .OrderBy(c => c.CustomerID).Skip(4),
+            e => e,
+            s => s.SetProperty(c => c.ContactName, "Updated"),
+            rowsAffectedCount: 4,
+            (b, a) => Assert.All(a, c => Assert.Equal("Updated", c.ContactName)));
 
-    // Test is non-deterministic because of lack of ordering
     public override Task Update_Where_Take_set_constant(bool async)
-        => Task.CompletedTask;
+        => AssertUpdate(
+            async,
+            ss => ss.Set<Customer>().Where(c => c.CustomerID.StartsWith("F"))
+                .OrderBy(c => c.CustomerID).Take(4),
+            e => e,
+            s => s.SetProperty(c => c.ContactName, "Updated"),
+            rowsAffectedCount: 4,
+            (b, a) => Assert.All(a, c => Assert.Equal("Updated", c.ContactName)));
 
-    // Test is non-deterministic because of lack of ordering
     public override Task Update_Where_Skip_Take_set_constant(bool async)
-        => Task.CompletedTask;
+        => AssertUpdate(
+            async,
+            ss => ss.Set<Customer>().Where(c => c.CustomerID.StartsWith("F"))
+                .OrderBy(c => c.CustomerID).Skip(2).Take(4),
+            e => e,
+            s => s.SetProperty(c => c.ContactName, "Updated"),
+            rowsAffectedCount: 4,
+            (b, a) => Assert.All(a, c => Assert.Equal("Updated", c.ContactName)));
 
     public override async Task Update_Where_OrderBy_set_constant(bool async)
     {

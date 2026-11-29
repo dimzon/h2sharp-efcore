@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore.TestModels.Northwind;
 using Xunit;
 
 namespace H2Sharp.EntityFrameworkCore.Query;
@@ -53,11 +54,17 @@ public class NorthwindEFPropertyIncludeQueryH2Test : NorthwindEFPropertyIncludeQ
     public override Task Include_collection_with_cross_apply_with_filter(bool async)
         => base.Include_collection_with_cross_apply_with_filter(async);
 
-    [ConditionalTheory]
-    [MemberData(nameof(IsAsyncData))]
-    [Trait("Category", "BlockedByPort")]
+    // Six orders share City="Aachen"; the primary key makes the order deterministic.
     public override Task Include_collection_with_multiple_conditional_order_by(bool async)
-        => base.Include_collection_with_multiple_conditional_order_by(async);
+        => AssertQuery(
+            async,
+            ss => ss.Set<Order>()
+                .Include(c => c.OrderDetails)
+                .OrderBy(o => o.OrderID > 0)
+                .ThenBy(o => o.Customer != null ? o.Customer.City : string.Empty)
+                .ThenBy(o => o.OrderID)
+                .Take(5),
+            elementAsserter: (e, a) => AssertInclude(e, a, new ExpectedInclude<Order>(o => o.OrderDetails)));
 
     [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
