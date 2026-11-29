@@ -16,19 +16,15 @@ public class NorthwindSplitIncludeNoTrackingQueryH2Test : NorthwindSplitIncludeN
     }
 
     // H2 2.5 has no LATERAL for these filtered/cross-apply shapes.
-    [Trait("Category", "BlockedByPort")]
     public override Task Filtered_include_with_multiple_ordering(bool async)
         => base.Filtered_include_with_multiple_ordering(async);
 
-    [Trait("Category", "BlockedByPort")]
     public override Task Include_collection_with_cross_apply_with_filter(bool async)
         => base.Include_collection_with_cross_apply_with_filter(async);
 
-    [Trait("Category", "BlockedByPort")]
     public override Task Include_collection_with_outer_apply_with_filter(bool async)
         => base.Include_collection_with_outer_apply_with_filter(async);
 
-    [Trait("Category", "BlockedByPort")]
     public override Task Include_collection_with_outer_apply_with_filter_non_equality(bool async)
         => base.Include_collection_with_outer_apply_with_filter_non_equality(async);
 

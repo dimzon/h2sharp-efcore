@@ -2,7 +2,6 @@ using Xunit;
 
 namespace H2Sharp.EntityFrameworkCore.Query;
 
-[Trait("Category", "BlockedByPort")]
 public class ComplexNavigationsCollectionsSplitSharedTypeQueryH2Test :
     ComplexNavigationsCollectionsSplitSharedTypeQueryRelationalTestBase<
         ComplexNavigationsSharedTypeQueryH2Fixture>
@@ -15,4 +14,9 @@ public class ComplexNavigationsCollectionsSplitSharedTypeQueryH2Test :
         Fixture.TestSqlLoggerFactory.Clear();
         Fixture.TestSqlLoggerFactory.SetTestOutputHelper(testOutputHelper);
     }
+    [ConditionalTheory]
+    [MemberData(nameof(IsAsyncData))]
+    [Trait("Category", "BlockedByPort")]
+    public override Task Complex_query_with_let_collection_projection_FirstOrDefault_with_ToList_on_inner_and_outer(bool async)
+        => base.Complex_query_with_let_collection_projection_FirstOrDefault_with_ToList_on_inner_and_outer(async);
 }
