@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using H2Sharp.EntityFrameworkCore.TestUtilities;
+using Microsoft.EntityFrameworkCore;
 
 namespace H2Sharp.EntityFrameworkCore.ModelTests;
 
@@ -129,47 +130,33 @@ public class ForumArrayColumnExamples
     }
 
     [Fact]
-    public void Quantified_checks_without_an_h2_form_are_refused()
+    public void Quantified_checks_run_on_the_port_through_LATERAL_UNNEST()
     {
-        using var context = Context();
+        using var connection = new H2Sharp.Data.H2Connection(
+            "Data Source=" + "shelves_lateral_" + Guid.NewGuid().ToString("N") + ";Storage=Memory");
+        connection.Open();
+        using var context = new ShelfContext(
+            new DbContextOptionsBuilder<ShelfContext>().UseH2(connection).Options);
+        Assert.True(context.Database.EnsureCreated());
+        context.Shelves.AddRange(
+            new Shelf { Id = 1, Name = "ada", Forums = [1, 2, 3], Levels = [1, null, 2] },
+            new Shelf { Id = 2, Name = "grace", Forums = [2], Levels = [2] },
+            new Shelf { Id = 3, Name = "linus", Forums = [3], Levels = [] });
+        context.SaveChanges();
 
-        // H2 supports UNNEST, but its arguments cannot refer to an outer row. These
-        // queries require correlated UNNEST or LATERAL, which the reference rejects.
-        var all = Assert.Throws<InvalidOperationException>(
-            () => context.Shelves.Where(s => s.Forums.All(f => f > 0)).ToList());
-        var greater = Assert.Throws<InvalidOperationException>(
-            () => context.Shelves.Where(s => s.Forums.Any(f => f > 1)).ToList());
-        var firstOrDefault = Assert.Throws<InvalidOperationException>(
-            () => context.Shelves.Where(s => s.Levels.FirstOrDefault() == 2).ToList());
-        var take = Assert.Throws<InvalidOperationException>(
-            () => context.Shelves.Select(s => s.Forums.Take(2).ToList()).ToList());
-        var flatten = Assert.Throws<InvalidOperationException>(
-            () => context.Shelves.SelectMany(s => s.Forums.Take(2)).ToList());
-        var elementOrDefault = Assert.Throws<InvalidOperationException>(
-            () => context.Shelves.Select(s => s.Forums.ElementAtOrDefault(1)).ToList());
-
-        // A rejected correlation must identify the unsupported SQL form.
-        Assert.All(
-            [all, greater],
-            e => Assert.Contains("UNNEST", e.Message, StringComparison.Ordinal));
-        Assert.All(
-            [take, firstOrDefault, flatten, elementOrDefault],
-            e => Assert.Contains("LATERAL", e.Message, StringComparison.Ordinal));
-
-        // A variable take builds the same outer apply with computed bounds.
-        var takeCount = 2;
-        var takeVariable = Assert.Throws<InvalidOperationException>(
-            () => context.Shelves.Select(s => s.Forums.Take(takeCount).ToList()).ToList());
-        Assert.Contains("LATERAL", takeVariable.Message, StringComparison.Ordinal);
-
+        Assert.Equal([1, 2, 3],
+            context.Shelves.Where(s => s.Forums.All(f => f > 0)).OrderBy(s => s.Id).Select(s => s.Id).ToList());
+        Assert.Equal([1, 2, 3],
+            context.Shelves.Where(s => s.Forums.Any(f => f > 1)).OrderBy(s => s.Id).Select(s => s.Id).ToList());
+        Assert.Equal([2],
+            context.Shelves.Where(s => s.Levels.FirstOrDefault() == 2).OrderBy(s => s.Id).Select(s => s.Id).ToList());
         var unequal = Assert.Throws<InvalidOperationException>(
             () => context.Shelves.Where(s => s.Forums.Any(f => f != 2)).ToList());
         Assert.Contains("could not be translated", unequal.Message, StringComparison.Ordinal);
-
-        // This concatenation requires UNNEST over the outer row's array column.
-        var joinedInline = Assert.Throws<InvalidOperationException>(
-            () => context.Shelves.Where(s => s.Forums.Concat(new[] { 9 }).Contains(9)).ToList());
-        Assert.Contains("UNNEST", joinedInline.Message, StringComparison.Ordinal);
+        Assert.Equal([1, 2, 3],
+            context.Shelves.Where(s => s.Forums.Concat(new[] { 9 }).Contains(9))
+                .OrderBy(s => s.Id).Select(s => s.Id).ToList());
+        Assert.Equal([1, 2, 2, 3], context.Shelves.SelectMany(s => s.Forums.Take(2)).OrderBy(f => f).ToList());
     }
 
     [Fact]

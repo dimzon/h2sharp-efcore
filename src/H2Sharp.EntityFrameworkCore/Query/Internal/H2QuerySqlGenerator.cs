@@ -166,6 +166,37 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
     }
 
     /// <summary>
+    ///     A correlated UNNEST is a LATERAL table reference (D-057): it has to be written as
+    ///     CROSS JOIN LATERAL after the table it reads from, never as a bare FROM item.
+    /// </summary>
+    protected override void GenerateFrom(SelectExpression selectExpression)
+    {
+        var tables = selectExpression.Tables;
+        if (tables.Count == 0)
+        {
+            base.GenerateFrom(selectExpression);
+            return;
+        }
+
+        Sql.AppendLine().Append("FROM ");
+        for (int i = 0; i < tables.Count; i++)
+        {
+            if (i > 0)
+            {
+                Sql.AppendLine();
+            }
+
+            if (tables[i] is H2UnnestExpression unnest
+                && UnnestCorrelationFinder.IsCorrelated(unnest.Array))
+            {
+                Sql.Append(i == 0 ? "LATERAL " : "CROSS JOIN LATERAL ");
+            }
+
+            Visit(tables[i]);
+        }
+    }
+
+    /// <summary>
     ///     This is an internal API that supports the Entity Framework Core infrastructure and not subject to
     ///     the same compatibility standards as public APIs. It may be changed or removed without notice in
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
@@ -173,12 +204,10 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
     /// </summary>
     protected override Expression VisitCrossApply(CrossApplyExpression crossApplyExpression)
     {
-        // H2 2.5 has no LATERAL: the word is not in its grammar, and the reference refuses
-        // "JOIN LATERAL" with a syntax error. A cross apply over a table can still be written
-        // as a cross join with the condition in the where clause, but a cross apply over a
-        // subquery that reads the row of the outer table cannot be written at all.
-        throw new InvalidOperationException(
-            "H2 2.5 has no LATERAL, so a cross apply cannot be written as SQL. See docs/DIVERGENCES.md.");
+        // D-057: the engine now accepts a correlated derived table after LATERAL.
+        Sql.Append("CROSS JOIN LATERAL ");
+        Visit(crossApplyExpression.Table);
+        return crossApplyExpression;
     }
 
     /// <summary>
@@ -189,10 +218,11 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
     /// </summary>
     protected override Expression VisitOuterApply(OuterApplyExpression outerApplyExpression)
     {
-        // H2 2.5 has no LATERAL: the word is not in its grammar, and the reference refuses
-        // "LEFT JOIN LATERAL" with a syntax error.
-        throw new InvalidOperationException(
-            "H2 2.5 has no LATERAL, so an outer apply cannot be written as SQL. See docs/DIVERGENCES.md.");
+        // D-057: LEFT JOIN LATERAL keeps the outer row when the correlated query is empty.
+        Sql.Append("LEFT JOIN LATERAL ");
+        Visit(outerApplyExpression.Table);
+        Sql.Append(" ON TRUE");
+        return outerApplyExpression;
     }
 
     /// <inheritdoc />
@@ -1143,15 +1173,7 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
     {
         if (tableValuedFunctionExpression is H2UnnestExpression unnest)
         {
-            // H2 supports UNNEST and WITH ORDINALITY, but FunctionTable optimizes its
-            // arguments before outer columns are bound. A column of an outer row is
-            // therefore not a valid argument, including inside a correlated subquery.
-            if (UnnestCorrelationFinder.IsCorrelated(unnest.Array))
-            {
-                throw new InvalidOperationException(
-                    "H2 2.5 cannot bind an outer column in a correlated UNNEST and has no LATERAL. See docs/DIVERGENCES.md.");
-            }
-
+            // Correlated arguments are emitted by GenerateFrom as CROSS JOIN LATERAL (D-057).
             Sql.Append("UNNEST(");
             Visit(unnest.Array);
             Sql.Append(")");

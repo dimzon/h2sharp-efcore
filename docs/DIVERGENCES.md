@@ -16,6 +16,16 @@
 * `dotnet test --filter "Category=BlockedByPort"` — перечень дефектов порта, на которые
   провайдер подписан.
 
+Отдельно: по прямой просьбе пользователя движок получил `LATERAL` как одобренное
+отклонение D-057 (эталон H2 2.5 его не имеет). Теперь `H2QuerySqlGenerator`
+выпускает `CROSS JOIN LATERAL` / `LEFT JOIN LATERAL … ON TRUE` вместо отказа,
+и LATERAL-кейсы снимаются с `BlockedByPort` по мере проверки. Коррелированный
+`UNNEST` теперь пишется как `CROSS JOIN LATERAL UNNEST(...)` или как
+`FROM LATERAL UNNEST(...)` в скалярном подзапросе. Поэтому
+`ForumArrayColumnExamples.Quantified_checks_run_on_the_port_through_LATERAL_UNNEST`
+проверяет реальные результаты на порту; только форма `Any(f => f != 2)`
+остаётся refuse-тестом, потому что EF её не транслирует.
+
 ## Реестр пересмотра: что трогать, когда порт закрывает issue
 
 Тесты с трейтом `BlockedByPort` утверждают отказ и сами просигнализируют, когда порт
@@ -341,6 +351,12 @@ EF их не отдаёт генератору, как в апстриме).
    ключу (`OrderID` / `CustomerID`) — это дефект теста, а не движка.
    Тот же `ThenBy` снял method-level `BlockedByPort` в `NorthwindStringIncludeQueryH2Test`
    и `NorthwindEFPropertyIncludeQueryH2Test`.
+   После D-057 `H2QuerySqlGenerator` выпускает LATERAL, и весь
+   `NorthwindIncludeQueryH2Test` зелёный (234/0): cross/outer apply,
+   `Filtered_include_with_multiple_ordering`, `Repro9735` и два
+   `OrderBy_empty_list_*` сняты с `BlockedByPort`. Split-варианты остаются
+   blocked: их второй запрос не связывает корреляцию LATERAL с загружаемой
+   коллекцией (проверено отдельно, 30 отказов при снятии трейтов).
    Та же правка применена к no-tracking include-сьютам; они и
    `QueryExpressionInterceptionH2Test*` сняты с `BlockedByPort`
    (476 passed в выборке). У первого interception-класса store был общим
