@@ -389,7 +389,8 @@ EF их не отдаёт генератору, как в апстриме).
    `NorthwindSplitIncludeNoTrackingQueryH2Test` и
    `ComplexNavigationsCollectionsSplitQueryH2Test`. Причина нестабильности —
    неполный `ORDER BY` в самих тестах EF Core (баг-репорт
-   https://github.com/dotnet/efcore/issues/39848), поэтому в провайдерских
+   https://github.com/dotnet/efcore/issues/39848, исправление —
+   https://github.com/dotnet/efcore/pull/39861), поэтому в провайдерских
    копиях добавлены детерминирующие `ThenBy`. Движок сохранил эталонный
    top-N без полной сортировки.
    В shared-type split-сьюте остаётся один method-level блокер:
