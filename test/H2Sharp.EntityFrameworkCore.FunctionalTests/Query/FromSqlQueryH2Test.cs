@@ -47,11 +47,9 @@ public class FromSqlQueryH2Test(NorthwindQueryH2Fixture<NoopModelCustomizer> fix
     public override Task FromSqlRaw_queryable_simple_different_cased_columns_and_not_enough_columns_throws(bool async)
         => base.FromSqlRaw_queryable_simple_different_cased_columns_and_not_enough_columns_throws(async);
 
-    [Trait("Category", "BlockedByPort")]
     public override Task FromSql_Count_used_twice_with_parameters(bool async)
         => base.FromSql_Count_used_twice_with_parameters(async);
 
-    [Trait("Category", "BlockedByPort")]
     public override Task FromSql_used_twice_with_parameters(bool async)
         => base.FromSql_used_twice_with_parameters(async);
 }
