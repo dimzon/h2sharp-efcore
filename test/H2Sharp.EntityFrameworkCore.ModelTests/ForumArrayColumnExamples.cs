@@ -150,9 +150,8 @@ public class ForumArrayColumnExamples
             context.Shelves.Where(s => s.Forums.Any(f => f > 1)).OrderBy(s => s.Id).Select(s => s.Id).ToList());
         Assert.Equal([2],
             context.Shelves.Where(s => s.Levels.FirstOrDefault() == 2).OrderBy(s => s.Id).Select(s => s.Id).ToList());
-        var unequal = Assert.Throws<InvalidOperationException>(
-            () => context.Shelves.Where(s => s.Forums.Any(f => f != 2)).ToList());
-        Assert.Contains("could not be translated", unequal.Message, StringComparison.Ordinal);
+        Assert.Equal([1, 3],
+            context.Shelves.Where(s => s.Forums.Any(f => f != 2)).OrderBy(s => s.Id).Select(s => s.Id).ToList());
         Assert.Equal([1, 2, 3],
             context.Shelves.Where(s => s.Forums.Concat(new[] { 9 }).Contains(9))
                 .OrderBy(s => s.Id).Select(s => s.Id).ToList());

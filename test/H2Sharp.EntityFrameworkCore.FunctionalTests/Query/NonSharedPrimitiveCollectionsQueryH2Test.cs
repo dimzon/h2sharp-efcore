@@ -5,7 +5,6 @@ using Xunit;
 
 namespace H2Sharp.EntityFrameworkCore.Query;
 
-[Trait("Category", "BlockedByPort")]
 public class NonSharedPrimitiveCollectionsQueryH2Test : NonSharedPrimitiveCollectionsQueryRelationalTestBase
 {
     #region Support for specific element types
@@ -53,6 +52,7 @@ public class NonSharedPrimitiveCollectionsQueryH2Test : NonSharedPrimitiveCollec
             new DateTimeOffset(2023, 1, 2, 12, 30, 0, TimeSpan.Zero));
 
     [ConditionalFact]
+    [Trait("Category", "BlockedByPort")]
     public override async Task Multidimensional_array_is_not_supported()
     {
         // Multidimensional arrays are supported in PostgreSQL (via the regular array type); the H2Sharp.EntityFrameworkCore maps .NET
@@ -78,6 +78,7 @@ public class NonSharedPrimitiveCollectionsQueryH2Test : NonSharedPrimitiveCollec
 
     #endregion Support for specific element types
 
+    [Trait("Category", "BlockedByPort")]
     public override async Task Column_collection_inside_json_owned_entity()
     {
         await base.Column_collection_inside_json_owned_entity();
@@ -114,4 +115,16 @@ LIMIT 2
 
     protected override ITestStoreFactory TestStoreFactory
         => H2TestStoreFactory.Instance;
+
+    [Trait("Category", "BlockedByPort")]
+    public override Task Array_of_DateOnly() => base.Array_of_DateOnly();
+
+    [Trait("Category", "BlockedByPort")]
+    public override Task Array_of_TimeOnly() => base.Array_of_TimeOnly();
+
+    [Trait("Category", "BlockedByPort")]
+    public override Task Array_of_TimeOnly_with_milliseconds() => base.Array_of_TimeOnly_with_milliseconds();
+
+    [Trait("Category", "BlockedByPort")]
+    public override Task Array_of_TimeOnly_with_microseconds() => base.Array_of_TimeOnly_with_microseconds();
 }

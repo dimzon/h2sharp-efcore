@@ -17,7 +17,9 @@ public class ArrayArrayQueryTest(ArrayArrayQueryTest.ArrayArrayQueryFixture fixt
             """
 SELECT "s"."Id", "s"."ArrayContainerEntityId", "s"."ArrayOfStringConvertedToDelimitedString", "s"."Byte", "s"."ByteArray", "s"."Bytea", "s"."EnumConvertedToInt", "s"."EnumConvertedToString", "s"."IList", "s"."IntArray", "s"."IntList", "s"."ListOfStringConvertedToDelimitedString", "s"."NonNullableText", "s"."NullableEnumConvertedToString", "s"."NullableEnumConvertedToStringWithNonNullableLambda", "s"."NullableIntArray", "s"."NullableIntList", "s"."NullableStringArray", "s"."NullableStringList", "s"."NullableText", "s"."StringArray", "s"."StringList", "s"."ValueConvertedArrayOfEnum", "s"."ValueConvertedListOfEnum", "s"."Varchar10", "s"."Varchar15"
 FROM "SomeEntities" "s"
-WHERE "s"."IntArray"[1] = 3
+WHERE CASE
+    WHEN CARDINALITY("s"."IntArray") >= 1 THEN "s"."IntArray"[1]
+END = 3
 """);
     }
 
@@ -31,7 +33,9 @@ $__x_0='0'
 
 SELECT "s"."Id", "s"."ArrayContainerEntityId", "s"."ArrayOfStringConvertedToDelimitedString", "s"."Byte", "s"."ByteArray", "s"."Bytea", "s"."EnumConvertedToInt", "s"."EnumConvertedToString", "s"."IList", "s"."IntArray", "s"."IntList", "s"."ListOfStringConvertedToDelimitedString", "s"."NonNullableText", "s"."NullableEnumConvertedToString", "s"."NullableEnumConvertedToStringWithNonNullableLambda", "s"."NullableIntArray", "s"."NullableIntList", "s"."NullableStringArray", "s"."NullableStringList", "s"."NullableText", "s"."StringArray", "s"."StringList", "s"."ValueConvertedArrayOfEnum", "s"."ValueConvertedListOfEnum", "s"."Varchar10", "s"."Varchar15"
 FROM "SomeEntities" "s"
-WHERE "s"."IntArray"[$__x_0 + 1] = 3
+WHERE CASE
+    WHEN CARDINALITY("s"."IntArray") >= $__x_0 + 1 THEN "s"."IntArray"[$__x_0 + 1]
+END = 3
 """);
     }
 
@@ -43,7 +47,9 @@ WHERE "s"."IntArray"[$__x_0 + 1] = 3
             """
 SELECT "s"."Id", "s"."ArrayContainerEntityId", "s"."ArrayOfStringConvertedToDelimitedString", "s"."Byte", "s"."ByteArray", "s"."Bytea", "s"."EnumConvertedToInt", "s"."EnumConvertedToString", "s"."IList", "s"."IntArray", "s"."IntList", "s"."ListOfStringConvertedToDelimitedString", "s"."NonNullableText", "s"."NullableEnumConvertedToString", "s"."NullableEnumConvertedToStringWithNonNullableLambda", "s"."NullableIntArray", "s"."NullableIntList", "s"."NullableStringArray", "s"."NullableStringList", "s"."NullableText", "s"."StringArray", "s"."StringList", "s"."ValueConvertedArrayOfEnum", "s"."ValueConvertedListOfEnum", "s"."Varchar10", "s"."Varchar15"
 FROM "SomeEntities" "s"
-WHERE "s"."NullableIntArray"[1] = 3
+WHERE CASE
+    WHEN CARDINALITY("s"."NullableIntArray") >= 1 THEN "s"."NullableIntArray"[1]
+END = 3
 """);
     }
 
@@ -55,7 +61,9 @@ WHERE "s"."NullableIntArray"[1] = 3
             """
 SELECT "s"."Id", "s"."ArrayContainerEntityId", "s"."ArrayOfStringConvertedToDelimitedString", "s"."Byte", "s"."ByteArray", "s"."Bytea", "s"."EnumConvertedToInt", "s"."EnumConvertedToString", "s"."IList", "s"."IntArray", "s"."IntList", "s"."ListOfStringConvertedToDelimitedString", "s"."NonNullableText", "s"."NullableEnumConvertedToString", "s"."NullableEnumConvertedToStringWithNonNullableLambda", "s"."NullableIntArray", "s"."NullableIntList", "s"."NullableStringArray", "s"."NullableStringList", "s"."NullableText", "s"."StringArray", "s"."StringList", "s"."ValueConvertedArrayOfEnum", "s"."ValueConvertedListOfEnum", "s"."Varchar10", "s"."Varchar15"
 FROM "SomeEntities" "s"
-WHERE "s"."NullableIntArray"[3] IS NULL
+WHERE CASE
+    WHEN CARDINALITY("s"."NullableIntArray") >= 3 THEN "s"."NullableIntArray"[3]
+END IS NULL
 """);
     }
 
@@ -67,7 +75,9 @@ WHERE "s"."NullableIntArray"[3] IS NULL
             """
 SELECT "s"."Id", "s"."ArrayContainerEntityId", "s"."ArrayOfStringConvertedToDelimitedString", "s"."Byte", "s"."ByteArray", "s"."Bytea", "s"."EnumConvertedToInt", "s"."EnumConvertedToString", "s"."IList", "s"."IntArray", "s"."IntList", "s"."ListOfStringConvertedToDelimitedString", "s"."NonNullableText", "s"."NullableEnumConvertedToString", "s"."NullableEnumConvertedToStringWithNonNullableLambda", "s"."NullableIntArray", "s"."NullableIntList", "s"."NullableStringArray", "s"."NullableStringList", "s"."NullableText", "s"."StringArray", "s"."StringList", "s"."ValueConvertedArrayOfEnum", "s"."ValueConvertedListOfEnum", "s"."Varchar10", "s"."Varchar15"
 FROM "SomeEntities" "s"
-WHERE FALSE
+WHERE CASE
+    WHEN CARDINALITY("s"."IntArray") >= 2 THEN "s"."IntArray"[2]
+END IS NULL
 """);
     }
 
@@ -79,7 +89,9 @@ WHERE FALSE
             """
 SELECT "s"."Id", "s"."ArrayContainerEntityId", "s"."ArrayOfStringConvertedToDelimitedString", "s"."Byte", "s"."ByteArray", "s"."Bytea", "s"."EnumConvertedToInt", "s"."EnumConvertedToString", "s"."IList", "s"."IntArray", "s"."IntList", "s"."ListOfStringConvertedToDelimitedString", "s"."NonNullableText", "s"."NullableEnumConvertedToString", "s"."NullableEnumConvertedToStringWithNonNullableLambda", "s"."NullableIntArray", "s"."NullableIntList", "s"."NullableStringArray", "s"."NullableStringList", "s"."NullableText", "s"."StringArray", "s"."StringList", "s"."ValueConvertedArrayOfEnum", "s"."ValueConvertedListOfEnum", "s"."Varchar10", "s"."Varchar15"
 FROM "SomeEntities" "s"
-WHERE "s"."NullableStringArray"[3] IS NULL
+WHERE CASE
+    WHEN CARDINALITY("s"."NullableStringArray") >= 3 THEN "s"."NullableStringArray"[3]
+END IS NULL
 """);
     }
 
@@ -91,7 +103,9 @@ WHERE "s"."NullableStringArray"[3] IS NULL
             """
 SELECT "s"."Id", "s"."ArrayContainerEntityId", "s"."ArrayOfStringConvertedToDelimitedString", "s"."Byte", "s"."ByteArray", "s"."Bytea", "s"."EnumConvertedToInt", "s"."EnumConvertedToString", "s"."IList", "s"."IntArray", "s"."IntList", "s"."ListOfStringConvertedToDelimitedString", "s"."NonNullableText", "s"."NullableEnumConvertedToString", "s"."NullableEnumConvertedToStringWithNonNullableLambda", "s"."NullableIntArray", "s"."NullableIntList", "s"."NullableStringArray", "s"."NullableStringList", "s"."NullableText", "s"."StringArray", "s"."StringList", "s"."ValueConvertedArrayOfEnum", "s"."ValueConvertedListOfEnum", "s"."Varchar10", "s"."Varchar15"
 FROM "SomeEntities" "s"
-WHERE FALSE
+WHERE CASE
+    WHEN CARDINALITY("s"."StringArray") >= 2 THEN "s"."StringArray"[2]
+END IS NULL
 """);
     }
 

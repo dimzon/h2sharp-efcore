@@ -36,6 +36,15 @@
 
 Ранее в этом файле LATERAL описывался как недоступный (BulkUpdates, ComplexNavigations, include/many-to-many, `PrimitiveCollections`, `JsonQuery`). Эти формулировки — историческая запись состояния до D-057. Сейчас движок понимает `CROSS/LEFT JOIN LATERAL` и `LATERAL UNNEST`, а провайдер их выпускает. Рекомендация: снимать old `BlockedByPort` только после локального зелёного прогона конкретного теста; split-варианты всё ещё требуют отдельного исправления корреляции второго запроса.
 
+### PrimitiveCollections (2026-11-30)
+
+`First`/`FirstOrDefault`/`ElementAt` над колонкой ARRAY теперь переводятся с
+`CASE WHEN CARDINALITY(arr) >= индекс THEN arr[индекс] ELSE <default> END` —
+H2 читает индексы с 1 и отказывает на пустой массив, а EF ожидает CLR-поведение.
+Оптимизация `Where(i => i != x)` через `array_remove` убрана: функции в H2 2.5 нет,
+остаётся коррелированный `UNNEST` с предикатом. Базлайны SQL обновлены.
+Оставшиеся Unsupported-кейсы помечены method-level `BlockedByPort`.
+
 ## Реестр пересмотра: что трогать, когда порт закрывает issue
 
 Тесты с трейтом `BlockedByPort` утверждают отказ и сами просигнализируют, когда порт

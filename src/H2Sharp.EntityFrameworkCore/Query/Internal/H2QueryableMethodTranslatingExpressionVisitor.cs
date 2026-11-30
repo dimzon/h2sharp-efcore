@@ -701,20 +701,37 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
         Expression index,
         bool returnDefault)
     {
-        // Simplify x.Array[1] => x.Array[1] (using the PG array subscript operator) instead of a subquery with LIMIT/OFFSET
-        // Note that we have unnest over multiranges, not just arrays - but multiranges don't support subscripting/slicing.
-        if (!returnDefault
-            && source.TryExtractArray(out var array, out var projectedColumn)
+        // Simplify x.Array[1] => x.Array[1] (using H2's array subscript) instead of a
+        // subquery with LIMIT/OFFSET. H2 arrays are 1-based, and an out-of-range read is
+        // an error, so guard the subscript with CARDINALITY.
+        if (source.TryExtractArray(out var array, out var projectedColumn)
             && TranslateExpression(index) is { } translatedIndex)
         {
-            // The arrays of H2 2.5 are 1-based, so the index is adjusted.
+            var oneBasedIndex = GenerateOneBasedIndexExpression(translatedIndex);
+            var element = _sqlExpressionFactory.ArrayIndex(array, oneBasedIndex, projectedColumn.IsNullable);
+            var cardinality = _sqlExpressionFactory.Function(
+                "CARDINALITY",
+                [array],
+                nullable: false,
+                TrueArrays[1],
+                typeof(int));
+            var guarded = _sqlExpressionFactory.Case(
+                [
+                    new CaseWhenClause(
+                        _sqlExpressionFactory.GreaterThanOrEqual(cardinality, oneBasedIndex),
+                        element)
+                ],
+                _sqlExpressionFactory.Constant(
+                    returnDefault && projectedColumn.Type.IsValueType
+                        && Nullable.GetUnderlyingType(projectedColumn.Type) is null
+                        ? Activator.CreateInstance(projectedColumn.Type)
+                        : null,
+                    projectedColumn.Type,
+                    projectedColumn.TypeMapping));
+
 #pragma warning disable EF1001 // SelectExpression constructors are currently internal
             return source.UpdateQueryExpression(
-                new SelectExpression(
-                    _sqlExpressionFactory.ArrayIndex(
-                        array,
-                        GenerateOneBasedIndexExpression(translatedIndex), projectedColumn.IsNullable),
-                _queryCompilationContext.SqlAliasManager));
+                new SelectExpression(guarded, _queryCompilationContext.SqlAliasManager));
 #pragma warning restore EF1001
         }
 
@@ -733,21 +750,38 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
         Type returnType,
         bool returnDefault)
     {
-        // x.Array.First() is the first element: H2 arrays are 1-based, and reading past the
-        // end fails in H2 the way First() fails on an empty input, so no unnest is needed.
-        // FirstOrDefault stays refused: H2 answers an out-of-range read with an error, not NULL.
-        if (!returnDefault
-            && predicate is null
+        // x.Array.First()/FirstOrDefault() is the first element: H2 arrays are 1-based.
+        // Reading past the end is an error in H2, so guard the subscript with CARDINALITY
+        // and supply CLR's default for the OrDefault form.
+        if (predicate is null
             && source.TryExtractArray(out var array, out var projectedColumn)
             && TranslateExpression(Expression.Constant(0)) is { } zero)
         {
+            var element = _sqlExpressionFactory.ArrayIndex(
+                array,
+                GenerateOneBasedIndexExpression(zero), projectedColumn.IsNullable);
+            var cardinality = _sqlExpressionFactory.Function(
+                "CARDINALITY",
+                [array],
+                nullable: false,
+                TrueArrays[1],
+                typeof(int));
+            var guarded = _sqlExpressionFactory.Case(
+                [
+                    new CaseWhenClause(
+                        _sqlExpressionFactory.GreaterThan(cardinality, _sqlExpressionFactory.Constant(0)),
+                        element)
+                ],
+                _sqlExpressionFactory.Constant(
+                    returnDefault && returnType.IsValueType && Nullable.GetUnderlyingType(returnType) is null
+                        ? Activator.CreateInstance(returnType)
+                        : null,
+                    returnType,
+                    projectedColumn.TypeMapping));
+
 #pragma warning disable EF1001 // SelectExpression constructors are currently internal
             return source.UpdateQueryExpression(
-                new SelectExpression(
-                    _sqlExpressionFactory.ArrayIndex(
-                        array,
-                        GenerateOneBasedIndexExpression(zero), projectedColumn.IsNullable),
-                    _queryCompilationContext.SqlAliasManager));
+                new SelectExpression(guarded, _queryCompilationContext.SqlAliasManager));
 #pragma warning restore EF1001
         }
 
@@ -891,53 +925,10 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
     protected override ShapedQueryExpression? TranslateWhere(ShapedQueryExpression source, LambdaExpression predicate)
-    {
-        // Simplify x.Array.Where(i => i != 3) => array_remove(x.Array, 3) instead of subquery
-        if (predicate.Body is BinaryExpression
-            {
-                NodeType: ExpressionType.NotEqual,
-                Left: var left,
-                Right: var right
-            }
-            && (left == predicate.Parameters[0] ? right : right == predicate.Parameters[0] ? left : null) is Expression itemToFilterOut
-            && source.TryExtractArray(out var array, out var projectedColumn)
-            && TranslateExpression(itemToFilterOut) is SqlExpression translatedItemToFilterOut)
-        {
-            var simplifiedTranslation = _sqlExpressionFactory.Function(
-                "array_remove",
-                [array, translatedItemToFilterOut],
-                nullable: true,
-                argumentsPropagateNullability: TrueArrays[2],
-                array.Type,
-                array.TypeMapping);
+        // H2 2.5 has no ARRAY_REMOVE. Keep the generic correlated UNNEST + predicate shape:
+        // the generator writes the APPLY as LATERAL UNNEST.
+        => base.TranslateWhere(source, predicate);
 
-#pragma warning disable EF1001 // SelectExpression constructors are currently internal
-            var tableAlias = ((SelectExpression)source.QueryExpression).Tables[0].Alias!;
-            var selectExpression = new SelectExpression(
-                [new H2UnnestExpression(tableAlias, simplifiedTranslation, "value")],
-                new ColumnExpression("value", tableAlias, projectedColumn.Type, projectedColumn.TypeMapping, projectedColumn.IsNullable),
-                [GenerateOrdinalityIdentifier(tableAlias)],
-                _queryCompilationContext.SqlAliasManager);
-#pragma warning restore EF1001 // Internal EF Core API usage.
-
-            // TODO: Simplify by using UpdateQueryExpression after https://github.com/dotnet/efcore/issues/31511
-            Expression shaperExpression = new ProjectionBindingExpression(
-                selectExpression, new ProjectionMember(), source.ShaperExpression.Type.MakeNullable());
-
-            if (source.ShaperExpression.Type != shaperExpression.Type)
-            {
-                Check.DebugAssert(
-                    source.ShaperExpression.Type.MakeNullable() == shaperExpression.Type,
-                    "expression.Type must be nullable of targetType");
-
-                shaperExpression = Expression.Convert(shaperExpression, source.ShaperExpression.Type);
-            }
-
-            return new ShapedQueryExpression(selectExpression, shaperExpression);
-        }
-
-        return base.TranslateWhere(source, predicate);
-    }
 
     /// <summary>
     ///     This is an internal API that supports the Entity Framework Core infrastructure and not subject to
