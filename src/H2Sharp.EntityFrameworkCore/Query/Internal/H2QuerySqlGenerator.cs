@@ -423,6 +423,15 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
                 break;
 
             case [TableExpression table, _, ..] when ReferenceEquals(table, updateExpression.Table):
+                if (updateExpression.ColumnValueSetters.Any(
+                    setter => setter.Column.TableAlias is { } alias
+                        && !alias.Equals(updateExpression.Table.Alias, StringComparison.Ordinal)))
+                {
+                    // A TPT update can set a column of another target table; the source rewrite
+                    // targets only updateExpression.Table.
+                    throw UnsupportedUpdateSource();
+                }
+
                 foreach (TableExpressionBase source in selectExpression.Tables.Skip(1))
                 {
                     if (!CanUseExistsSource(source))
@@ -436,6 +445,12 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
 
             default:
                 throw UnsupportedUpdateSource();
+        }
+
+        if (correlatedSource is not null)
+        {
+            AppendMergeUpdate(updateExpression, correlatedSource, correlatedPredicate!);
+            return updateExpression;
         }
 
         Sql.Append("UPDATE ");
@@ -488,6 +503,46 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
         Sql.Append(")");
 
         return updateExpression;
+    }
+
+    private void AppendMergeUpdate(
+        UpdateExpression updateExpression,
+        SelectExpression source,
+        SqlExpression predicate)
+    {
+        // MERGE rejects two source rows for the same target row. The UPDATE FROM shape EF
+        // produced may repeat the target key through a join; the update itself touches the row
+        // once, so make the source distinct before matching. A source with ORDER BY/LIMIT/OFFSET
+        // cannot be pushed down by ApplyDistinct; leave it as generated.
+        if (source.Orderings.Count == 0 && source.Limit is null && source.Offset is null)
+        {
+            source.ApplyDistinct();
+        }
+
+        Sql.Append("MERGE INTO ");
+        Visit(updateExpression.Table);
+        Sql.AppendLine();
+        Sql.Append("USING ");
+        Visit(source);
+        Sql.AppendLine();
+        Sql.Append("ON ");
+        Visit(predicate);
+        Sql.AppendLine();
+        Sql.Append("WHEN MATCHED THEN UPDATE");
+        Sql.AppendLine();
+        Sql.Append("SET ");
+        Sql.Append(
+            $"{_sqlGenerationHelper.DelimitIdentifier(updateExpression.ColumnValueSetters[0].Column.Name)} = ");
+        Visit(updateExpression.ColumnValueSetters[0].Value);
+        using (Sql.Indent())
+        {
+            foreach (ColumnValueSetter setter in updateExpression.ColumnValueSetters.Skip(1))
+            {
+                Sql.AppendLine(",");
+                Sql.Append($"{_sqlGenerationHelper.DelimitIdentifier(setter.Column.Name)} = ");
+                Visit(setter.Value);
+            }
+        }
     }
 
     private void AppendSetterValue(

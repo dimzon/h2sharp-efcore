@@ -48,9 +48,9 @@ Baselines обновлены с фактического H2-вывода: 309 м
 `AssertBaseline`. Blocked-набор: 912 failed / 1061 passed / 38 skipped →
 305 / 1668 / 38; после частичного JSON update — 218 / 1755 / 38; после
 переписывания `UPDATE ... FROM` — 210 / 1763 / 38, после setter-from-source
-subquery — 208 / 1765 / 38. Оставшиеся `Strings differ` в основном inherited
-baselines без output helper. Non-blocked gate остался зелёным:
-19367 passed / 0 failed / 195 skipped.
+subquery — 208 / 1765 / 38, после MERGE для одного source — 206 / 1767 / 38.
+Оставшиеся `Strings differ` в основном inherited baselines без output helper.
+Non-blocked gate остался зелёным: 19367 passed / 0 failed / 195 skipped.
 
 ## Что пересмотрено после D-057
 
@@ -383,15 +383,18 @@ EF их не отдаёт генератору, как в апстриме).
    owned-маппинг. `JsonUpdateH2Test`: 138 passed из 141; три оставшихся —
    PG-регистр в `SqlQueryRaw` (`select ... from JsonEntitiesBasic`), H2
    складывает unquoted имена в верхний регистр.
-   `UPDATE ... FROM` H2 2.5 не читает. Для формы, которую EF строит для
-   bulk update (target + несколько INNER JOIN/derived source), провайдер
-   выпускает `UPDATE target SET ... WHERE EXISTS (SELECT 1 FROM sources ...)`:
-   join-условия и predicate уходят в EXISTS, target alias остаётся видимым
-   снаружи. Если SET читает колонку source-таблицы, значение заворачивается
-   в коррелированный scalar subquery по тем же sources; target alias виден
-   и там. Это покрыло 26 из 34 отказов, а setter-from-source формы
-   перешли в baselines. Оставшиеся 18 NotSupported — другие формы
-   source (outer apply/left join и т.п.).
+   `UPDATE ... FROM` H2 2.5 не читает. Для формы target + один derived source
+   EF провайдер выпускает `MERGE INTO target USING (<source>) s ON ... WHEN
+   MATCHED THEN UPDATE SET ...`: это один проход вместо EXISTS плюс scalar
+   subquery на каждый setter. Source делается `DISTINCT`, иначе H2 ругается
+   на повторный target row при join; источники с ORDER BY/LIMIT/OFFSET
+   остаются без DISTINCT. Для нескольких source-таблиц (включая TPT, где
+   H2 2.5 MERGE с join-chain падает с внутренней AIOOBE) остаётся
+   `UPDATE ... WHERE EXISTS (...)`, а setter из source заворачивается в
+   коррелированный scalar subquery. Формы, где setter принадлежит другой
+   target-таблице (TPT derived property), и outer/left-apply источники
+   по-прежнему отклоняются. Это покрыло 26 из 34 отказов; setter-from-source
+   формы перешли в baselines.
    JSON-функции принимают документ как `byte[]`: движок отдаёт нормализованные
    UTF-8 байты `ValueJson` одним клоном, без двойного UTF-8-преобразования.
    Добавлен table UDF `____ef_json_each(doc, path)` с колонками `key`/`value` и
