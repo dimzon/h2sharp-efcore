@@ -5,7 +5,6 @@ using Xunit;
 
 namespace H2Sharp.EntityFrameworkCore.Query;
 
-[Trait("Category", "BlockedByPort")]
 public class PrecompiledQueryH2Test(
     PrecompiledQueryH2Test.PrecompiledQueryH2Fixture fixture,
     ITestOutputHelper testOutputHelper)
@@ -1377,15 +1376,15 @@ FROM "Blogs" "b"
             """
 $__suffix_0='Suffix'
 
-UPDATE "Blogs" AS b
-SET "Name" = COALESCE(b."Name", '') || $__suffix_0
-WHERE b."Id" > 8
+UPDATE "Blogs" "b"
+SET "Name" = CONCAT(COALESCE("b"."Name", ''), $__suffix_0)
+WHERE "b"."Id" > 8
 """,
             //
             """
-SELECT count(*)::int
-FROM "Blogs" AS b
-WHERE b."Id" = 9 AND b."Name" = 'Blog2Suffix'
+SELECT CAST(count(*) AS integer)
+FROM "Blogs" "b"
+WHERE "b"."Id" = 9 AND "b"."Name" = 'Blog2Suffix'
 """);
     }
 
@@ -1397,15 +1396,15 @@ WHERE b."Id" = 9 AND b."Name" = 'Blog2Suffix'
             """
 $__suffix_0='Suffix'
 
-UPDATE "Blogs" AS b
-SET "Name" = COALESCE(b."Name", '') || $__suffix_0
-WHERE b."Id" > 8
+UPDATE "Blogs" "b"
+SET "Name" = CONCAT(COALESCE("b"."Name", ''), $__suffix_0)
+WHERE "b"."Id" > 8
 """,
             //
             """
-SELECT count(*)::int
-FROM "Blogs" AS b
-WHERE b."Id" = 9 AND b."Name" = 'Blog2Suffix'
+SELECT CAST(count(*) AS integer)
+FROM "Blogs" "b"
+WHERE "b"."Id" = 9 AND "b"."Name" = 'Blog2Suffix'
 """);
     }
 
@@ -1573,6 +1572,9 @@ ORDER BY [e].[Id]
 """);
     }
 
+    // H2 2.5 cannot bind the outer column of a VALUES table constructor in a scalar subquery;
+    // the reference rejects the same shape (the port has no LATERAL VALUES yet, D-057).
+    [Trait("Category", "BlockedByPort")]
     public override async Task ValuesExpression()
     {
         await base.ValuesExpression();

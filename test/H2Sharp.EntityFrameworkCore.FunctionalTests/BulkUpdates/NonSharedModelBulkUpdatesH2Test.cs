@@ -4,7 +4,6 @@ using Xunit;
 
 namespace H2Sharp.EntityFrameworkCore.Update;
 
-[Trait("Category", "BlockedByPort")]
 public class NonSharedModelBulkUpdatesH2Test : NonSharedModelBulkUpdatesRelationalTestBase
 {
     protected override ITestStoreFactory TestStoreFactory
@@ -61,10 +60,15 @@ DELETE FROM "Owner" "o"
 
         AssertSql(
             """
-UPDATE "OwnedCollection" "o0"
+MERGE INTO "OwnedCollection" "o1"
+USING (
+    SELECT DISTINCT "o0"."OwnerId", "o0"."Id"
+    FROM "Owner" "o"
+    INNER JOIN "OwnedCollection" "o0" ON "o"."Id" = "o0"."OwnerId"
+) AS "s"
+ON "o1"."OwnerId" = "s"."OwnerId" AND "o1"."Id" = "s"."Id"
+WHEN MATCHED THEN UPDATE
 SET "Value" = 'SomeValue'
-FROM "Owner" "o"
-WHERE "o"."Id" = "o0"."OwnerId"
 """);
     }
 
@@ -119,10 +123,15 @@ SET "Title" = CONCAT(COALESCE("o"."Title", ''), '_Suffix')
 
         AssertSql(
             """
-UPDATE "Owner" "o"
+MERGE INTO "Owner" "o1"
+USING (
+    SELECT DISTINCT "o"."Id"
+    FROM "Owner" "o"
+    INNER JOIN "Owner" "o0" ON "o"."Id" = "o0"."Id"
+) AS "s"
+ON "o1"."Id" = "s"."Id"
+WHEN MATCHED THEN UPDATE
 SET "Title" = 'NewValue'
-FROM "Owner" "o0"
-WHERE "o"."Id" = "o0"."Id"
 """);
     }
 
@@ -165,8 +174,14 @@ SET "OwnedReference_Number" = CAST(length("o"."Title") AS integer),
 
         AssertSql(
             """
-UPDATE "Blogs" "b"
-SET "CreationTimestamp" = TIMESTAMPTZ '2020-01-01T00:00:00Z'
+MERGE INTO "Blogs" "b0"
+USING (
+    SELECT DISTINCT "b"."Id"
+    FROM "Blogs" "b"
+) AS "s"
+ON "b0"."Id" = "s"."Id"
+WHEN MATCHED THEN UPDATE
+SET "CreationTimestamp" = TIMESTAMP '2020-01-01 00:00:00'
 """);
     }
 
@@ -176,11 +191,16 @@ SET "CreationTimestamp" = TIMESTAMPTZ '2020-01-01T00:00:00Z'
 
         AssertSql(
             """
-UPDATE "BlogsPart1" "b0"
-SET "Rating" = length("b0"."Title")::int,
-    "Title" = "b0"."Rating"::text
-FROM "Blogs" "b"
-WHERE "b"."Id" = "b0"."Id"
+MERGE INTO "BlogsPart1" "b0"
+USING (
+    SELECT DISTINCT "b"."Id", "b0"."Rating", "b0"."Title"
+    FROM "Blogs" "b"
+    INNER JOIN "BlogsPart1" "b0" ON "b"."Id" = "b0"."Id"
+) AS "s"
+ON "b0"."Id" = "s"."Id"
+WHEN MATCHED THEN UPDATE
+SET "Rating" = CAST(length("s"."Title") AS integer),
+    "Title" = CAST("s"."Rating" AS text)
 """);
     }
 

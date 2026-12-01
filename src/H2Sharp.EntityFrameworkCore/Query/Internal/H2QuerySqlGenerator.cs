@@ -399,115 +399,85 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
 
         // H2 2.5 has no UPDATE ... FROM: the reference rejects the clause. A source that needs a
         // second table arrives from EF as the target joined on its key to the original query, and
-        // that shape is written as a correlated EXISTS, which H2 reads.
-        SelectExpression? correlatedSource = null;
-        SqlExpression? correlatedPredicate = null;
-        bool genericSource = false;
-
-        switch (selectExpression.Tables)
-        {
-            case [TableExpression table] when ReferenceEquals(table, updateExpression.Table):
-                break;
-
-            case [TableExpression table, InnerJoinExpression { Table: SelectExpression inner } join]
-                when ReferenceEquals(table, updateExpression.Table) && inner.Alias is not null:
-                correlatedSource = inner;
-                correlatedPredicate = selectExpression.Predicate == null
-                    ? join.JoinPredicate
-                    : new SqlBinaryExpression(
-                        ExpressionType.AndAlso,
-                        join.JoinPredicate,
-                        selectExpression.Predicate,
-                        typeof(bool),
-                        join.JoinPredicate.TypeMapping);
-                break;
-
-            case [TableExpression table, _, ..] when ReferenceEquals(table, updateExpression.Table):
-                foreach (TableExpressionBase source in selectExpression.Tables.Skip(1))
-                {
-                    if (!CanUseExistsSource(source))
-                    {
-                        throw UnsupportedUpdateSource();
-                    }
-                }
-
-                genericSource = true;
-                break;
-
-            default:
-                throw UnsupportedUpdateSource();
-        }
-
+        // that shape is written as MERGE ... USING, which H2 reads.
         TableExpression targetTable = ResolveTargetTable(updateExpression, selectExpression);
-
-        if (correlatedSource is not null)
+        bool splitTarget = false;
+        if (!TargetCoversSetters(updateExpression, targetTable))
         {
-            AppendMergeUpdate(
-                updateExpression, targetTable, correlatedSource, correlatedPredicate!);
+            // Entity splitting: EF pushes the entity root into an outer query, while the
+            // setters belong to another table of the split. The target is the table of the
+            // source query that owns every setter column.
+            TableExpression? byColumns = FindTargetByColumns(selectExpression, updateExpression);
+            if (byColumns is not null)
+            {
+                targetTable = byColumns;
+                splitTarget = true;
+            }
+        }
+
+        List<TableExpressionBase> sources = [];
+        List<SqlExpression> predicates = [];
+        foreach (TableExpressionBase source in selectExpression.Tables)
+        {
+            CollectMergeTables(source, sources, predicates);
+        }
+
+        if (selectExpression.Predicate is not null)
+        {
+            predicates.Add(selectExpression.Predicate);
+        }
+
+        if (splitTarget)
+        {
+            for (int i = 0; i < predicates.Count; i++)
+            {
+                predicates[i] = RewriteColumnAlias(
+                    predicates[i], updateExpression.Table.Alias, targetTable.Alias);
+            }
+        }
+
+        sources.RemoveAll(source => splitTarget
+            ? source is TableExpression && source.Alias == updateExpression.Table.Alias
+            : source.Alias == targetTable.Alias);
+
+        if (sources.Count == 0)
+        {
+            Sql.Append("UPDATE ");
+            Visit(updateExpression.Table);
+            Sql.AppendLine();
+            Sql.Append("SET ");
+            Sql.Append(
+                $"{_sqlGenerationHelper.DelimitIdentifier(updateExpression.ColumnValueSetters[0].Column.Name)} = ");
+            Visit(updateExpression.ColumnValueSetters[0].Value);
+            using (Sql.Indent())
+            {
+                foreach (var columnValueSetter in updateExpression.ColumnValueSetters.Skip(1))
+                {
+                    Sql.AppendLine(",");
+                    Sql.Append($"{_sqlGenerationHelper.DelimitIdentifier(columnValueSetter.Column.Name)} = ");
+                    Visit(columnValueSetter.Value);
+                }
+            }
+
+            if (selectExpression.Predicate != null)
+            {
+                Sql.AppendLine().Append("WHERE ");
+                Visit(selectExpression.Predicate);
+            }
+
             return updateExpression;
         }
 
-        if (genericSource)
+        if (sources is [SelectExpression sourceSelect]
+            && sourceSelect.Orderings.Count == 0
+            && sourceSelect.Limit is null
+            && sourceSelect.Offset is null)
         {
-            List<TableExpressionBase> tables = [];
-            List<SqlExpression> predicates = [];
-            foreach (TableExpressionBase source in selectExpression.Tables)
-            {
-                CollectMergeTables(source, tables, predicates);
-            }
-
-            tables.RemoveAll(table => ReferenceEquals(table, targetTable));
-            if (selectExpression.Predicate is not null)
-            {
-                predicates.Add(selectExpression.Predicate);
-            }
-
-            AppendMergeUpdate(updateExpression, targetTable, tables, predicates);
-            return updateExpression;
+            sourceSelect.ApplyDistinct();
         }
 
-        Sql.Append("UPDATE ");
-        Visit(updateExpression.Table);
-        Sql.AppendLine();
-        Sql.Append("SET ");
-        Sql.Append(
-            $"{_sqlGenerationHelper.DelimitIdentifier(updateExpression.ColumnValueSetters[0].Column.Name)} = ");
-        Visit(updateExpression.ColumnValueSetters[0].Value);
-        using (Sql.Indent())
-        {
-            foreach (var columnValueSetter in updateExpression.ColumnValueSetters.Skip(1))
-            {
-                Sql.AppendLine(",");
-                Sql.Append($"{_sqlGenerationHelper.DelimitIdentifier(columnValueSetter.Column.Name)} = ");
-                Visit(columnValueSetter.Value);
-            }
-        }
-
-        if (selectExpression.Predicate != null)
-        {
-            Sql.AppendLine().Append("WHERE ");
-            Visit(selectExpression.Predicate);
-        }
-
+        AppendMergeUpdate(updateExpression, targetTable, sources, predicates);
         return updateExpression;
-    }
-
-    private void AppendMergeUpdate(
-        UpdateExpression updateExpression,
-        TableExpression target,
-        SelectExpression source,
-        SqlExpression predicate)
-    {
-        // MERGE rejects two source rows for the same target row. The UPDATE FROM shape EF
-        // produced may repeat the target key through a join; the update itself touches the row
-        // once, so make the source distinct before matching. A source with ORDER BY/LIMIT/OFFSET
-        // cannot be pushed down by ApplyDistinct; leave it as generated.
-        if (source.Orderings.Count == 0 && source.Limit is null && source.Offset is null)
-        {
-            source.ApplyDistinct();
-        }
-
-        AppendMergeUpdate(updateExpression, target, [source], [predicate]);
     }
 
     private void AppendMergeUpdate(
@@ -578,7 +548,7 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
         string? alias = updateExpression.ColumnValueSetters
             .Select(setter => setter.Column.TableAlias)
             .FirstOrDefault(tableAlias => tableAlias is not null);
-        if (alias is null || alias.Equals(updateExpression.Table.Alias, StringComparison.Ordinal))
+        if (alias is null)
         {
             return updateExpression.Table;
         }
@@ -594,6 +564,67 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
             .FirstOrDefault(table => table.Alias == alias) ?? updateExpression.Table;
     }
 
+    private static bool TargetCoversSetters(UpdateExpression updateExpression, TableExpression target)
+        => updateExpression.ColumnValueSetters.All(setter => target.Table.Columns
+            .Any(column => column.Name.Equals(setter.Column.Name, StringComparison.OrdinalIgnoreCase)));
+
+    private static TableExpression? FindTargetByColumns(
+        SelectExpression selectExpression, UpdateExpression updateExpression)
+    {
+        List<TableExpression> candidates = [];
+        foreach (TableExpressionBase source in selectExpression.Tables)
+        {
+            CollectTableExpressions(source, candidates);
+        }
+
+        HashSet<string> setterColumns = new(
+            updateExpression.ColumnValueSetters.Select(setter => setter.Column.Name),
+            StringComparer.OrdinalIgnoreCase);
+        string? setterAlias = updateExpression.ColumnValueSetters
+            .Select(setter => setter.Column.TableAlias)
+            .FirstOrDefault(alias => alias is not null);
+
+        bool Covers(TableExpression candidate)
+            => setterColumns.All(setterColumn => candidate.Table.Columns
+                .Any(column => column.Name.Equals(setterColumn, StringComparison.OrdinalIgnoreCase)));
+
+        return candidates.FirstOrDefault(candidate => candidate.Alias == setterAlias && Covers(candidate))
+            ?? candidates.FirstOrDefault(Covers);
+    }
+
+    private static void CollectTableExpressions(
+        TableExpressionBase source, List<TableExpression> tables)
+    {
+        switch (source)
+        {
+            case TableExpression table:
+                tables.Add(table);
+                break;
+            case SelectExpression select:
+                foreach (TableExpressionBase nested in select.Tables)
+                {
+                    CollectTableExpressions(nested, tables);
+                }
+
+                break;
+            case JoinExpressionBase join:
+                CollectTableExpressions(join.Table, tables);
+                break;
+        }
+    }
+
+    private static SqlExpression RewriteColumnAlias(
+        SqlExpression expression, string from, string to)
+        => (SqlExpression)new ColumnAliasRewriter(from, to).Visit(expression)!;
+
+    private sealed class ColumnAliasRewriter(string from, string to) : ExpressionVisitor
+    {
+        protected override Expression VisitExtension(Expression node)
+            => node is ColumnExpression column && column.TableAlias == from
+                ? new ColumnExpression(column.Name, to, column.Type, column.TypeMapping, column.IsNullable)
+                : base.VisitExtension(node);
+    }
+
     private static void CollectMergeTables(
         TableExpressionBase source,
         List<TableExpressionBase> tables,
@@ -601,7 +632,7 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
     {
         switch (source)
         {
-            case TableExpression or SelectExpression or FromSqlExpression:
+            case TableExpression or SelectExpression or FromSqlExpression or SetOperationBase:
                 tables.Add(source);
                 break;
             case CrossJoinExpression cross:
@@ -611,12 +642,10 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
                 CollectMergeTables(join.Table, tables, predicates);
                 predicates.Add(join.JoinPredicate);
                 break;
+            default:
+                throw UnsupportedUpdateSource();
         }
     }
-
-    private static bool CanUseExistsSource(TableExpressionBase source)
-        => source is TableExpression or SelectExpression or FromSqlExpression
-            or CrossJoinExpression or InnerJoinExpression;
 
     private static NotSupportedException UnsupportedUpdateSource()
         => new(

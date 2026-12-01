@@ -4,7 +4,6 @@ using Xunit;
 
 namespace H2Sharp.EntityFrameworkCore.BulkUpdates;
 
-[Trait("Category", "BlockedByPort")]
 public class NorthwindBulkUpdatesH2Test(
     NorthwindBulkUpdatesH2Fixture<NoopModelCustomizer> fixture,
     ITestOutputHelper testOutputHelper)
@@ -1129,9 +1128,8 @@ WHERE "c"."CustomerID" LIKE 'F%'
 
         AssertExecuteUpdateSql(
             """
-UPDATE "Customers" "c1"
-SET "ContactName" = 'Updated'
-FROM (
+MERGE INTO "Customers" "c1"
+USING (
     SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
     FROM "Customers" "c"
     WHERE "c"."CustomerID" LIKE 'F%'
@@ -1140,7 +1138,9 @@ FROM (
     FROM "Customers" "c0"
     WHERE "c0"."CustomerID" LIKE 'A%'
 ) AS "u"
-WHERE "c1"."CustomerID" = "u"."CustomerID"
+ON "c1"."CustomerID" = "u"."CustomerID"
+WHEN MATCHED THEN UPDATE
+SET "ContactName" = 'Updated'
 """);
     }
 
@@ -1150,9 +1150,8 @@ WHERE "c1"."CustomerID" = "u"."CustomerID"
 
         AssertExecuteUpdateSql(
             """
-UPDATE "Customers" "c1"
-SET "ContactName" = 'Updated'
-FROM (
+MERGE INTO "Customers" "c1"
+USING (
     SELECT "c"."CustomerID"
     FROM "Customers" "c"
     WHERE "c"."CustomerID" LIKE 'F%'
@@ -1161,7 +1160,9 @@ FROM (
     FROM "Customers" "c0"
     WHERE "c0"."CustomerID" LIKE 'A%'
 ) AS "u"
-WHERE "c1"."CustomerID" = "u"."CustomerID"
+ON "c1"."CustomerID" = "u"."CustomerID"
+WHEN MATCHED THEN UPDATE
+SET "ContactName" = 'Updated'
 """);
     }
 
@@ -1171,9 +1172,8 @@ WHERE "c1"."CustomerID" = "u"."CustomerID"
 
         AssertExecuteUpdateSql(
             """
-UPDATE "Customers" "c1"
-SET "ContactName" = 'Updated'
-FROM (
+MERGE INTO "Customers" "c1"
+USING (
     SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
     FROM "Customers" "c"
     WHERE "c"."CustomerID" LIKE 'F%'
@@ -1182,7 +1182,9 @@ FROM (
     FROM "Customers" "c0"
     WHERE "c0"."CustomerID" LIKE 'A%'
 ) AS "e"
-WHERE "c1"."CustomerID" = "e"."CustomerID"
+ON "c1"."CustomerID" = "e"."CustomerID"
+WHEN MATCHED THEN UPDATE
+SET "ContactName" = 'Updated'
 """);
     }
 
@@ -1192,9 +1194,8 @@ WHERE "c1"."CustomerID" = "e"."CustomerID"
 
         AssertExecuteUpdateSql(
             """
-UPDATE "Customers" "c1"
-SET "ContactName" = 'Updated'
-FROM (
+MERGE INTO "Customers" "c1"
+USING (
     SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
     FROM "Customers" "c"
     WHERE "c"."CustomerID" LIKE 'F%'
@@ -1203,7 +1204,9 @@ FROM (
     FROM "Customers" "c0"
     WHERE "c0"."CustomerID" LIKE 'A%'
 ) AS "i"
-WHERE "c1"."CustomerID" = "i"."CustomerID"
+ON "c1"."CustomerID" = "i"."CustomerID"
+WHEN MATCHED THEN UPDATE
+SET "ContactName" = 'Updated'
 """);
     }
 
