@@ -53,9 +53,10 @@ Baselines обновлены с фактического H2-вывода: 309 м
 переписывания `UPDATE ... FROM` — 210 / 1763 / 38, после setter-from-source
 subquery — 208 / 1765 / 38, после MERGE для одного source — 206 / 1767 / 38,
 после MERGE для joined source и TPT target — 196 / 1777 / 38, после JSON
-null/missing semantics — 188 / 1785 / 38. Оставшиеся `Strings differ` в
-основном inherited baselines без output helper. Non-blocked gate остался
-зелёным: 19367 passed / 0 failed / 195 skipped.
+null/missing semantics — 188 / 1785 / 38, после обновления JSON projection
+baselines — 174 / 1799 / 38. Оставшиеся `Strings differ` в основном inherited
+baselines без output helper. Non-blocked gate остался зелёным:
+19367 passed / 0 failed / 195 skipped.
 
 ## Что пересмотрено после D-057
 
