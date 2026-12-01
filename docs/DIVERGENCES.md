@@ -48,7 +48,8 @@ Baselines обновлены с фактического H2-вывода: 309 м
 `AssertBaseline`. Blocked-набор: 912 failed / 1061 passed / 38 skipped →
 305 / 1668 / 38; после частичного JSON update — 218 / 1755 / 38; после
 переписывания `UPDATE ... FROM` — 210 / 1763 / 38, после setter-from-source
-subquery — 208 / 1765 / 38, после MERGE для одного source — 206 / 1767 / 38.
+subquery — 208 / 1765 / 38, после MERGE для одного source — 206 / 1767 / 38,
+после MERGE для joined source и TPT target — 196 / 1777 / 38.
 Оставшиеся `Strings differ` в основном inherited baselines без output helper.
 Non-blocked gate остался зелёным: 19367 passed / 0 failed / 195 skipped.
 
@@ -392,9 +393,10 @@ EF их не отдаёт генератору, как в апстриме).
    `USING`; для этого движок исправлен — эталонный H2 2.5 на
    `USING S b INNER JOIN S2 c ON ...` падает с внутренней AIOOBE
    (`MergeUsing.prepare` передаёт два фильтра в plan walk). Setter читает
-   source-колонку напрямую из `USING`. Формы, где setter принадлежит другой
-   target-таблице (TPT derived property), и outer/left-apply источники
-   по-прежнему отклоняются.
+   source-колонку напрямую из `USING`. Target берётся из колонки setter'а, а
+   не из базовой таблицы EF: это позволило TPT-формам обновлять `Kiwi`/`Coke`
+   вместо `Animals`/`Drinks`. `FromSqlExpression` в источнике — обычный leaf
+   `USING`. Outer/left-apply источники по-прежнему отклоняются.
    JSON-функции принимают документ как `byte[]`: движок отдаёт нормализованные
    UTF-8 байты `ValueJson` одним клоном, без двойного UTF-8-преобразования.
    Добавлен table UDF `____ef_json_each(doc, path)` с колонками `key`/`value` и

@@ -161,13 +161,21 @@ SET "Name" = 'SomeOtherKiwi'
     {
         await base.Update_derived_property_on_derived_type(async);
 
-        AssertExecuteUpdateSql(
+                AssertExecuteUpdateSql(
             """
-UPDATE "Kiwi" "k"
+MERGE INTO "Kiwi" "k0"
+USING "Animals" "a0"
+CROSS JOIN "Birds" "b0"
+CROSS JOIN (
+    SELECT "a"."Id"
+    FROM "Animals" "a"
+    INNER JOIN "Birds" "b" ON "a"."Id" = "b"."Id"
+    INNER JOIN "Kiwi" "k" ON "a"."Id" = "k"."Id"
+    WHERE "a"."CountryId" = 1
+) AS "s"
+ON "a0"."Id" = "b0"."Id" AND "a0"."Id" = "k0"."Id" AND "a0"."Id" = "s"."Id"
+WHEN MATCHED THEN UPDATE
 SET "FoundOn" = 0
-FROM "Animals" "a"
-INNER JOIN "Birds" "b" ON "a"."Id" = "b"."Id"
-WHERE "a"."Id" = "k"."Id" AND "a"."CountryId" = 1
 """);
     }
 

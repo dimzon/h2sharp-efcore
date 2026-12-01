@@ -145,13 +145,20 @@ SET "Name" = 'SomeOtherKiwi'
     {
         await base.Update_derived_property_on_derived_type(async);
 
-        AssertExecuteUpdateSql(
+                AssertExecuteUpdateSql(
             """
-UPDATE "Kiwi" "k"
+MERGE INTO "Kiwi" "k0"
+USING "Animals" "a0"
+CROSS JOIN "Birds" "b0"
+CROSS JOIN (
+    SELECT "a"."Id"
+    FROM "Animals" "a"
+    INNER JOIN "Birds" "b" ON "a"."Id" = "b"."Id"
+    INNER JOIN "Kiwi" "k" ON "a"."Id" = "k"."Id"
+) AS "s"
+ON "a0"."Id" = "b0"."Id" AND "a0"."Id" = "k0"."Id" AND "a0"."Id" = "s"."Id"
+WHEN MATCHED THEN UPDATE
 SET "FoundOn" = 0
-FROM "Animals" "a"
-INNER JOIN "Birds" "b" ON "a"."Id" = "b"."Id"
-WHERE "a"."Id" = "k"."Id"
 """);
     }
 
@@ -204,12 +211,18 @@ WHERE (
     {
         await base.Update_with_interface_in_property_expression(async);
 
-        AssertExecuteUpdateSql(
+                AssertExecuteUpdateSql(
             """
-UPDATE "Coke" "c"
+MERGE INTO "Coke" "c0"
+USING "Drinks" "d0"
+CROSS JOIN (
+    SELECT "d"."Id"
+    FROM "Drinks" "d"
+    INNER JOIN "Coke" "c" ON "d"."Id" = "c"."Id"
+) AS "s"
+ON "d0"."Id" = "c0"."Id" AND "d0"."Id" = "s"."Id"
+WHEN MATCHED THEN UPDATE
 SET "SugarGrams" = 0
-FROM "Drinks" "d"
-WHERE "d"."Id" = "c"."Id"
 """);
     }
 
@@ -217,12 +230,18 @@ WHERE "d"."Id" = "c"."Id"
     {
         await base.Update_with_interface_in_EF_Property_in_property_expression(async);
 
-        AssertExecuteUpdateSql(
+                AssertExecuteUpdateSql(
             """
-UPDATE "Coke" "c"
+MERGE INTO "Coke" "c0"
+USING "Drinks" "d0"
+CROSS JOIN (
+    SELECT "d"."Id"
+    FROM "Drinks" "d"
+    INNER JOIN "Coke" "c" ON "d"."Id" = "c"."Id"
+) AS "s"
+ON "d0"."Id" = "c0"."Id" AND "d0"."Id" = "s"."Id"
+WHEN MATCHED THEN UPDATE
 SET "SugarGrams" = 0
-FROM "Drinks" "d"
-WHERE "d"."Id" = "c"."Id"
 """);
     }
 

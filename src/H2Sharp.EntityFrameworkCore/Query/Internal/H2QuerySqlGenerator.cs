@@ -423,15 +423,6 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
                 break;
 
             case [TableExpression table, _, ..] when ReferenceEquals(table, updateExpression.Table):
-                if (updateExpression.ColumnValueSetters.Any(
-                    setter => setter.Column.TableAlias is { } alias
-                        && !alias.Equals(updateExpression.Table.Alias, StringComparison.Ordinal)))
-                {
-                    // A TPT update can set a column of another target table; the source rewrite
-                    // targets only updateExpression.Table.
-                    throw UnsupportedUpdateSource();
-                }
-
                 foreach (TableExpressionBase source in selectExpression.Tables.Skip(1))
                 {
                     if (!CanUseExistsSource(source))
@@ -447,18 +438,31 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
                 throw UnsupportedUpdateSource();
         }
 
+        TableExpression targetTable = ResolveTargetTable(updateExpression, selectExpression);
+
         if (correlatedSource is not null)
         {
-            AppendMergeUpdate(updateExpression, correlatedSource, correlatedPredicate!);
+            AppendMergeUpdate(
+                updateExpression, targetTable, correlatedSource, correlatedPredicate!);
             return updateExpression;
         }
 
         if (genericSource)
         {
-            AppendMergeUpdate(
-                updateExpression,
-                selectExpression.Tables.Skip(1).ToList(),
-                selectExpression.Predicate);
+            List<TableExpressionBase> tables = [];
+            List<SqlExpression> predicates = [];
+            foreach (TableExpressionBase source in selectExpression.Tables)
+            {
+                CollectMergeTables(source, tables, predicates);
+            }
+
+            tables.RemoveAll(table => ReferenceEquals(table, targetTable));
+            if (selectExpression.Predicate is not null)
+            {
+                predicates.Add(selectExpression.Predicate);
+            }
+
+            AppendMergeUpdate(updateExpression, targetTable, tables, predicates);
             return updateExpression;
         }
 
@@ -490,6 +494,7 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
 
     private void AppendMergeUpdate(
         UpdateExpression updateExpression,
+        TableExpression target,
         SelectExpression source,
         SqlExpression predicate)
     {
@@ -502,40 +507,36 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
             source.ApplyDistinct();
         }
 
-        AppendMergeUpdate(updateExpression, [source], predicate);
+        AppendMergeUpdate(updateExpression, target, [source], [predicate]);
     }
 
     private void AppendMergeUpdate(
         UpdateExpression updateExpression,
+        TableExpression target,
         IReadOnlyList<TableExpressionBase> sources,
-        SqlExpression? predicate)
+        IReadOnlyList<SqlExpression> predicates)
     {
-        string targetAlias = updateExpression.Table.Alias!;
-        List<SqlExpression> on = [];
         Sql.Append("MERGE INTO ");
-        Visit(updateExpression.Table);
+        Visit(target);
         Sql.AppendLine().Append("USING ");
-        AppendMergeSource(sources, targetAlias, on);
-
-        if (predicate is not null)
-        {
-            on.Add(predicate);
-        }
+        AppendMergeSource(sources);
 
         Sql.AppendLine().Append("ON ");
-        for (int i = 0; i < on.Count; i++)
-        {
-            if (i > 0)
-            {
-                Sql.Append(" AND ");
-            }
-
-            Visit(on[i]);
-        }
-
-        if (on.Count == 0)
+        if (predicates.Count == 0)
         {
             Sql.Append("TRUE");
+        }
+        else
+        {
+            for (int i = 0; i < predicates.Count; i++)
+            {
+                if (i > 0)
+                {
+                    Sql.Append(" AND ");
+                }
+
+                Visit(predicates[i]);
+            }
         }
 
         Sql.AppendLine();
@@ -556,64 +557,71 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
         }
     }
 
-    private void AppendMergeSource(
-        IReadOnlyList<TableExpressionBase> sources, string targetAlias, List<SqlExpression> on)
+    private void AppendMergeSource(IReadOnlyList<TableExpressionBase> sources)
     {
         bool first = true;
         foreach (TableExpressionBase source in sources)
         {
-            if (source is InnerJoinExpression join)
+            if (!first)
             {
-                bool targetJoin = ReferencesAlias(join.JoinPredicate, targetAlias);
-                if (!first)
-                {
-                    Sql.AppendLine().Append(targetJoin ? "CROSS JOIN " : "INNER JOIN ");
-                }
-
-                Visit(join.Table);
-                if (targetJoin || first)
-                {
-                    on.Add(join.JoinPredicate);
-                }
-                else
-                {
-                    Sql.Append(" ON ");
-                    Visit(join.JoinPredicate);
-                }
-            }
-            else
-            {
-                if (!first)
-                {
-                    Sql.AppendLine().Append("CROSS JOIN ");
-                }
-
-                Visit(source is CrossJoinExpression cross ? cross.Table : source);
+                Sql.AppendLine().Append("CROSS JOIN ");
             }
 
+            Visit(source);
             first = false;
         }
     }
 
-    private static bool CanUseExistsSource(TableExpressionBase source)
-        => source switch
+    private static TableExpression ResolveTargetTable(
+        UpdateExpression updateExpression, SelectExpression selectExpression)
+    {
+        string? alias = updateExpression.ColumnValueSetters
+            .Select(setter => setter.Column.TableAlias)
+            .FirstOrDefault(tableAlias => tableAlias is not null);
+        if (alias is null || alias.Equals(updateExpression.Table.Alias, StringComparison.Ordinal))
         {
-            TableExpression or SelectExpression or CrossJoinExpression => true,
-            InnerJoinExpression join => join.Table is TableExpression or SelectExpression,
-            _ => false
-        };
+            return updateExpression.Table;
+        }
+
+        List<TableExpressionBase> tables = [];
+        List<SqlExpression> predicates = [];
+        foreach (TableExpressionBase source in selectExpression.Tables)
+        {
+            CollectMergeTables(source, tables, predicates);
+        }
+
+        return tables.OfType<TableExpression>()
+            .FirstOrDefault(table => table.Alias == alias) ?? updateExpression.Table;
+    }
+
+    private static void CollectMergeTables(
+        TableExpressionBase source,
+        List<TableExpressionBase> tables,
+        List<SqlExpression> predicates)
+    {
+        switch (source)
+        {
+            case TableExpression or SelectExpression or FromSqlExpression:
+                tables.Add(source);
+                break;
+            case CrossJoinExpression cross:
+                CollectMergeTables(cross.Table, tables, predicates);
+                break;
+            case InnerJoinExpression join:
+                CollectMergeTables(join.Table, tables, predicates);
+                predicates.Add(join.JoinPredicate);
+                break;
+        }
+    }
+
+    private static bool CanUseExistsSource(TableExpressionBase source)
+        => source is TableExpression or SelectExpression or FromSqlExpression
+            or CrossJoinExpression or InnerJoinExpression;
 
     private static NotSupportedException UnsupportedUpdateSource()
         => new(
             "H2 2.5 cannot update from another table: the FROM clause is PostgreSQL's, and the "
             + "reference rejects it.");
-
-    private static bool ReferencesAlias(SqlExpression expression, string tableAlias)
-    {
-        var finder = new TableAliasFindingExpressionVisitor(tableAlias);
-        finder.Visit(expression);
-        return finder.Found;
-    }
 
     /// <summary>
     ///     This is an internal API that supports the Entity Framework Core infrastructure and not subject to
@@ -1777,26 +1785,4 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
         }
     }
 
-    private sealed class TableAliasFindingExpressionVisitor(string tableAlias) : ExpressionVisitor
-    {
-        public bool Found { get; private set; }
-
-        [return: NotNullIfNotNull("expression")]
-        public override Expression? Visit(Expression? expression)
-        {
-            if (Found)
-            {
-                return expression;
-            }
-
-            if (expression is ColumnExpression column && column.TableAlias == tableAlias)
-            {
-                Found = true;
-
-                return expression;
-            }
-
-            return base.Visit(expression);
-        }
-    }
 }
