@@ -93,8 +93,18 @@ inline-коллекции по колонке переводится в `ARRAY[.
 `TPHFiltersInheritanceBulkUpdatesH2Test`, `TPTInheritanceBulkUpdatesH2Test`,
 `TPTFiltersInheritanceBulkUpdatesH2Test`.
 
-Итог: blocked-набор — 87 failed / 604 passed / 11 skipped на TFM; non-blocked
-functional gate — 20649 passed / 0 failed / 222 skipped на TFM.
+JSON Distinct: корневой `JsonQueryExpression` над `json_each` получает в key map
+порядковый ключ из колонки `key`, поэтому EF-овский `ApplyDistinct` связывает PK
+колонками, а не JSON-скаляром. Движок разрешает LATERAL-производной таблице
+проецировать колонку внешнего запроса: тип такой колонки остаётся неизвестным до
+`MapColumns` и заполняется `DerivedTable.UpdateColumnTypes`. JSON null в
+`____ef_json_array_elements_text` отдаётся SQL NULL, а не текстом `"null"`.
+`JsonQueryH2Test` снят с классового трейта; на методе остался только
+`Json_collection_SelectMany_AsNoTrackingWithIdentityResolution` (EF ожидает
+исключение, H2-трансляция до него не доходит).
+
+Итог: blocked-набор — 75 failed / 141 passed / 4 skipped на TFM; non-blocked
+functional gate — 21124 passed / 0 failed / 229 skipped на TFM.
 
 ## Что пересмотрено после D-057
 
