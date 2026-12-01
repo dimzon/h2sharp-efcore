@@ -2407,9 +2407,9 @@ FROM "JsonEntitiesAllTypes" "j"
         await base.Json_all_types_projection_individual_properties(async);
 
         AssertSql(
-            """
-SELECT j."Reference" ->> 'TestDefaultString' AS "TestDefaultString", j."Reference" ->> 'TestMaxLengthString' AS "TestMaxLengthString", CAST(j."Reference" ->> 'TestBoolean' AS boolean) AS "TestBoolean", CAST(j."Reference" ->> 'TestByte' AS smallint) AS "TestByte", CAST(j."Reference" ->> 'TestCharacter' AS character(1)) AS "TestCharacter", CAST(j."Reference" ->> 'TestDateTime' AS timestamp without time zone) AS "TestDateTime", CAST(j."Reference" ->> 'TestDateTimeOffset' AS timestamp with time zone) AS "TestDateTimeOffset", CAST(j."Reference" ->> 'TestDecimal' AS numeric(18,3)) AS "TestDecimal", CAST(j."Reference" ->> 'TestDouble' AS double precision) AS "TestDouble", CAST(j."Reference" ->> 'TestGuid' AS uuid) AS "TestGuid", CAST(j."Reference" ->> 'TestInt16' AS smallint) AS "TestInt16", CAST(j."Reference" ->> 'TestInt32' AS integer) AS "TestInt32", CAST(j."Reference" ->> 'TestInt64' AS bigint) AS "TestInt64", CAST(j."Reference" ->> 'TestSignedByte' AS smallint) AS "TestSignedByte", CAST(j."Reference" ->> 'TestSingle' AS real) AS "TestSingle", CAST(j."Reference" ->> 'TestTimeSpan' AS interval) AS "TestTimeSpan", CAST(j."Reference" ->> 'TestDateOnly' AS date) AS "TestDateOnly", CAST(j."Reference" ->> 'TestTimeOnly' AS time without time zone) AS "TestTimeOnly", CAST(j."Reference" ->> 'TestUnsignedInt16' AS integer) AS "TestUnsignedInt16", CAST(j."Reference" ->> 'TestUnsignedInt32' AS bigint) AS "TestUnsignedInt32", CAST(j."Reference" ->> 'TestUnsignedInt64' AS numeric(20,0)) AS "TestUnsignedInt64", CAST(j."Reference" ->> 'TestEnum' AS integer) AS "TestEnum", CAST(j."Reference" ->> 'TestEnumWithIntConverter' AS integer) AS "TestEnumWithIntConverter", CAST(j."Reference" ->> 'TestNullableEnum' AS integer) AS "TestNullableEnum", CAST(j."Reference" ->> 'TestNullableEnumWithIntConverter' AS integer) AS "TestNullableEnumWithIntConverter", j."Reference" ->> 'TestNullableEnumWithConverterThatHandlesNulls' AS "TestNullableEnumWithConverterThatHandlesNulls"
-FROM "JsonEntitiesAllTypes" AS j
+"""
+SELECT ____ef_json_extract("j"."Reference", 'TestDefaultString') AS "TestDefaultString", ____ef_json_extract("j"."Reference", 'TestMaxLengthString') AS "TestMaxLengthString", CAST(____ef_json_extract("j"."Reference", 'TestBoolean') AS boolean) AS "TestBoolean", CAST(____ef_json_extract("j"."Reference", 'TestByte') AS smallint) AS "TestByte", CAST(____ef_json_extract("j"."Reference", 'TestCharacter') AS character(1)) AS "TestCharacter", CAST(____ef_json_extract("j"."Reference", 'TestDateTime') AS timestamp without time zone) AS "TestDateTime", CAST(____ef_json_extract("j"."Reference", 'TestDateTimeOffset') AS timestamp with time zone) AS "TestDateTimeOffset", CAST(____ef_json_extract("j"."Reference", 'TestDecimal') AS numeric(18,3)) AS "TestDecimal", CAST(____ef_json_extract("j"."Reference", 'TestDouble') AS double precision) AS "TestDouble", CAST(____ef_json_extract("j"."Reference", 'TestGuid') AS uuid) AS "TestGuid", CAST(____ef_json_extract("j"."Reference", 'TestInt16') AS smallint) AS "TestInt16", CAST(____ef_json_extract("j"."Reference", 'TestInt32') AS integer) AS "TestInt32", CAST(____ef_json_extract("j"."Reference", 'TestInt64') AS bigint) AS "TestInt64", CAST(____ef_json_extract("j"."Reference", 'TestSignedByte') AS tinyint) AS "TestSignedByte", CAST(____ef_json_extract("j"."Reference", 'TestSingle') AS real) AS "TestSingle", CAST(____ef_json_extract("j"."Reference", 'TestTimeSpan') AS interval day to second) AS "TestTimeSpan", CAST(____ef_json_extract("j"."Reference", 'TestDateOnly') AS date) AS "TestDateOnly", CAST(____ef_json_extract("j"."Reference", 'TestTimeOnly') AS time(7) without time zone) AS "TestTimeOnly", CAST(____ef_json_extract("j"."Reference", 'TestUnsignedInt16') AS integer) AS "TestUnsignedInt16", CAST(____ef_json_extract("j"."Reference", 'TestUnsignedInt32') AS bigint) AS "TestUnsignedInt32", CAST(____ef_json_extract("j"."Reference", 'TestUnsignedInt64') AS numeric(20,0)) AS "TestUnsignedInt64", CAST(____ef_json_extract("j"."Reference", 'TestEnum') AS integer) AS "TestEnum", CAST(____ef_json_extract("j"."Reference", 'TestEnumWithIntConverter') AS integer) AS "TestEnumWithIntConverter", CAST(____ef_json_extract("j"."Reference", 'TestNullableEnum') AS integer) AS "TestNullableEnum", CAST(____ef_json_extract("j"."Reference", 'TestNullableEnumWithIntConverter') AS integer) AS "TestNullableEnumWithIntConverter", ____ef_json_extract("j"."Reference", 'TestNullableEnumWithConverterThatHandlesNulls') AS "TestNullableEnumWithConverterThatHandlesNulls"
+FROM "JsonEntitiesAllTypes" "j"
 """);
     }
 
@@ -2659,10 +2659,10 @@ WHERE (CAST(____ef_json_extract("j"."Reference", 'TestInt64') AS bigint)) <> 333
         await base.Json_predicate_on_nullableenum1(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestNullableEnum' AS integer)) <> -1 OR (CAST(j."Reference" ->> 'TestNullableEnum' AS integer)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestNullableEnum') AS integer)) <> -1 OR (CAST(____ef_json_extract("j"."Reference", 'TestNullableEnum') AS integer)) IS NULL
 """);
     }
 
@@ -2671,10 +2671,10 @@ WHERE (CAST(j."Reference" ->> 'TestNullableEnum' AS integer)) <> -1 OR (CAST(j."
         await base.Json_predicate_on_nullableenum2(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestNullableEnum' AS integer)) IS NOT NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestNullableEnum') AS integer)) IS NOT NULL
 """);
     }
 
@@ -2683,10 +2683,10 @@ WHERE (CAST(j."Reference" ->> 'TestNullableEnum' AS integer)) IS NOT NULL
         await base.Json_predicate_on_nullableenumwithconverter1(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestNullableEnumWithIntConverter' AS integer)) <> 2 OR (CAST(j."Reference" ->> 'TestNullableEnumWithIntConverter' AS integer)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestNullableEnumWithIntConverter') AS integer)) <> 2 OR (CAST(____ef_json_extract("j"."Reference", 'TestNullableEnumWithIntConverter') AS integer)) IS NULL
 """);
     }
 
@@ -2695,10 +2695,10 @@ WHERE (CAST(j."Reference" ->> 'TestNullableEnumWithIntConverter' AS integer)) <>
         await base.Json_predicate_on_nullableenumwithconverter2(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestNullableEnumWithIntConverter' AS integer)) IS NOT NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestNullableEnumWithIntConverter') AS integer)) IS NOT NULL
 """);
     }
 
@@ -2729,10 +2729,10 @@ x
         await base.Json_predicate_on_nullableint321(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestNullableInt32' AS integer)) <> 100 OR (CAST(j."Reference" ->> 'TestNullableInt32' AS integer)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestNullableInt32') AS integer)) <> 100 OR (CAST(____ef_json_extract("j"."Reference", 'TestNullableInt32') AS integer)) IS NULL
 """);
     }
 
@@ -2741,10 +2741,10 @@ WHERE (CAST(j."Reference" ->> 'TestNullableInt32' AS integer)) <> 100 OR (CAST(j
         await base.Json_predicate_on_nullableint322(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestNullableInt32' AS integer)) IS NOT NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestNullableInt32') AS integer)) IS NOT NULL
 """);
     }
 
