@@ -83,10 +83,13 @@ Distinct-after-OrderBy (EF не умеет `ApplyDistinct` по `JsonQueryExpres
 inline-коллекции по колонке переводится в `ARRAY[...]` с проверкой
 `CARDINALITY` (коррелированный `OFFSET` эталонный H2 отвергает), а
 коррелированный `UNNEST` справа от `INNER`/`LEFT`/`CROSS JOIN` печатается как
-`LATERAL` (D-057).
+`LATERAL` (D-057). `IN` по подзапросу с табличной функцией идёт медленным
+путём: fast lookup по value list не видит строку, которую читает LATERAL.
+`JsonUpdateH2Test` читает колонку в raw SQL с кавычками H2, а не в
+некавычковом написании базового теста.
 
-Итог: blocked-набор — 94 failed / 950 passed / 28 skipped на TFM; non-blocked
-functional gate — 20296 passed / 0 failed / 205 skipped на TFM.
+Итог: blocked-набор — 89 failed / 953 passed / 28 skipped на TFM; non-blocked
+functional gate — 20298 passed / 0 failed / 205 skipped на TFM.
 
 ## Что пересмотрено после D-057
 
