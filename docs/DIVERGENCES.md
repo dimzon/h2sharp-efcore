@@ -190,7 +190,7 @@ guard для JSON-коллекции и не задевает обычные в�
 внешнего ключа (эталон проверен), поэтому тест ждёт `H2SharpException` и
 сверяет SQL.
 
-После этих правок блокированный набор: **69 passed / 15 failed / 84** на TFM;
+После этих правок блокированный набор: **69 passed / 13 failed / 82** на TFM;
 остались `CREATE ALIAS` (stored procedures), row-value параметры
 (`Contains_with_local_tuple_array_closure`), два ComplexNavigations-теста с
 пустой вложенной коллекцией и негативный multidimensional-array тест.
