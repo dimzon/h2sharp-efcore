@@ -1254,7 +1254,6 @@ WHERE (
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Column_collection_Contains_over_subquery(bool async)
     {
         await base.Column_collection_Contains_over_subquery(async);
@@ -1264,9 +1263,9 @@ WHERE (
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
 WHERE 11 IN (
-    SELECT i.value
-    FROM unnest("p"."Ints") AS i(value)
-    WHERE i.value > 1
+    SELECT "i"."value"
+    FROM LATERAL UNNEST("p"."Ints") "i"("value")
+    WHERE "i"."value" > 1
 )
 """);
     }
