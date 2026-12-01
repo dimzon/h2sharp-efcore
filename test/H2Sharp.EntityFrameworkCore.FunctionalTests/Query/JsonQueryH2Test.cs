@@ -3093,10 +3093,6 @@ ORDER BY "m"."Id" NULLS FIRST
 );
     }
 
-    // EF rejects SelectMany over a JSON collection with identity resolution; the H2
-    // translation turns the collection into a table function, so EF no longer sees the JSON
-    // operation and the query runs with a different element order instead.
-    [Trait("Category", "BlockedByPort")]
     public override async Task Json_collection_SelectMany_AsNoTrackingWithIdentityResolution(bool async)
     {
         await base.Json_collection_SelectMany_AsNoTrackingWithIdentityResolution(async);

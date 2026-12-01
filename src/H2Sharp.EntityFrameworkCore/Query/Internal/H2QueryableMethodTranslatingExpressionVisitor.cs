@@ -27,6 +27,7 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
     private readonly H2SqlExpressionFactory _sqlExpressionFactory;
     private readonly bool _isRedshift;
     private RelationalTypeMapping? _ordinalityTypeMapping;
+    private bool _translatingSelectMany;
 
     #region MethodInfos
 
@@ -172,9 +173,45 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    /// <inheritdoc />
+    protected override ShapedQueryExpression? TranslateSelectMany(
+        ShapedQueryExpression source,
+        LambdaExpression collectionSelector,
+        LambdaExpression resultSelector)
+    {
+        bool previous = _translatingSelectMany;
+        _translatingSelectMany = true;
+        try
+        {
+            return base.TranslateSelectMany(source, collectionSelector, resultSelector);
+        }
+        finally
+        {
+            _translatingSelectMany = previous;
+        }
+    }
+
+    /// <summary>
+    ///     This is an internal API that supports the Entity Framework Core infrastructure and not subject to
+    ///     the same compatibility standards as public APIs. It may be changed or removed without notice in
+    ///     any release. You should only use it directly in your code with extreme caution and knowing that
+    ///     doing so can result in application failures when updating to a new Entity Framework Core release.
+    /// </summary>
 #pragma warning disable EF1001 // CreateSelect for JSON-to-table is EF's provider hook.
     protected override ShapedQueryExpression TransformJsonQueryToTable(JsonQueryExpression jsonQueryExpression)
     {
+        if (_translatingSelectMany
+            && jsonQueryExpression.IsCollection
+            && _queryCompilationContext.QueryTrackingBehavior == QueryTrackingBehavior.NoTrackingWithIdentityResolution)
+        {
+            // Translating the collection to a table function removes the JSON projection EF
+            // uses for its own guard; without this, the query would run and answer in the
+            // table function's order instead of being refused like every other provider.
+            throw new InvalidOperationException(
+                RelationalStrings.JsonProjectingQueryableOperationNoTrackingWithIdentityResolution(
+                    nameof(QueryTrackingBehavior.NoTrackingWithIdentityResolution)));
+        }
+
         // H2 has no jsonb_to_recordset, but the provider registers ____ef_json_each. With the
         // LATERAL support in the engine (D-057) the correlation stays as EF wrote it: the
         // enclosing APPLY is emitted as CROSS JOIN LATERAL, no hand-built outer select.

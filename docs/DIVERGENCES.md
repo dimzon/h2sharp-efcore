@@ -165,6 +165,14 @@ index-condition (`VirtualConstructedTableCursor`). Сняты с `BlockedByPort`
 После этого в `PrimitiveCollectionsQueryH2Test` остаётся только негативный
 `Multidimensional_array_is_not_supported`.
 
+`Json_collection_SelectMany_AsNoTrackingWithIdentityResolution` разблокирован:
+провайдер переводит JSON-коллекцию в табличную функцию и тем самым прятал от
+EF `QueryableJsonProjectionInfo`, из-за чего EF не выбрасывал свой
+`JsonProjectingQueryableOperationNoTrackingWithIdentityResolution`, а запрос
+исполнялся в чужом порядке. Флаг `TranslateSelectMany` теперь сохраняет этот
+guard для JSON-коллекции и не задевает обычные вложенные проекции коллекций.
+Полный `JsonQueryH2Test` — 547 тестов, 0 падений.
+
 ## Реестр пересмотра: что трогать, когда порт закрывает issue
 
 Тесты с трейтом `BlockedByPort` утверждают отказ и сами просигнализируют, когда порт
