@@ -209,9 +209,9 @@ VALUES(
 
             AssertSql(
                 """
-SELECT e."Id", e."JsonEntity"
-FROM "Entities" AS e
-WHERE (decode(e."JsonEntity" ->> 'Bytea', 'base64')) = BYTEA E'\\x010204'
+SELECT "e"."Id", "e"."JsonEntity"
+FROM "Entities" "e"
+WHERE (____ef_json_bytes("e"."JsonEntity", 'Bytea')) = X'010204'
 LIMIT 2
 """);
         }
