@@ -46,9 +46,9 @@ precompiled-класс запроса, который компилируется
 Baselines обновлены с фактического H2-вывода: 309 методов по `New Baseline`
 из `TestSqlLoggerFactory` и ещё 50 методов через временный capture
 `AssertBaseline`. Blocked-набор: 912 failed / 1061 passed / 38 skipped →
-305 / 1668 / 38. Оставшиеся 18 `Strings differ` — это сравнение JSON-значений,
-а не SQL-текста. Non-blocked gate остался зелёным: 19367 passed / 0 failed /
-195 skipped.
+305 / 1668 / 38; после частичного JSON update — 218 / 1755 / 38.
+Оставшиеся `Strings differ` — это сравнение JSON-значений, а не SQL-текста.
+Non-blocked gate остался зелёным: 19367 passed / 0 failed / 195 skipped.
 
 ## Что пересмотрено после D-057
 
@@ -370,8 +370,17 @@ EF их не отдаёт генератору, как в апстриме).
    20 passed вместо 3; остаток — PG-формы JSON-путей и расхождения в
    сообщениях об ошибках. `JsonUpdateH2Test` после правки ADO-привязки
    `byte[]` с `DbType.SByte` (движок теперь строит SQL ARRAY, а не VARBINARY)
-   поднялся с 0 до 40 passed; остаток — частичное обновление JSON
-   (`jsonb_set`) и расхождения в выборе маппинга для JSON-колонок.
+   поднялся с 0 до 40 passed. Частичное обновление JSON теперь идёт через
+   ADR-001 UDF `____ef_json_set`: движок отдаёт документ, EF-путь и значение,
+   UDF меняет нужный узел. Значение передаётся текстом: скаляр — как
+   `JSON_ARRAY(value NULL ON NULL)`, primitive collection — как EF-фрагмент,
+   полный вложенный документ — как JSON. Для типов, которые H2 не умеет
+   конвертировать в JSON (`DATE`, `TIME`, `TIMESTAMP`, `TIMESTAMP WITH TIME
+   ZONE`, `INTERVAL`, `UUID`, `VARBINARY`), зарегистрированы типизированные
+   UDF-перегрузки, использующие те же `JsonValueReaderWriter`, что и
+   owned-маппинг. `JsonUpdateH2Test`: 138 passed из 141; три оставшихся —
+   PG-регистр в `SqlQueryRaw` (`select ... from JsonEntitiesBasic`), H2
+   складывает unquoted имена в верхний регистр.
    JSON-функции принимают документ как `byte[]`: движок отдаёт нормализованные
    UTF-8 байты `ValueJson` одним клоном, без двойного UTF-8-преобразования.
    Добавлен table UDF `____ef_json_each(doc, path)` с колонками `key`/`value` и

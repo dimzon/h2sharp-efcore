@@ -1,6 +1,9 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using H2Sharp.Data;
 using H2Sharp.Data.Extensions;
+using H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping;
+using Microsoft.EntityFrameworkCore.Storage.Json;
 
 namespace H2Sharp.EntityFrameworkCore.Storage.Internal;
 
@@ -15,6 +18,14 @@ internal static class H2JsonPathUdfs
     internal const string QueryName = "____ef_json_query";
     internal const string ArrayElementsText = "____ef_json_array_elements_text";
     internal const string JsonEach = "____ef_json_each";
+    internal const string SetName = "____ef_json_set";
+    internal const string SetDateName = "____ef_json_set_date";
+    internal const string SetTimeName = "____ef_json_set_time";
+    internal const string SetTimestampName = "____ef_json_set_timestamp";
+    internal const string SetTimestampTzName = "____ef_json_set_timestamptz";
+    internal const string SetIntervalName = "____ef_json_set_interval";
+    internal const string SetUuidName = "____ef_json_set_uuid";
+    internal const string SetBinaryName = "____ef_json_set_binary";
 
     internal static void Register(IH2Extensions extensions)
     {
@@ -22,6 +33,41 @@ internal static class H2JsonPathUdfs
             ExtractName, (document, segment) => JsonPath.ExtractText(document, segment), deterministic: true);
         extensions.RegisterUdf<byte[]?, string?, byte[]?>(
             QueryName, (document, segment) => JsonPath.QueryJson(document, segment), deterministic: true);
+        extensions.RegisterUdf<JsonElement?, string?, string?, int, JsonElement?>(
+            SetName, JsonPath.Set, deterministic: true);
+        extensions.RegisterUdf<JsonElement?, string?, DateOnly?, JsonElement?>(
+            SetDateName,
+            (document, path, value) => JsonPath.SetSerialized(
+                document, path, H2DateOnlyTypeMapping.H2JsonDateOnlyReaderWriter.Instance, value),
+            deterministic: true);
+        extensions.RegisterUdf<JsonElement?, string?, TimeOnly?, JsonElement?>(
+            SetTimeName,
+            (document, path, value) => JsonPath.SetSerialized(
+                document, path, JsonTimeOnlyReaderWriter.Instance, value),
+            deterministic: true);
+        extensions.RegisterUdf<JsonElement?, string?, DateTime?, JsonElement?>(
+            SetTimestampName,
+            (document, path, value) => JsonPath.SetSerialized(
+                document, path, H2TimestampTypeMapping.H2JsonTimestampReaderWriter.Instance, value),
+            deterministic: true);
+        extensions.RegisterUdf<JsonElement?, string?, DateTimeOffset?, JsonElement?>(
+            SetTimestampTzName,
+            (document, path, value) => JsonPath.SetSerialized(
+                document, path, H2TimestampTzTypeMapping.H2JsonTimestampTzDateTimeOffsetReaderWriter.Instance, value),
+            deterministic: true);
+        extensions.RegisterUdf<JsonElement?, string?, TimeSpan?, JsonElement?>(
+            SetIntervalName,
+            (document, path, value) => JsonPath.SetSerialized(
+                document, path, H2IntervalTypeMapping.H2JsonTimeSpanReaderWriter.Instance, value),
+            deterministic: true);
+        extensions.RegisterUdf<JsonElement?, string?, Guid?, JsonElement?>(
+            SetUuidName,
+            (document, path, value) => JsonPath.SetSerializedJson(document, path, value),
+            deterministic: true);
+        extensions.RegisterUdf<JsonElement?, string?, byte[]?, JsonElement?>(
+            SetBinaryName,
+            (document, path, value) => JsonPath.SetSerializedJson(document, path, value),
+            deterministic: true);
         extensions.RegisterTableUdf<byte[]?>(ArrayElementsText, JsonPath.ArrayElementsText, deterministic: true);
         extensions.RegisterTableUdf<byte[]?, string?>(
             JsonEach, (document, path) => JsonPath.JsonEach(document, path), deterministic: true);
@@ -159,6 +205,174 @@ internal static class H2JsonPathUdfs
             }
 
             return current;
+        }
+
+        internal static JsonElement? Set(
+            JsonElement? document, string? path, string? value, int mode)
+        {
+            if (document is null)
+            {
+                return null;
+            }
+
+            JsonNode? node = ParseValue(value, mode);
+            if (path is null || path == "$")
+            {
+                return node is null ? null : JsonSerializer.SerializeToElement(node);
+            }
+
+            JsonNode? root = JsonNode.Parse(document.Value.GetRawText());
+            if (root is null)
+            {
+                return null;
+            }
+
+            SetPath(root, path, node);
+            return JsonSerializer.SerializeToElement(root);
+        }
+
+        // 0: JSON_ARRAY(value NULL ON NULL) from a scalar; 1: a primitive-collection
+        // fragment; 2: a complete JSON value.
+        private static JsonNode? ParseValue(string? value, int mode)
+        {
+            if (value is null)
+            {
+                // SQL NULL means the value itself is JSON null, not a one-element array.
+                return null;
+            }
+
+            switch (mode)
+            {
+                case 0:
+                    JsonArray? array = JsonNode.Parse(value) as JsonArray;
+                    if (array is null || array.Count == 0 || array[0] is null)
+                    {
+                        return null;
+                    }
+
+                    return JsonNode.Parse(array[0]!.ToJsonString());
+
+                case 1:
+                    string fragment = value.Trim();
+                    if (fragment.Length == 0)
+                    {
+                        return new JsonArray();
+                    }
+
+                    return JsonNode.Parse(
+                        fragment[0] == '[' ? fragment : "[" + fragment + "]");
+
+                default:
+                    return JsonNode.Parse(value);
+            }
+        }
+
+        internal static JsonElement? SetSerialized<T>(
+            JsonElement? document, string? path, JsonValueReaderWriter<T> writer, T? value)
+            where T : struct
+            => Set(
+                document,
+                path,
+                value.HasValue ? writer.ToJsonString(value.Value) : "null",
+                2);
+
+        internal static JsonElement? SetSerializedJson<T>(
+            JsonElement? document, string? path, T value)
+            => Set(document, path, JsonSerializer.Serialize(value), 2);
+
+        private static void SetPath(JsonNode root, string path, JsonNode? value)
+        {
+            (string? Property, int? Index)[] segments = ParsePath(path);
+            JsonNode current = root;
+            for (int i = 0; i < segments.Length; i++)
+            {
+                (string? property, int? index) = segments[i];
+                bool last = i == segments.Length - 1;
+                if (property is not null)
+                {
+                    if (current is not JsonObject obj)
+                    {
+                        throw new InvalidOperationException("JSON path property expects an object.");
+                    }
+
+                    if (last)
+                    {
+                        obj[property] = value;
+                        return;
+                    }
+
+                    if (obj[property] is not JsonNode next)
+                    {
+                        next = segments[i + 1].Index is not null ? new JsonArray() : new JsonObject();
+                        obj[property] = next;
+                    }
+
+                    current = next;
+                }
+                else
+                {
+                    if (current is not JsonArray array || index is null)
+                    {
+                        throw new InvalidOperationException("JSON path index expects an array.");
+                    }
+
+                    while (array.Count <= index)
+                    {
+                        array.Add(null);
+                    }
+
+                    if (last)
+                    {
+                        array[index.Value] = value;
+                        return;
+                    }
+
+                    if (array[index.Value] is not JsonNode next)
+                    {
+                        next = segments[i + 1].Index is not null ? new JsonArray() : new JsonObject();
+                        array[index.Value] = next;
+                    }
+
+                    current = next;
+                }
+            }
+        }
+
+        private static (string? Property, int? Index)[] ParsePath(string path)
+        {
+            List<(string?, int?)> segments = [];
+            int position = path.StartsWith('$') ? 1 : 0;
+            while (position < path.Length)
+            {
+                if (path[position] == '.')
+                {
+                    position++;
+                    int start = position;
+                    while (position < path.Length && path[position] is not ('.' or '['))
+                    {
+                        position++;
+                    }
+
+                    segments.Add((path[start..position], null));
+                }
+                else if (path[position] == '[')
+                {
+                    int start = ++position;
+                    while (position < path.Length && path[position] != ']')
+                    {
+                        position++;
+                    }
+
+                    segments.Add((null, int.Parse(path[start..position])));
+                    position++;
+                }
+                else
+                {
+                    position++;
+                }
+            }
+
+            return [.. segments];
         }
 
         private static JsonElement Select(JsonElement element, string segment)

@@ -1,5 +1,7 @@
 using System.Data;
 using System.Text;
+using System.Text.Json;
+using H2Sharp.EntityFrameworkCore.Storage.Internal;
 using H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping;
 
 namespace H2Sharp.EntityFrameworkCore.Update.Internal;
@@ -263,18 +265,113 @@ public class H2UpdateSqlGenerator : UpdateSqlGenerator
     {
         if (columnModification.JsonPath is not (null or "$"))
         {
-            Check.DebugAssert(
-                columnModification.TypeMapping is H2OwnedJsonTypeMapping,
-                "ColumnModification with JsonPath but non-H2OwnedJsonTypeMapping");
-
-            throw new NotSupportedException(
-                "H2 2.5 cannot update a JSON column in part: the method jsonb_set is PostgreSQL's, and "
-                + "H2 2.5 has no way to change a part of a JSON document.");
+            AppendJsonUpdateColumnValue(updateSqlGeneratorHelper, columnModification, stringBuilder);
         }
         else
         {
             base.AppendUpdateColumnValue(updateSqlGeneratorHelper, columnModification, stringBuilder, name, schema);
         }
+    }
+
+    // H2 2.5 has no jsonb_set. The provider-owned UDF receives the whole document, the EF
+    // path and the new value, and returns the updated document (ADR-001).
+    private void AppendJsonUpdateColumnValue(
+        ISqlGenerationHelper sqlGenerationHelper,
+        IColumnModification columnModification,
+        StringBuilder stringBuilder)
+    {
+        string column = sqlGenerationHelper.DelimitIdentifier(columnModification.ColumnName);
+        string path = columnModification.JsonPath!;
+        string? typedFunction = TypedSetFunction(columnModification.TypeMapping?.ClrType);
+        stringBuilder
+            .Append(typedFunction ?? H2JsonPathUdfs.SetName)
+            .Append('(')
+            .Append(column)
+            .Append(", '")
+            .Append(path.Replace("'", "''"))
+            .Append("', ");
+
+        if (typedFunction is not null)
+        {
+            AppendUpdateValue(sqlGenerationHelper, columnModification, stringBuilder);
+            stringBuilder.Append(')');
+            return;
+        }
+
+        RelationalTypeMapping? typeMapping = columnModification.TypeMapping;
+        bool primitiveCollection = columnModification.Property?.IsPrimitiveCollection == true;
+        if (typeMapping is H2ArrayTypeMapping
+            || typeMapping is H2OwnedJsonTypeMapping && primitiveCollection)
+        {
+            // The value is the comma-separated primitive fragment EF uses for JSON arrays.
+            AppendUpdateValue(sqlGenerationHelper, columnModification, stringBuilder);
+            stringBuilder.Append(", 1)");
+            return;
+        }
+
+        if (typeMapping is H2OwnedJsonTypeMapping
+            && columnModification.Value is string document
+            && IsJsonObjectOrArray(document))
+        {
+            // The value is a complete nested JSON document.
+            AppendUpdateValue(sqlGenerationHelper, columnModification, stringBuilder);
+            stringBuilder.Append(", 2)");
+            return;
+        }
+
+        // A scalar (or a fragment that H2 cannot parse as JSON) is carried as a one-element
+        // JSON array because H2 has no scalar-to-JSON constructor; the UDF unwraps it.
+        stringBuilder.Append("JSON_ARRAY(");
+        AppendUpdateValue(sqlGenerationHelper, columnModification, stringBuilder);
+        stringBuilder.Append(" NULL ON NULL), 0)");
+    }
+
+    private static string? TypedSetFunction(Type? clrType)
+    {
+        Type type = clrType is null ? typeof(object) : Nullable.GetUnderlyingType(clrType) ?? clrType;
+        if (type == typeof(DateOnly)) return H2JsonPathUdfs.SetDateName;
+        if (type == typeof(TimeOnly)) return H2JsonPathUdfs.SetTimeName;
+        if (type == typeof(DateTime)) return H2JsonPathUdfs.SetTimestampName;
+        if (type == typeof(DateTimeOffset)) return H2JsonPathUdfs.SetTimestampTzName;
+        if (type == typeof(TimeSpan)) return H2JsonPathUdfs.SetIntervalName;
+        if (type == typeof(Guid)) return H2JsonPathUdfs.SetUuidName;
+        if (type == typeof(byte[])) return H2JsonPathUdfs.SetBinaryName;
+        return null;
+    }
+
+    private static bool IsJsonObjectOrArray(string value)
+    {
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(value);
+            return document.RootElement.ValueKind is JsonValueKind.Object or JsonValueKind.Array;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    private static void AppendUpdateValue(
+        ISqlGenerationHelper sqlGenerationHelper,
+        IColumnModification columnModification,
+        StringBuilder stringBuilder)
+    {
+        if (columnModification.UseCurrentValueParameter)
+        {
+            sqlGenerationHelper.GenerateParameterNamePlaceholder(
+                stringBuilder, columnModification.ParameterName);
+            return;
+        }
+
+        RelationalTypeMapping? typeMapping = columnModification.TypeMapping;
+        if (typeMapping is null)
+        {
+            throw new InvalidOperationException(
+                "JSON update without a type mapping and without a parameter.");
+        }
+
+        stringBuilder.Append(typeMapping.GenerateProviderValueSqlLiteral(columnModification.Value));
     }
 
     /// <summary>

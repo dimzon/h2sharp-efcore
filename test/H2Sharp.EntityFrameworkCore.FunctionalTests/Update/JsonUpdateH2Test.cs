@@ -19,18 +19,19 @@ public class JsonUpdateH2Test : JsonUpdateTestBase<JsonUpdateH2Test.JsonUpdateH2
     {
         await base.Add_element_to_json_collection_branch();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[{"Date":"2101-01-01T00:00:00","Enum":2,"Enums":[-1,-1,2],"Fraction":10.1,"Id":89,"NullableEnum":-1,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_r_c1_c1"},{"SomethingSomething":"e1_r_c1_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_r_c1_r"}},{"Date":"2102-01-01T00:00:00","Enum":-3,"Enums":[-1,-1,2],"Fraction":10.2,"Id":90,"NullableEnum":2,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_r_c2_c1"},{"SomethingSomething":"e1_r_c2_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_r_c2_r"}},{"Date":"2010-10-10T00:00:00","Enum":-3,"Enums":null,"Fraction":42.42,"Id":77,"NullableEnum":null,"NullableEnums":null,"OwnedCollectionLeaf":[{"SomethingSomething":"ss1"},{"SomethingSomething":"ss2"}],"OwnedReferenceLeaf":{"SomethingSomething":"ss3"}}]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = jsonb_set("OwnedReferenceRoot", '{OwnedCollectionBranch}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = ____ef_json_set("OwnedReferenceRoot", '$.OwnedCollectionBranch', $p0, 2)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -39,18 +40,19 @@ LIMIT 2
     {
         await base.Add_element_to_json_collection_leaf();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[{"SomethingSomething":"e1_r_r_c1"},{"SomethingSomething":"e1_r_r_c2"},{"SomethingSomething":"ss1"}]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = jsonb_set("OwnedReferenceRoot", '{OwnedReferenceBranch,OwnedCollectionLeaf}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = ____ef_json_set("OwnedReferenceRoot", '$.OwnedReferenceBranch.OwnedCollectionLeaf', $p0, 2)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -168,18 +170,19 @@ FROM "JsonEntitiesBasic" "j"
     {
         await base.Add_json_reference_leaf();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='{"SomethingSomething":"ss3"}' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = jsonb_set("OwnedReferenceRoot", '{OwnedCollectionBranch,0,OwnedReferenceLeaf}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = ____ef_json_set("OwnedReferenceRoot", '$.OwnedCollectionBranch[0].OwnedReferenceLeaf', $p0, 2)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -228,18 +231,19 @@ FROM "JsonEntitiesBasic" "j"
     {
         await base.Delete_json_collection_branch();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='null' (Nullable = false) (DbType = Object)
+$p0=NULL (Nullable = false)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = jsonb_set("OwnedReferenceRoot", '{OwnedCollectionBranch}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = ____ef_json_set("OwnedReferenceRoot", '$.OwnedCollectionBranch', JSON_ARRAY($p0 NULL ON NULL), 0)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -269,18 +273,19 @@ LIMIT 2
     {
         await base.Delete_json_reference_leaf();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='null' (Nullable = false) (DbType = Object)
+$p0=NULL (Nullable = false)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = jsonb_set("OwnedReferenceRoot", '{OwnedReferenceBranch,OwnedReferenceLeaf}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = ____ef_json_set("OwnedReferenceRoot", '$.OwnedReferenceBranch.OwnedReferenceLeaf', JSON_ARRAY($p0 NULL ON NULL), 0)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -310,18 +315,19 @@ LIMIT 2
     {
         await base.Edit_element_in_json_collection_branch();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='"2111-11-11T00:00:00"' (Nullable = false) (DbType = Object)
+$p0='2111-11-11T00:00:00' (Nullable = false)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = jsonb_set("OwnedCollectionRoot", '{0,OwnedCollectionBranch,0,Date}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = ____ef_json_set("OwnedCollectionRoot", '$[0].OwnedCollectionBranch[0].Date', JSON_ARRAY($p0 NULL ON NULL), 0)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -330,18 +336,19 @@ LIMIT 2
     {
         await base.Edit_element_in_json_collection_root1();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='"Modified"' (Nullable = false) (DbType = Object)
+$p0='Modified' (Nullable = false)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = jsonb_set("OwnedCollectionRoot", '{0,Name}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = ____ef_json_set("OwnedCollectionRoot", '$[0].Name', JSON_ARRAY($p0 NULL ON NULL), 0)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -350,18 +357,19 @@ LIMIT 2
     {
         await base.Edit_element_in_json_collection_root2();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='"Modified"' (Nullable = false) (DbType = Object)
+$p0='Modified' (Nullable = false)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = jsonb_set("OwnedCollectionRoot", '{1,Name}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = ____ef_json_set("OwnedCollectionRoot", '$[1].Name', JSON_ARRAY($p0 NULL ON NULL), 0)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -370,19 +378,20 @@ LIMIT 2
     {
         await base.Edit_element_in_json_multiple_levels_partial_update();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[{"Date":"2111-01-01T00:00:00","Enum":2,"Enums":[-1,-1,2],"Fraction":11.1,"Id":92,"NullableEnum":-1,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"...and another"},{"SomethingSomething":"e1_c1_c1_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c1_c1_r"}},{"Date":"2112-01-01T00:00:00","Enum":-3,"Enums":[-1,-1,2],"Fraction":11.2,"Id":93,"NullableEnum":2,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"yet another change"},{"SomethingSomething":"and another"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c1_c2_r"}}]' (Nullable = false) (DbType = Object)
-$p1='{"Id":0,"Name":"edit","Names":["e1_r1","e1_r2"],"Number":10,"Numbers":[-2147483648,-1,0,1,2147483647],"OwnedCollectionBranch":[{"Date":"2101-01-01T00:00:00","Enum":2,"Enums":[-1,-1,2],"Fraction":10.1,"Id":89,"NullableEnum":-1,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_r_c1_c1"},{"SomethingSomething":"e1_r_c1_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_r_c1_r"}},{"Date":"2102-01-01T00:00:00","Enum":-3,"Enums":[-1,-1,2],"Fraction":10.2,"Id":90,"NullableEnum":2,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_r_c2_c1"},{"SomethingSomething":"e1_r_c2_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_r_c2_r"}}],"OwnedReferenceBranch":{"Date":"2111-11-11T00:00:00","Enum":-1,"Enums":[-1,-1,2],"Fraction":10.0,"Id":88,"NullableEnum":null,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_r_r_c1"},{"SomethingSomething":"e1_r_r_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_r_r_r"}}}' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
+$p1='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p2='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = jsonb_set("OwnedCollectionRoot", '{0,OwnedCollectionBranch}', $p0), "OwnedReferenceRoot" = $p1
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = ____ef_json_set("OwnedCollectionRoot", '$[0].OwnedCollectionBranch', $p0, 2), "OwnedReferenceRoot" = $p1
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -391,18 +400,19 @@ LIMIT 2
     {
         await base.Edit_element_in_json_branch_collection_and_add_element_to_the_same_collection();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[{"Date":"2101-01-01T00:00:00","Enum":2,"Enums":[-1,-1,2],"Fraction":4321.3,"Id":89,"NullableEnum":-1,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_r_c1_c1"},{"SomethingSomething":"e1_r_c1_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_r_c1_r"}},{"Date":"2102-01-01T00:00:00","Enum":-3,"Enums":[-1,-1,2],"Fraction":10.2,"Id":90,"NullableEnum":2,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_r_c2_c1"},{"SomethingSomething":"e1_r_c2_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_r_c2_r"}},{"Date":"2222-11-11T00:00:00","Enum":-3,"Enums":null,"Fraction":45.32,"Id":77,"NullableEnum":null,"NullableEnums":null,"OwnedCollectionLeaf":null,"OwnedReferenceLeaf":{"SomethingSomething":"cc"}}]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = jsonb_set("OwnedReferenceRoot", '{OwnedCollectionBranch}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = ____ef_json_set("OwnedReferenceRoot", '$.OwnedCollectionBranch', $p0, 2)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -411,18 +421,19 @@ LIMIT 2
     {
         await base.Edit_two_elements_in_the_same_json_collection();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[{"SomethingSomething":"edit1"},{"SomethingSomething":"edit2"}]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = jsonb_set("OwnedReferenceRoot", '{OwnedCollectionBranch,0,OwnedCollectionLeaf}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = ____ef_json_set("OwnedReferenceRoot", '$.OwnedCollectionBranch[0].OwnedCollectionLeaf', $p0, 2)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -452,18 +463,19 @@ LIMIT 2
     {
         await base.Edit_collection_element_and_reference_at_once();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='{"Date":"2102-01-01T00:00:00","Enum":-3,"Enums":[-1,-1,2],"Fraction":10.2,"Id":90,"NullableEnum":2,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"edit1"},{"SomethingSomething":"e1_r_c2_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"edit2"}}' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = jsonb_set("OwnedReferenceRoot", '{OwnedCollectionBranch,1}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = ____ef_json_set("OwnedReferenceRoot", '$.OwnedCollectionBranch[1]', $p0, 2)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -472,19 +484,20 @@ LIMIT 2
     {
         await base.Edit_single_enum_property();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='2' (Nullable = false) (DbType = Object)
-$p1='2' (Nullable = false) (DbType = Object)
+$p0='2'
+$p1='2'
 $p2='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = jsonb_set("OwnedCollectionRoot", '{1,OwnedCollectionBranch,1,Enum}', $p0), "OwnedReferenceRoot" = jsonb_set("OwnedReferenceRoot", '{OwnedReferenceBranch,Enum}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = ____ef_json_set("OwnedCollectionRoot", '$[1].OwnedCollectionBranch[1].Enum', JSON_ARRAY($p0 NULL ON NULL), 0), "OwnedReferenceRoot" = ____ef_json_set("OwnedReferenceRoot", '$.OwnedReferenceBranch.Enum', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -493,19 +506,20 @@ LIMIT 2
     {
         await base.Edit_single_numeric_property();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='1024' (Nullable = false) (DbType = Object)
-$p1='999' (Nullable = false) (DbType = Object)
+$p0='1024'
+$p1='999'
 $p2='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = jsonb_set("OwnedCollectionRoot", '{1,Number}', $p0), "OwnedReferenceRoot" = jsonb_set("OwnedReferenceRoot", '{Number}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = ____ef_json_set("OwnedCollectionRoot", '$[1].Number', JSON_ARRAY($p0 NULL ON NULL), 0), "OwnedReferenceRoot" = ____ef_json_set("OwnedReferenceRoot", '$.Number', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -514,20 +528,21 @@ LIMIT 2
     {
         await base.Edit_single_property_bool();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='true' (Nullable = false) (DbType = Object)
-$p1='false' (Nullable = false) (DbType = Object)
+$p0='True'
+$p1='False'
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestBoolean}', $p0), "Reference" = jsonb_set("Reference", '{TestBoolean}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestBoolean', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestBoolean', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -536,20 +551,21 @@ LIMIT 2
     {
         await base.Edit_single_property_byte();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='14' (Nullable = false) (DbType = Object)
-$p1='25' (Nullable = false) (DbType = Object)
+$p0='14'
+$p1='25'
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestByte}', $p0), "Reference" = jsonb_set("Reference", '{TestByte}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestByte', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestByte', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -558,19 +574,20 @@ LIMIT 2
     {
         await base.Edit_single_property_char();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='"t"' (Nullable = false) (DbType = Object)
+$p0='t' (DbType = StringFixedLength)
 $p1='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Reference" = jsonb_set("Reference", '{TestCharacter}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Reference" = ____ef_json_set("Reference", '$.TestCharacter', JSON_ARRAY($p0 NULL ON NULL), 0)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -579,20 +596,21 @@ LIMIT 2
     {
         await base.Edit_single_property_datetime();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='"3000-01-01T12:34:56"' (Nullable = false) (DbType = Object)
-$p1='"3000-01-01T12:34:56"' (Nullable = false) (DbType = Object)
+$p0='3000-01-01T12:34:56' (Nullable = false)
+$p1='3000-01-01T12:34:56' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestDateTime}', $p0), "Reference" = jsonb_set("Reference", '{TestDateTime}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestDateTime', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestDateTime', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -601,20 +619,21 @@ LIMIT 2
     {
         await base.Edit_single_property_datetimeoffset();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='"3000-01-01T12:34:56-04:00"' (Nullable = false) (DbType = Object)
-$p1='"3000-01-01T12:34:56-04:00"' (Nullable = false) (DbType = Object)
+$p0='3000-01-01T12:34:56-04:00' (Nullable = false)
+$p1='3000-01-01T12:34:56-04:00' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestDateTimeOffset}', $p0), "Reference" = jsonb_set("Reference", '{TestDateTimeOffset}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestDateTimeOffset', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestDateTimeOffset', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -623,20 +642,21 @@ LIMIT 2
     {
         await base.Edit_single_property_decimal();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='-13579.01' (Nullable = false) (DbType = Object)
-$p1='-13579.01' (Nullable = false) (DbType = Object)
+$p0='-13579.01' (DbType = String)
+$p1='-13579.01' (DbType = String)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestDecimal}', $p0), "Reference" = jsonb_set("Reference", '{TestDecimal}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestDecimal', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestDecimal', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -645,20 +665,21 @@ LIMIT 2
     {
         await base.Edit_single_property_double();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='-1.23579' (Nullable = false) (DbType = Object)
-$p1='-1.23579' (Nullable = false) (DbType = Object)
+$p0='-1.23579'
+$p1='-1.23579'
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestDouble}', $p0), "Reference" = jsonb_set("Reference", '{TestDouble}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestDouble', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestDouble', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -667,20 +688,21 @@ LIMIT 2
     {
         await base.Edit_single_property_guid();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='"12345678-1234-4321-5555-987654321000"' (Nullable = false) (DbType = Object)
-$p1='"12345678-1234-4321-5555-987654321000"' (Nullable = false) (DbType = Object)
+$p0='12345678-1234-4321-5555-987654321000' (Nullable = false)
+$p1='12345678-1234-4321-5555-987654321000' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestGuid}', $p0), "Reference" = jsonb_set("Reference", '{TestGuid}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestGuid', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestGuid', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -689,20 +711,21 @@ LIMIT 2
     {
         await base.Edit_single_property_int16();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='-3234' (Nullable = false) (DbType = Object)
-$p1='-3234' (Nullable = false) (DbType = Object)
+$p0='-3234'
+$p1='-3234'
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestInt16}', $p0), "Reference" = jsonb_set("Reference", '{TestInt16}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestInt16', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestInt16', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -711,20 +734,21 @@ LIMIT 2
     {
         await base.Edit_single_property_int32();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='-3234' (Nullable = false) (DbType = Object)
-$p1='-3234' (Nullable = false) (DbType = Object)
+$p0='-3234'
+$p1='-3234'
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestInt32}', $p0), "Reference" = jsonb_set("Reference", '{TestInt32}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestInt32', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestInt32', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -733,20 +757,21 @@ LIMIT 2
     {
         await base.Edit_single_property_int64();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='-3234' (Nullable = false) (DbType = Object)
-$p1='-3234' (Nullable = false) (DbType = Object)
+$p0='-3234'
+$p1='-3234'
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestInt64}', $p0), "Reference" = jsonb_set("Reference", '{TestInt64}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestInt64', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestInt64', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -755,20 +780,21 @@ LIMIT 2
     {
         await base.Edit_single_property_signed_byte();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='-108' (Nullable = false) (DbType = Object)
-$p1='-108' (Nullable = false) (DbType = Object)
+$p0='-108'
+$p1='-108'
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestSignedByte}', $p0), "Reference" = jsonb_set("Reference", '{TestSignedByte}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestSignedByte', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestSignedByte', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -777,20 +803,21 @@ LIMIT 2
     {
         await base.Edit_single_property_single();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='-7.234' (Nullable = false) (DbType = Object)
-$p1='-7.234' (Nullable = false) (DbType = Object)
+$p0='-7.234'
+$p1='-7.234'
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestSingle}', $p0), "Reference" = jsonb_set("Reference", '{TestSingle}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestSingle', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestSingle', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -799,20 +826,21 @@ LIMIT 2
     {
         await base.Edit_single_property_timespan();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='"10:01:01.007"' (Nullable = false) (DbType = Object)
-$p1='"10:01:01.007"' (Nullable = false) (DbType = Object)
+$p0='0 10:01:01.007' (Nullable = false)
+$p1='0 10:01:01.007' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestTimeSpan}', $p0), "Reference" = jsonb_set("Reference", '{TestTimeSpan}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestTimeSpan', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestTimeSpan', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -821,20 +849,21 @@ LIMIT 2
     {
         await base.Edit_single_property_uint16();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='1534' (Nullable = false) (DbType = Object)
-$p1='1534' (Nullable = false) (DbType = Object)
+$p0='1534'
+$p1='1534'
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestUnsignedInt16}', $p0), "Reference" = jsonb_set("Reference", '{TestUnsignedInt16}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestUnsignedInt16', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestUnsignedInt16', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -843,20 +872,21 @@ LIMIT 2
     {
         await base.Edit_single_property_uint32();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='1237775789' (Nullable = false) (DbType = Object)
-$p1='1237775789' (Nullable = false) (DbType = Object)
+$p0='1237775789'
+$p1='1237775789'
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestUnsignedInt32}', $p0), "Reference" = jsonb_set("Reference", '{TestUnsignedInt32}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestUnsignedInt32', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestUnsignedInt32', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -865,20 +895,21 @@ LIMIT 2
     {
         await base.Edit_single_property_uint64();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='1234555555123456789' (Nullable = false) (DbType = Object)
-$p1='1234555555123456789' (Nullable = false) (DbType = Object)
+$p0='1234555555123456789' (DbType = String)
+$p1='1234555555123456789' (DbType = String)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestUnsignedInt64}', $p0), "Reference" = jsonb_set("Reference", '{TestUnsignedInt64}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestUnsignedInt64', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestUnsignedInt64', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -887,20 +918,21 @@ LIMIT 2
     {
         await base.Edit_single_property_nullable_int32();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='122354' (Nullable = false) (DbType = Object)
-$p1='64528' (Nullable = false) (DbType = Object)
+$p0='122354'
+$p1='64528'
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestNullableInt32}', $p0), "Reference" = jsonb_set("Reference", '{TestNullableInt32}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestNullableInt32', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestNullableInt32', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -909,20 +941,21 @@ LIMIT 2
     {
         await base.Edit_single_property_nullable_int32_set_to_null();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='null' (Nullable = false) (DbType = Object)
-$p1='null' (Nullable = false) (DbType = Object)
+$p0=NULL (Nullable = false) (DbType = Int32)
+$p1=NULL (Nullable = false) (DbType = Int32)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestNullableInt32}', $p0), "Reference" = jsonb_set("Reference", '{TestNullableInt32}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestNullableInt32', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestNullableInt32', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -931,20 +964,21 @@ LIMIT 2
     {
         await base.Edit_single_property_enum();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='-3' (Nullable = false) (DbType = Object)
-$p1='-3' (Nullable = false) (DbType = Object)
+$p0='-3'
+$p1='-3'
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestEnum}', $p0), "Reference" = jsonb_set("Reference", '{TestEnum}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestEnum', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestEnum', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -953,20 +987,21 @@ LIMIT 2
     {
         await base.Edit_single_property_enum_with_int_converter();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='-3' (Nullable = false) (DbType = Object)
-$p1='-3' (Nullable = false) (DbType = Object)
+$p0='-3'
+$p1='-3'
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestEnumWithIntConverter}', $p0), "Reference" = jsonb_set("Reference", '{TestEnumWithIntConverter}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestEnumWithIntConverter', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestEnumWithIntConverter', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -975,20 +1010,21 @@ LIMIT 2
     {
         await base.Edit_single_property_nullable_enum();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='-3' (Nullable = false) (DbType = Object)
-$p1='-3' (Nullable = false) (DbType = Object)
+$p0='-3'
+$p1='-3'
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestEnum}', $p0), "Reference" = jsonb_set("Reference", '{TestEnum}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestEnum', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestEnum', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -997,20 +1033,21 @@ LIMIT 2
     {
         await base.Edit_single_property_nullable_enum_set_to_null();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='null' (Nullable = false) (DbType = Object)
-$p1='null' (Nullable = false) (DbType = Object)
+$p0=NULL (Nullable = false) (DbType = Int32)
+$p1=NULL (Nullable = false) (DbType = Int32)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestNullableEnum}', $p0), "Reference" = jsonb_set("Reference", '{TestNullableEnum}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestNullableEnum', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestNullableEnum', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1019,20 +1056,21 @@ LIMIT 2
     {
         await base.Edit_single_property_nullable_enum_with_int_converter();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='-1' (Nullable = false) (DbType = Object)
-$p1='-3' (Nullable = false) (DbType = Object)
+$p0='-1'
+$p1='-3'
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestNullableEnumWithIntConverter}', $p0), "Reference" = jsonb_set("Reference", '{TestNullableEnumWithIntConverter}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestNullableEnumWithIntConverter', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestNullableEnumWithIntConverter', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1041,20 +1079,21 @@ LIMIT 2
     {
         await base.Edit_single_property_nullable_enum_with_int_converter_set_to_null();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='null' (Nullable = false) (DbType = Object)
-$p1='null' (Nullable = false) (DbType = Object)
+$p0=NULL (Nullable = false) (DbType = Int32)
+$p1=NULL (Nullable = false) (DbType = Int32)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestNullableEnumWithIntConverter}', $p0), "Reference" = jsonb_set("Reference", '{TestNullableEnumWithIntConverter}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestNullableEnumWithIntConverter', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestNullableEnumWithIntConverter', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1063,20 +1102,21 @@ LIMIT 2
     {
         await base.Edit_single_property_nullable_enum_with_converter_that_handles_nulls();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='"Three"' (Nullable = false) (DbType = Object)
-$p1='"One"' (Nullable = false) (DbType = Object)
+$p0='Three' (Nullable = false)
+$p1='One' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestNullableEnumWithConverterThatHandlesNulls}', $p0), "Reference" = jsonb_set("Reference", '{TestNullableEnumWithConverterThatHandlesNulls}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestNullableEnumWithConverterThatHandlesNulls', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestNullableEnumWithConverterThatHandlesNulls', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1085,20 +1125,21 @@ LIMIT 2
     {
         await base.Edit_single_property_nullable_enum_with_converter_that_handles_nulls_set_to_null();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='null' (Nullable = false) (DbType = Object)
-$p1='null' (Nullable = false) (DbType = Object)
+$p0='Null' (Nullable = false)
+$p1='Null' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestNullableEnumWithConverterThatHandlesNulls}', $p0), "Reference" = jsonb_set("Reference", '{TestNullableEnumWithConverterThatHandlesNulls}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestNullableEnumWithConverterThatHandlesNulls', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestNullableEnumWithConverterThatHandlesNulls', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1107,20 +1148,21 @@ LIMIT 2
     {
         await base.Edit_two_properties_on_same_entity_updates_the_entire_entity();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='{"TestBoolean":false,"TestBooleanCollection":[true,false],"TestByte":25,"TestByteArray":"","TestByteCollection":null,"TestCharacter":"h","TestCharacterCollection":["A","B","\u0022"],"TestDateOnly":"2323-04-03","TestDateOnlyCollection":["3234-01-23","4331-01-21"],"TestDateTime":"2100-11-11T12:34:56","TestDateTimeCollection":["2000-01-01T12:34:56","3000-01-01T12:34:56"],"TestDateTimeOffset":"2200-11-11T12:34:56-05:00","TestDateTimeOffsetCollection":["2000-01-01T12:34:56-08:00"],"TestDecimal":-123450.01,"TestDecimalCollection":[-1234567890.01],"TestDefaultString":"MyDefaultStringInCollection1","TestDefaultStringCollection":["S1","\u0022S2\u0022","S3"],"TestDouble":-1.2345,"TestDoubleCollection":[-1.23456789,1.23456789,0],"TestEnum":-1,"TestEnumCollection":[-1,-3,-7],"TestEnumWithIntConverter":2,"TestEnumWithIntConverterCollection":[-1,-3,-7],"TestGuid":"00000000-0000-0000-0000-000000000000","TestGuidCollection":["12345678-1234-4321-7777-987654321000"],"TestInt16":-12,"TestInt16Collection":[-32768,0,32767],"TestInt32":32,"TestInt32Collection":[-2147483648,0,2147483647],"TestInt64":64,"TestInt64Collection":[-9223372036854775808,0,9223372036854775807],"TestMaxLengthString":"Baz","TestMaxLengthStringCollection":["S1","S2","S3"],"TestNullableEnum":-1,"TestNullableEnumCollection":[-1,null,-3,-7],"TestNullableEnumWithConverterThatHandlesNulls":"Two","TestNullableEnumWithIntConverter":-3,"TestNullableEnumWithIntConverterCollection":[-1,null,-3,-7],"TestNullableInt32":90,"TestNullableInt32Collection":[null,-2147483648,0,null,2147483647,null],"TestSignedByte":-18,"TestSignedByteCollection":[-128,0,127],"TestSingle":-1.4,"TestSingleCollection":[-1.234,0,-1.234],"TestTimeOnly":"05:07:08.0000000","TestTimeOnlyCollection":["13:42:23.0000000","07:17:25.0000000"],"TestTimeSpan":"06:05:04.003","TestTimeSpanCollection":["10:09:08.007","-09:50:51.993"],"TestUnsignedInt16":12,"TestUnsignedInt16Collection":[0,0,65535],"TestUnsignedInt32":12345,"TestUnsignedInt32Collection":[0,0,4294967295],"TestUnsignedInt64":1234567867,"TestUnsignedInt64Collection":[0,0,18446744073709551615]}' (Nullable = false) (DbType = Object)
-$p1='{"TestBoolean":true,"TestBooleanCollection":[true,false],"TestByte":255,"TestByteArray":"AQID","TestByteCollection":null,"TestCharacter":"a","TestCharacterCollection":["A","B","\u0022"],"TestDateOnly":"2023-10-10","TestDateOnlyCollection":["1234-01-23","4321-01-21"],"TestDateTime":"2000-01-01T12:34:56","TestDateTimeCollection":["2000-01-01T12:34:56","3000-01-01T12:34:56"],"TestDateTimeOffset":"2000-01-01T12:34:56-08:00","TestDateTimeOffsetCollection":["2000-01-01T12:34:56-08:00"],"TestDecimal":-1234567890.01,"TestDecimalCollection":[-1234567890.01],"TestDefaultString":"MyDefaultStringInReference1","TestDefaultStringCollection":["S1","\u0022S2\u0022","S3"],"TestDouble":-1.23456789,"TestDoubleCollection":[-1.23456789,1.23456789,0],"TestEnum":-1,"TestEnumCollection":[-1,-3,-7],"TestEnumWithIntConverter":2,"TestEnumWithIntConverterCollection":[-1,-3,-7],"TestGuid":"12345678-1234-4321-7777-987654321000","TestGuidCollection":["12345678-1234-4321-7777-987654321000"],"TestInt16":-1234,"TestInt16Collection":[-32768,0,32767],"TestInt32":32,"TestInt32Collection":[-2147483648,0,2147483647],"TestInt64":64,"TestInt64Collection":[-9223372036854775808,0,9223372036854775807],"TestMaxLengthString":"Foo","TestMaxLengthStringCollection":["S1","S2","S3"],"TestNullableEnum":-1,"TestNullableEnumCollection":[-1,null,-3,-7],"TestNullableEnumWithConverterThatHandlesNulls":"Three","TestNullableEnumWithIntConverter":2,"TestNullableEnumWithIntConverterCollection":[-1,null,-3,-7],"TestNullableInt32":78,"TestNullableInt32Collection":[null,-2147483648,0,null,2147483647,null],"TestSignedByte":-128,"TestSignedByteCollection":[-128,0,127],"TestSingle":-1.234,"TestSingleCollection":[-1.234,0,-1.234],"TestTimeOnly":"11:12:13.0000000","TestTimeOnlyCollection":["11:42:23.0000000","07:17:27.0000000"],"TestTimeSpan":"10:09:08.007","TestTimeSpanCollection":["10:09:08.007","-09:50:51.993"],"TestUnsignedInt16":1234,"TestUnsignedInt16Collection":[0,0,65535],"TestUnsignedInt32":1234565789,"TestUnsignedInt32Collection":[0,0,4294967295],"TestUnsignedInt64":1234567890123456789,"TestUnsignedInt64Collection":[0,0,18446744073709551615]}' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
+$p1='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0}', $p0), "Reference" = $p1
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0]', $p0, 2), "Reference" = $p1
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1129,18 +1171,19 @@ LIMIT 2
     {
         await base.Edit_a_scalar_property_and_reference_navigation_on_the_same_entity();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='{"Date":"2100-01-01T00:00:00","Enum":-1,"Enums":[-1,-1,2],"Fraction":523.532,"Id":88,"NullableEnum":null,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_r_r_c1"},{"SomethingSomething":"e1_r_r_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"edit"}}' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = jsonb_set("OwnedReferenceRoot", '{OwnedReferenceBranch}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = ____ef_json_set("OwnedReferenceRoot", '$.OwnedReferenceBranch', $p0, 2)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -1149,18 +1192,19 @@ LIMIT 2
     {
         await base.Edit_a_scalar_property_and_collection_navigation_on_the_same_entity();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='{"Date":"2100-01-01T00:00:00","Enum":-1,"Enums":[-1,-1,2],"Fraction":523.532,"Id":88,"NullableEnum":null,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"edit"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_r_r_r"}}' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = jsonb_set("OwnedReferenceRoot", '{OwnedReferenceBranch}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = ____ef_json_set("OwnedReferenceRoot", '$.OwnedReferenceBranch', $p0, 2)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -1169,18 +1213,19 @@ LIMIT 2
     {
         await base.Edit_a_scalar_property_and_another_property_behind_reference_navigation_on_the_same_entity();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='{"Date":"2100-01-01T00:00:00","Enum":-1,"Enums":[-1,-1,2],"Fraction":523.532,"Id":88,"NullableEnum":null,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_r_r_c1"},{"SomethingSomething":"e1_r_r_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"edit"}}' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = jsonb_set("OwnedReferenceRoot", '{OwnedReferenceBranch}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = ____ef_json_set("OwnedReferenceRoot", '$.OwnedReferenceBranch', $p0, 2)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -1189,19 +1234,20 @@ LIMIT 2
     {
         await base.Edit_single_property_with_converter_bool_to_int_zero_one();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='0' (Nullable = false) (DbType = Object)
+$p0='0'
 $p1='1'
 
-UPDATE "JsonEntitiesConverters" SET "Reference" = jsonb_set("Reference", '{BoolConvertedToIntZeroOne}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesConverters" SET "Reference" = ____ef_json_set("Reference", '$.BoolConvertedToIntZeroOne', JSON_ARRAY($p0 NULL ON NULL), 0)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."Reference"
-FROM "JsonEntitiesConverters" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."Reference"
+FROM "JsonEntitiesConverters" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1210,19 +1256,20 @@ LIMIT 2
     {
         await base.Edit_single_property_with_converter_bool_to_string_True_False();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='"True"' (Nullable = false) (DbType = Object)
+$p0='True' (Nullable = false)
 $p1='1'
 
-UPDATE "JsonEntitiesConverters" SET "Reference" = jsonb_set("Reference", '{BoolConvertedToStringTrueFalse}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesConverters" SET "Reference" = ____ef_json_set("Reference", '$.BoolConvertedToStringTrueFalse', JSON_ARRAY($p0 NULL ON NULL), 0)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."Reference"
-FROM "JsonEntitiesConverters" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."Reference"
+FROM "JsonEntitiesConverters" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1231,19 +1278,20 @@ LIMIT 2
     {
         await base.Edit_single_property_with_converter_bool_to_string_Y_N();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='"N"' (Nullable = false) (DbType = Object)
+$p0='N' (Nullable = false)
 $p1='1'
 
-UPDATE "JsonEntitiesConverters" SET "Reference" = jsonb_set("Reference", '{BoolConvertedToStringYN}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesConverters" SET "Reference" = ____ef_json_set("Reference", '$.BoolConvertedToStringYN', JSON_ARRAY($p0 NULL ON NULL), 0)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."Reference"
-FROM "JsonEntitiesConverters" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."Reference"
+FROM "JsonEntitiesConverters" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1252,19 +1300,20 @@ LIMIT 2
     {
         await base.Edit_single_property_with_converter_int_zero_one_to_bool();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='true' (Nullable = false) (DbType = Object)
+$p0='True'
 $p1='1'
 
-UPDATE "JsonEntitiesConverters" SET "Reference" = jsonb_set("Reference", '{IntZeroOneConvertedToBool}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesConverters" SET "Reference" = ____ef_json_set("Reference", '$.IntZeroOneConvertedToBool', JSON_ARRAY($p0 NULL ON NULL), 0)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."Reference"
-FROM "JsonEntitiesConverters" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."Reference"
+FROM "JsonEntitiesConverters" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1274,19 +1323,20 @@ LIMIT 2
     {
         await base.Edit_single_property_with_converter_string_True_False_to_bool();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='false' (Nullable = false) (DbType = Object)
+$p0='False'
 $p1='1'
 
-UPDATE "JsonEntitiesConverters" SET "Reference" = jsonb_set("Reference", '{StringTrueFalseConvertedToBool}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesConverters" SET "Reference" = ____ef_json_set("Reference", '$.StringTrueFalseConvertedToBool', JSON_ARRAY($p0 NULL ON NULL), 0)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."Reference"
-FROM "JsonEntitiesConverters" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."Reference"
+FROM "JsonEntitiesConverters" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1296,19 +1346,20 @@ LIMIT 2
     {
         await base.Edit_single_property_with_converter_string_Y_N_to_bool();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='true' (Nullable = false) (DbType = Object)
+$p0='True'
 $p1='1'
 
-UPDATE "JsonEntitiesConverters" SET "Reference" = jsonb_set("Reference", '{StringYNConvertedToBool}', $p0)
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesConverters" SET "Reference" = ____ef_json_set("Reference", '$.StringYNConvertedToBool', JSON_ARRAY($p0 NULL ON NULL), 0)
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."Reference"
-FROM "JsonEntitiesConverters" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."Reference"
+FROM "JsonEntitiesConverters" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1317,19 +1368,20 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_numeric();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[1024,2048]' (Nullable = false) (DbType = Object)
-$p1='[999,997]' (Nullable = false) (DbType = Object)
+$p0='1024,2048' (Nullable = false)
+$p1='999,997' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = jsonb_set("OwnedCollectionRoot", '{1,Numbers}', $p0), "OwnedReferenceRoot" = jsonb_set("OwnedReferenceRoot", '{Numbers}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = ____ef_json_set("OwnedCollectionRoot", '$[1].Numbers', $p0, 1), "OwnedReferenceRoot" = ____ef_json_set("OwnedReferenceRoot", '$.Numbers', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -1338,20 +1390,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_bool();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[true,true,true,false]' (Nullable = false) (DbType = Object)
-$p1='[true,true,false]' (Nullable = false) (DbType = Object)
+$p0='true,true,true,false' (Nullable = false)
+$p1='true,true,false' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestBooleanCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestBooleanCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestBooleanCollection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestBooleanCollection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1360,20 +1413,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_byte();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='"Dg=="' (Nullable = false) (DbType = Object)
-$p1='"GRo="' (Nullable = false) (DbType = Object)
+$p0='Dg==' (Nullable = false)
+$p1='GRo=' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestByteCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestByteCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestByteCollection', JSON_ARRAY($p0 NULL ON NULL), 0), "Reference" = ____ef_json_set("Reference", '$.TestByteCollection', JSON_ARRAY($p1 NULL ON NULL), 0)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1383,20 +1437,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_datetime();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='["2000-01-01T12:34:56","3000-01-01T12:34:56","3000-01-01T12:34:56"]' (Nullable = false) (DbType = Object)
-$p1='["2000-01-01T12:34:56","3000-01-01T12:34:56","3000-01-01T12:34:56"]' (Nullable = false) (DbType = Object)
+$p0='"2000-01-01T12:34:56","3000-01-01T12:34:56","3000-01-01T12:34:56"' (Nullable = false)
+$p1='"2000-01-01T12:34:56","3000-01-01T12:34:56","3000-01-01T12:34:56"' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestDateTimeCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestDateTimeCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestDateTimeCollection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestDateTimeCollection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1405,20 +1460,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_datetimeoffset();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='["3000-01-01T12:34:56-04:00"]' (Nullable = false) (DbType = Object)
-$p1='["3000-01-01T12:34:56-04:00"]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
+$p1='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestDateTimeOffsetCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestDateTimeOffsetCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestDateTimeOffsetCollection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestDateTimeOffsetCollection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1427,20 +1483,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_decimal();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[-13579.01]' (Nullable = false) (DbType = Object)
-$p1='[-13579.01]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
+$p1='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestDecimalCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestDecimalCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestDecimalCollection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestDecimalCollection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1449,20 +1506,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_double();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[-1.23456789,1.23456789,0,-1.23579]' (Nullable = false) (DbType = Object)
-$p1='[-1.23456789,1.23456789,0,-1.23579]' (Nullable = false) (DbType = Object)
+$p0='-1.23456789,1.23456789,0,-1.23579' (Nullable = false)
+$p1='-1.23456789,1.23456789,0,-1.23579' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestDoubleCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestDoubleCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestDoubleCollection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestDoubleCollection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1471,20 +1529,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_guid();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='["12345678-1234-4321-5555-987654321000"]' (Nullable = false) (DbType = Object)
-$p1='["12345678-1234-4321-5555-987654321000"]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
+$p1='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestGuidCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestGuidCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestGuidCollection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestGuidCollection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1493,20 +1552,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_int16();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[-3234]' (Nullable = false) (DbType = Object)
-$p1='[-3234]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
+$p1='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestInt16Collection}', $p0), "Reference" = jsonb_set("Reference", '{TestInt16Collection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestInt16Collection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestInt16Collection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1515,20 +1575,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_int32();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[-3234]' (Nullable = false) (DbType = Object)
-$p1='[-3234]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
+$p1='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestInt32Collection}', $p0), "Reference" = jsonb_set("Reference", '{TestInt32Collection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestInt32Collection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestInt32Collection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1537,20 +1598,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_int64();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[]' (Nullable = false) (DbType = Object)
-$p1='[]' (Nullable = false) (DbType = Object)
+$p0='' (Nullable = false)
+$p1='' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestInt64Collection}', $p0), "Reference" = jsonb_set("Reference", '{TestInt64Collection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestInt64Collection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestInt64Collection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1559,20 +1621,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_signed_byte();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[-108]' (Nullable = false) (DbType = Object)
-$p1='[-108]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
+$p1='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestSignedByteCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestSignedByteCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestSignedByteCollection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestSignedByteCollection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1581,20 +1644,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_single();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[-1.234,-1.234]' (Nullable = false) (DbType = Object)
-$p1='[0,-1.234]' (Nullable = false) (DbType = Object)
+$p0='-1.234,-1.234' (Nullable = false)
+$p1='0,-1.234' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestSingleCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestSingleCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestSingleCollection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestSingleCollection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1603,20 +1667,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_timespan();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='["10:09:08.007","10:01:01.007"]' (Nullable = false) (DbType = Object)
-$p1='["10:01:01.007","-09:50:51.993"]' (Nullable = false) (DbType = Object)
+$p0='"0 10:09:08.007","0 10:01:01.007"' (Nullable = false)
+$p1='"0 10:01:01.007","-0 09:50:51.993"' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestTimeSpanCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestTimeSpanCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestTimeSpanCollection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestTimeSpanCollection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1625,20 +1690,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_dateonly();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='["3234-01-23","0001-01-07"]' (Nullable = false) (DbType = Object)
-$p1='["0001-01-07","4321-01-21"]' (Nullable = false) (DbType = Object)
+$p0='"3234-01-23","0001-01-07"' (Nullable = false)
+$p1='"0001-01-07","4321-01-21"' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestDateOnlyCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestDateOnlyCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestDateOnlyCollection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestDateOnlyCollection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1647,20 +1713,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_timeonly();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='["13:42:23.0000000","01:01:07.0000000"]' (Nullable = false) (DbType = Object)
-$p1='["01:01:07.0000000","07:17:27.0000000"]' (Nullable = false) (DbType = Object)
+$p0='"13:42:23.0000000","01:01:07.0000000"' (Nullable = false)
+$p1='"01:01:07.0000000","07:17:27.0000000"' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestTimeOnlyCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestTimeOnlyCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestTimeOnlyCollection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestTimeOnlyCollection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1669,20 +1736,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_uint16();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[1534]' (Nullable = false) (DbType = Object)
-$p1='[1534]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
+$p1='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestUnsignedInt16Collection}', $p0), "Reference" = jsonb_set("Reference", '{TestUnsignedInt16Collection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestUnsignedInt16Collection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestUnsignedInt16Collection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1691,20 +1759,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_uint32();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[1237775789]' (Nullable = false) (DbType = Object)
-$p1='[1237775789]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
+$p1='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestUnsignedInt32Collection}', $p0), "Reference" = jsonb_set("Reference", '{TestUnsignedInt32Collection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestUnsignedInt32Collection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestUnsignedInt32Collection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1713,20 +1782,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_uint64();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[1234555555123456789]' (Nullable = false) (DbType = Object)
-$p1='[1234555555123456789]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
+$p1='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestUnsignedInt64Collection}', $p0), "Reference" = jsonb_set("Reference", '{TestUnsignedInt64Collection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestUnsignedInt64Collection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestUnsignedInt64Collection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1735,20 +1805,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_nullable_int32();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[null,77]' (Nullable = false) (DbType = Object)
-$p1='[null,-2147483648,0,null,2147483647,null,77,null]' (Nullable = false) (DbType = Object)
+$p0='null,77' (Nullable = false)
+$p1='null,-2147483648,0,null,2147483647,null,77,null' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestNullableInt32Collection}', $p0), "Reference" = jsonb_set("Reference", '{TestNullableInt32Collection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestNullableInt32Collection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestNullableInt32Collection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1757,20 +1828,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_nullable_int32_set_to_null();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='null' (Nullable = false) (DbType = Object)
-$p1='null' (Nullable = false) (DbType = Object)
+$p0=NULL (Nullable = false) (DbType = Int32)
+$p1=NULL (Nullable = false) (DbType = Int32)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestNullableInt32Collection}', $p0), "Reference" = jsonb_set("Reference", '{TestNullableInt32Collection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestNullableInt32Collection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestNullableInt32Collection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1779,20 +1851,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_enum();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[-3]' (Nullable = false) (DbType = Object)
-$p1='[-3]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
+$p1='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestEnumCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestEnumCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestEnumCollection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestEnumCollection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1801,20 +1874,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_enum_with_int_converter();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[-3]' (Nullable = false) (DbType = Object)
-$p1='[-3]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
+$p1='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestEnumWithIntConverterCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestEnumWithIntConverterCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestEnumWithIntConverterCollection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestEnumWithIntConverterCollection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1823,20 +1897,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_nullable_enum();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[-3]' (Nullable = false) (DbType = Object)
-$p1='[-3]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
+$p1='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestEnumCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestEnumCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestEnumCollection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestEnumCollection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1845,20 +1920,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_nullable_enum_set_to_null();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='null' (Nullable = false) (DbType = Object)
-$p1='null' (Nullable = false) (DbType = Object)
+$p0=NULL (Nullable = false) (DbType = Int32)
+$p1=NULL (Nullable = false) (DbType = Int32)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestNullableEnumCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestNullableEnumCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestNullableEnumCollection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestNullableEnumCollection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1867,20 +1943,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_nullable_enum_with_int_converter();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[-1,null,-7,2]' (Nullable = false) (DbType = Object)
-$p1='[-1,-3,-7,2]' (Nullable = false) (DbType = Object)
+$p0='-1,null,-7,2' (Nullable = false)
+$p1='-1,-3,-7,2' (Nullable = false)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestNullableEnumWithIntConverterCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestNullableEnumWithIntConverterCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestNullableEnumWithIntConverterCollection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestNullableEnumWithIntConverterCollection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }
@@ -1889,20 +1966,21 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_nullable_enum_with_int_converter_set_to_null();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='null' (Nullable = false) (DbType = Object)
-$p1='null' (Nullable = false) (DbType = Object)
+$p0=NULL (Nullable = false) (DbType = Int32)
+$p1=NULL (Nullable = false) (DbType = Int32)
 $p2='1'
 
-UPDATE "JsonEntitiesAllTypes" SET "Collection" = jsonb_set("Collection", '{0,TestNullableEnumWithIntConverterCollection}', $p0), "Reference" = jsonb_set("Reference", '{TestNullableEnumWithIntConverterCollection}', $p1)
-WHERE "Id" = $p2;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesAllTypes" SET "Collection" = ____ef_json_set("Collection", '$[0].TestNullableEnumWithIntConverterCollection', $p0, 1), "Reference" = ____ef_json_set("Reference", '$.TestNullableEnumWithIntConverterCollection', $p1, 1)
+WHERE "Id" = $p2);
+"""
+,
             //
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }

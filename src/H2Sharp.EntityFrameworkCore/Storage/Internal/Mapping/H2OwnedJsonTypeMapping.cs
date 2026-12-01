@@ -86,10 +86,24 @@ public class H2OwnedJsonTypeMapping : JsonTypeMapping
 
         // EF hands the serialized document to the provider as a string. A plain string bound to
         // a JSON column becomes a JSON string literal, so wrap it: the engine then parses it as a
-        // document through H2JsonParameterValue.
-        if (parameter.Value is string json && json.Length > 0)
+        // document through H2JsonParameterValue. A primitive-collection fragment is not valid
+        // JSON on its own; it stays a string and the JSON update UDF builds the array.
+        if (parameter.Value is string json && json.Length > 0 && IsJsonValue(json))
         {
             parameter.Value = new JsonTextParameterValue(json);
+        }
+    }
+
+    private static bool IsJsonValue(string value)
+    {
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(value);
+            return true;
+        }
+        catch (JsonException)
+        {
+            return false;
         }
     }
 
