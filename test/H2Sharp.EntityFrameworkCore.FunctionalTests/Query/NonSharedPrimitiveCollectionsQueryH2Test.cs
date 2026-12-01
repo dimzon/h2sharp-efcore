@@ -78,23 +78,24 @@ public class NonSharedPrimitiveCollectionsQueryH2Test : NonSharedPrimitiveCollec
 
     #endregion Support for specific element types
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Column_collection_inside_json_owned_entity()
     {
         await base.Column_collection_inside_json_owned_entity();
 
         AssertSql(
             """
-SELECT t."Id", t."Owned"
-FROM "TestOwner" AS t
-WHERE cardinality((ARRAY(SELECT CAST(element AS text) FROM jsonb_array_elements_text(t."Owned" -> 'Strings') WITH ORDINALITY AS t(element) ORDER BY ordinality))) = 2
+SELECT "t"."Id", "t"."Owned"
+FROM "TestOwner" "t"
+WHERE cardinality((ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("t"."Owned", 'Strings')) ORDER BY "ordinality"))) = 2
 LIMIT 2
 """,
             //
             """
-SELECT t."Id", t."Owned"
-FROM "TestOwner" AS t
-WHERE ((ARRAY(SELECT CAST(element AS text) FROM jsonb_array_elements_text(t."Owned" -> 'Strings') WITH ORDINALITY AS t(element) ORDER BY ordinality)))[2] = 'bar'
+SELECT "t"."Id", "t"."Owned"
+FROM "TestOwner" "t"
+WHERE CASE
+    WHEN CARDINALITY((ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("t"."Owned", 'Strings')) ORDER BY "ordinality"))) >= 2 THEN ((ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("t"."Owned", 'Strings')) ORDER BY "ordinality")))[2]
+END = 'bar'
 LIMIT 2
 """);
     }

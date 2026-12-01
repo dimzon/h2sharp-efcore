@@ -52,5 +52,11 @@ public class H2DateAndTimeConvention : IPropertyAddedConvention
                     time => time.ToTimeSpan(),
                     value => TimeOnly.FromTimeSpan(value)));
         }
+        else if (property.ClrType.TryGetSequenceType() == typeof(TimeOnly))
+        {
+            // The element type of a primitive collection carries the same precision rule;
+            // without it the array column is TIME(0) and milliseconds are rounded away.
+            propertyBuilder.HasColumnType("time(7) ARRAY");
+        }
     }
 }
