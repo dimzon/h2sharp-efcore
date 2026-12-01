@@ -15,6 +15,84 @@ public class JsonUpdateH2Test : JsonUpdateTestBase<JsonUpdateH2Test.JsonUpdateH2
         ClearLog();
     }
 
+    public override Task Add_and_update_top_level_optional_owned_collection_to_JSON(bool? value)
+        // The base test reads the column with unquoted SQL; H2 folds unquoted names to upper
+        // case, while the provider creates the table quoted. Use the H2 spelling here.
+        => TestHelpers.ExecuteWithStrategyInTransactionAsync(
+            CreateContext,
+            UseTransaction,
+            async context =>
+            {
+                var newEntity = new JsonEntityBasic
+                {
+                    Id = 2,
+                    Name = "NewEntity",
+                    OwnedCollectionRoot =
+                        value.HasValue
+                            ? value.Value
+                                ? [new JsonOwnedRoot()]
+                                : []
+                            : null
+                };
+
+                context.Add(newEntity);
+                ClearLog();
+                await context.SaveChangesAsync();
+            },
+            async context =>
+            {
+                var newEntity = await context.JsonEntitiesBasic.SingleAsync(e => e.Id == 2);
+
+                if (value.HasValue)
+                {
+                    if (value.Value)
+                    {
+                        Assert.Single(newEntity.OwnedCollectionRoot!);
+                        newEntity.OwnedCollectionRoot = null;
+                    }
+                    else
+                    {
+                        Assert.Empty(newEntity.OwnedCollectionRoot!);
+                        newEntity.OwnedCollectionRoot.Add(new JsonOwnedRoot());
+                    }
+                }
+                else
+                {
+                    Assert.Null(newEntity.OwnedCollectionRoot);
+                    newEntity.OwnedCollectionRoot = [];
+
+                    // Because just setting the navigation to an empty collection currently doesn't mark it as modified.
+                    context.Entry(newEntity).State = EntityState.Modified;
+                }
+
+                await context.SaveChangesAsync();
+
+                _ = context.Database
+                    .SqlQueryRaw<string>(
+                        "select \"OwnedCollectionRoot\" from \"JsonEntitiesBasic\" where \"Id\" = 2")
+                    .ToList();
+            },
+            async context =>
+            {
+                var newEntity = await context.JsonEntitiesBasic.SingleAsync(e => e.Id == 2);
+
+                if (value.HasValue)
+                {
+                    if (value.Value)
+                    {
+                        Assert.Null(newEntity.OwnedCollectionRoot);
+                    }
+                    else
+                    {
+                        Assert.Single(newEntity.OwnedCollectionRoot!);
+                    }
+                }
+                else
+                {
+                    Assert.Empty(newEntity.OwnedCollectionRoot);
+                }
+            });
+
     public override async Task Add_element_to_json_collection_branch()
     {
         await base.Add_element_to_json_collection_branch();
