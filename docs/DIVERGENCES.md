@@ -57,10 +57,20 @@ null/missing semantics — 188 / 1785 / 38, после обновления JSON
 baselines — 174 / 1799 / 38. После исправления смещения параметров производной
 таблицы (параметризованный `LIMIT` вместе с pushed join condition)
 `ComplexNavigationsSharedTypeQueryH2Test` зелёный целиком (610 passed / 3 skipped)
-и снят с `BlockedByPort`; blocked-набор после переноса класса — 168 failed /
-1195 passed / 35 skipped на TFM. Оставшиеся `Strings differ` в основном inherited
-baselines без output helper. Non-blocked gate остался зелёным: 19977 passed /
-0 failed / 198 skipped на TFM (functional).
+и снят с `BlockedByPort`.
+
+Дальше `MERGE ... USING` принял источник-множество (`UNION`/`UNION ALL`/`EXCEPT`/
+`INTERSECT`), а цель обновления при entity splitting выбирается по колонкам сеттеров.
+Это закрыло `NorthwindBulkUpdatesH2Test` (167/170) и `NonSharedModelBulkUpdatesH2Test`
+(31/31); трейт снят с обоих классов. Параметризованный `ExecuteUpdate` в precompiled
+запросах теперь пишется как обычный `UPDATE` (обе формы, sync/async); в
+`PrecompiledQueryH2Test` трейт остался только на `ValuesExpression`, весь остальной
+класс зелёный. Список колонок табличной функции больше не сокращается: H2 2.5 требует
+назвать все колонки результата (`TableFilter.setDerivedColumns`), поэтому
+16 JSON-методов `JsonQueryH2Test` перешли с ошибки числа колонок на H2-базлайны.
+
+Итог: blocked-набор — 137 failed / 914 passed / 28 skipped на TFM; non-blocked
+functional gate — 20289 passed / 0 failed / 205 skipped на TFM.
 
 ## Что пересмотрено после D-057
 
