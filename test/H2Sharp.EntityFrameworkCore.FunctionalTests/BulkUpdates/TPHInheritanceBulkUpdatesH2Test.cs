@@ -3,7 +3,6 @@ using Xunit;
 
 namespace H2Sharp.EntityFrameworkCore.BulkUpdates;
 
-[Trait("Category", "BlockedByPort")]
 public class TPHInheritanceBulkUpdatesH2Test(
     TPHInheritanceBulkUpdatesH2Fixture fixture,
     ITestOutputHelper testOutputHelper)
@@ -136,6 +135,8 @@ WHERE EXISTS (
         AssertSql();
     }
 
+    // The model's self-referencing FK rejects the rows selected by this delete.
+    [Trait("Category", "BlockedByPort")]
     public override async Task Delete_GroupBy_Where_Select_First_3(bool async)
     {
         await base.Delete_GroupBy_Where_Select_First_3(async);

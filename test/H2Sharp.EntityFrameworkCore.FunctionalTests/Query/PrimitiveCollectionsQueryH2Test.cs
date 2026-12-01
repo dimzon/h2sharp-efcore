@@ -1400,7 +1400,6 @@ WHERE (
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Inline_collection_Join_ordered_column_collection(bool async)
     {
         await base.Inline_collection_Join_ordered_column_collection(async);
@@ -1410,9 +1409,9 @@ WHERE (
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
 WHERE (
-    SELECT count(*)::int
-    FROM (VALUES (11::int), (111)) AS "v"("Value")
-    INNER JOIN unnest("p"."Ints") AS i(value) ON "v"."Value" = i.value) = 2
+    SELECT CAST(count(*) AS integer)
+    FROM (VALUES (CAST(11 AS integer)), (111)) AS "v"("Value")
+    INNER JOIN LATERAL UNNEST("p"."Ints") "i"("value") ON "v"."Value" = "i"."value") = 2
 """);
     }
 
@@ -1449,26 +1448,25 @@ FROM "PrimitiveCollectionsEntity" "p"
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Column_collection_Union_parameter_collection(bool async)
     {
         await base.Column_collection_Union_parameter_collection(async);
 
         AssertSql(
             """
-$__ints_0={ '11', '111' } (DbType = Object)
+$__ints_0={ '11', '111' } (DbType = Int32)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
 WHERE (
-    SELECT count(*)::int
+    SELECT CAST(count(*) AS integer)
     FROM (
-        SELECT i.value
-        FROM unnest("p"."Ints") AS i(value)
+        SELECT "i"."value"
+        FROM LATERAL UNNEST("p"."Ints") "i"("value")
         UNION
-        SELECT i0.value
-        FROM unnest($__ints_0) AS i0(value)
-    ) AS u) = 2
+        SELECT "i0"."value"
+        FROM UNNEST($__ints_0) "i0"("value")
+    ) AS "u") = 2
 """);
     }
 
@@ -1494,7 +1492,6 @@ WHERE (
 
     [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
-    [Trait("Category", "BlockedByPort")]
     public virtual async Task Column_collection_Intersect_Parameter_collection_Any(bool async)
     {
         var ints = new[] { 11, 12 };
@@ -1505,15 +1502,22 @@ WHERE (
 
         AssertSql(
             """
-$__ints_0={ '11', '12' } (DbType = Object)
+$__ints_0={ '11', '12' } (DbType = Int32)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
-WHERE "p"."Ints" && $__ints_0
+WHERE EXISTS (
+    SELECT 1
+    FROM (
+        SELECT "i"."value"
+        FROM LATERAL UNNEST("p"."Ints") "i"("value")
+        INTERSECT
+        SELECT "i0"."value"
+        FROM UNNEST($__ints_0) "i0"("value")
+    ) AS "i1")
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Inline_collection_Except_column_collection(bool async)
     {
         await base.Inline_collection_Except_column_collection(async);
@@ -1523,15 +1527,15 @@ WHERE "p"."Ints" && $__ints_0
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
 WHERE (
-    SELECT count(*)::int
+    SELECT CAST(count(*) AS integer)
     FROM (
         SELECT "v"."Value"
-        FROM (VALUES (11::int), (111)) AS "v"("Value")
+        FROM (VALUES (CAST(11 AS integer)), (111)) AS "v"("Value")
         EXCEPT
-        SELECT i.value AS "Value"
-        FROM unnest("p"."Ints") AS i(value)
-    ) AS e
-    WHERE e."Value" % 2 = 1) = 2
+        SELECT "i"."value" AS "Value"
+        FROM LATERAL UNNEST("p"."Ints") "i"("value")
+    ) AS "e"
+    WHERE "e"."Value" % 2 = 1) = 2
 """);
     }
 
@@ -1640,49 +1644,47 @@ WHERE "p"."Ints" = ARRAY[CAST($__i_0 AS integer),CAST($__j_1 AS integer)]
         AssertSql();
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Parameter_collection_in_subquery_Union_column_collection_as_compiled_query(bool async)
     {
         await base.Parameter_collection_in_subquery_Union_column_collection_as_compiled_query(async);
 
         AssertSql(
             """
-$__ints={ '10', '111' } (DbType = Object)
+$__ints={ '10', '111' } (DbType = Int32)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
 WHERE (
-    SELECT count(*)::int
+    SELECT CAST(count(*) AS integer)
     FROM (
-        SELECT i.value
-        FROM unnest($__ints[2:]) AS i(value)
+        SELECT "i"."value"
+        FROM UNNEST(CASE WHEN GREATEST(1, 2) > CARDINALITY(CAST($__ints AS integer ARRAY)) THEN ARRAY[] ELSE ARRAY_SLICE(CAST($__ints AS integer ARRAY), GREATEST(1, 2), CARDINALITY(CAST($__ints AS integer ARRAY))) END) "i"("value")
         UNION
-        SELECT i0.value
-        FROM unnest("p"."Ints") AS i0(value)
-    ) AS u) = 3
+        SELECT "i0"."value"
+        FROM LATERAL UNNEST("p"."Ints") "i0"("value")
+    ) AS "u") = 3
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Parameter_collection_in_subquery_Union_column_collection(bool async)
     {
         await base.Parameter_collection_in_subquery_Union_column_collection(async);
 
         AssertSql(
             """
-$__Skip_0={ '111' } (DbType = Object)
+$__Skip_0={ '111' } (DbType = Int32)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
 WHERE (
-    SELECT count(*)::int
+    SELECT CAST(count(*) AS integer)
     FROM (
-        SELECT s.value
-        FROM unnest($__Skip_0) AS s(value)
+        SELECT "s"."value"
+        FROM UNNEST($__Skip_0) "s"("value")
         UNION
-        SELECT i.value
-        FROM unnest("p"."Ints") AS i(value)
-    ) AS u) = 3
+        SELECT "i"."value"
+        FROM LATERAL UNNEST("p"."Ints") "i"("value")
+    ) AS "u") = 3
 """);
     }
 
@@ -1731,9 +1733,33 @@ WHERE (
 
     public override async Task Parameter_collection_in_subquery_Union_another_parameter_collection_as_compiled_query(bool async)
     {
-        await base.Parameter_collection_in_subquery_Union_another_parameter_collection_as_compiled_query(async);
+        var compiledQuery = EF.CompileQuery(
+            (PrimitiveCollectionsContext context, int[] ints1, int[] ints2)
+                => context.Set<PrimitiveCollectionsEntity>().Where(p => ints1.Skip(1).Union(ints2).Count() == 3));
 
-        AssertSql();
+        await using PrimitiveCollectionsContext context = Fixture.CreateContext();
+        int[] ints1 = [10, 111];
+        int[] ints2 = [7, 42];
+
+        _ = compiledQuery(context, ints1, ints2).ToList();
+
+        AssertSql(
+            """
+$__ints1={ '10', '111' } (DbType = Int32)
+$__ints2={ '7', '42' } (DbType = Int32)
+
+SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
+FROM "PrimitiveCollectionsEntity" "p"
+WHERE (
+    SELECT CAST(count(*) AS integer)
+    FROM (
+        SELECT "i"."value"
+        FROM UNNEST(CASE WHEN GREATEST(1, 2) > CARDINALITY(CAST($__ints1 AS integer ARRAY)) THEN ARRAY[] ELSE ARRAY_SLICE(CAST($__ints1 AS integer ARRAY), GREATEST(1, 2), CARDINALITY(CAST($__ints1 AS integer ARRAY))) END) "i"("value")
+        UNION
+        SELECT "i0"."value"
+        FROM UNNEST($__ints2) "i0"("value")
+    ) AS "u") = 3
+""");
     }
 
     [Trait("Category", "BlockedByPort")]
@@ -1754,26 +1780,25 @@ WHERE (
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Column_collection_in_subquery_Union_parameter_collection(bool async)
     {
         await base.Column_collection_in_subquery_Union_parameter_collection(async);
 
         AssertSql(
             """
-$__ints_0={ '10', '111' } (DbType = Object)
+$__ints_0={ '10', '111' } (DbType = Int32)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
 WHERE (
-    SELECT count(*)::int
+    SELECT CAST(count(*) AS integer)
     FROM (
-        SELECT i.value
-        FROM unnest("p"."Ints"[2:]) AS i(value)
+        SELECT "i"."value"
+        FROM LATERAL UNNEST(CASE WHEN GREATEST(1, 2) > CARDINALITY("p"."Ints") THEN ARRAY[] ELSE ARRAY_SLICE("p"."Ints", GREATEST(1, 2), CARDINALITY("p"."Ints")) END) "i"("value")
         UNION
-        SELECT i0.value
-        FROM unnest($__ints_0) AS i0(value)
-    ) AS u) = 3
+        SELECT "i0"."value"
+        FROM UNNEST($__ints_0) "i0"("value")
+    ) AS "u") = 3
 """);
     }
 
@@ -1999,22 +2024,21 @@ FROM "PrimitiveCollectionsEntity" "p"
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Project_inline_collection_with_Union(bool async)
     {
         await base.Project_inline_collection_with_Union(async);
 
         AssertSql(
             """
-SELECT "p"."Id", u."Value"
+SELECT "p"."Id", "u"."Value"
 FROM "PrimitiveCollectionsEntity" "p"
 LEFT JOIN LATERAL (
     SELECT "v"."Value"
     FROM (VALUES ("p"."String")) AS "v"("Value")
     UNION
-    SELECT p0."String" AS "Value"
-    FROM "PrimitiveCollectionsEntity" "p"0
-) AS u ON TRUE
+    SELECT "p0"."String" AS "Value"
+    FROM "PrimitiveCollectionsEntity" "p0"
+) AS "u" ON TRUE
 ORDER BY "p"."Id" NULLS FIRST
 """);
     }
@@ -2079,6 +2103,42 @@ WHERE (
     SELECT CAST(count(*) AS integer)
     FROM LATERAL UNNEST("p"."Ints") "i"("value")
     WHERE "i"."value" <> 1) = 1
+""");
+    }
+
+    public override async Task Column_collection_of_ints_Contains(bool async)
+    {
+        await base.Column_collection_of_ints_Contains(async);
+
+        AssertSql(
+            """
+SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
+FROM "PrimitiveCollectionsEntity" "p"
+WHERE array_contains("p"."Ints", 10)
+""");
+    }
+
+    public override async Task Contains_on_Enumerable(bool async)
+    {
+        await base.Contains_on_Enumerable(async);
+
+        AssertSql(
+            """
+SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
+FROM "PrimitiveCollectionsEntity" "p"
+WHERE "p"."Int" IN (10, 999)
+""");
+    }
+
+    public override async Task Contains_on_MemoryExtensions(bool async)
+    {
+        await base.Contains_on_MemoryExtensions(async);
+
+        AssertSql(
+            """
+SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
+FROM "PrimitiveCollectionsEntity" "p"
+WHERE "p"."Int" IN (10, 999)
 """);
     }
 

@@ -124,6 +124,29 @@ H2 читает индексы с 1 и отказывает на пустой м
 остаётся коррелированный `UNNEST` с предикатом. Базлайны SQL обновлены.
 Оставшиеся Unsupported-кейсы помечены method-level `BlockedByPort`.
 
+### PrimitiveCollections, set operations (2026-12-01)
+
+`UNION`/`INTERSECT`/`EXCEPT` над `UNNEST` колонки и параметра теперь
+исполняются: движок готовит сохранённый LATERAL-запрос при выполнении (после
+связывания параметров), пересчитывает тип элемента `UNNEST` после внешнего
+маппинга и не теряет неотсортированные строки виртуальной таблицы при
+index-condition (`VirtualConstructedTableCursor`). Сняты с `BlockedByPort` и
+переведены на H2-базлайны:
+`Column_collection_Union_parameter_collection`,
+`Column_collection_Intersect_Parameter_collection_Any`,
+`Column_collection_in_subquery_Union_parameter_collection`,
+`Inline_collection_Except_column_collection`,
+`Inline_collection_Join_ordered_column_collection`,
+`Parameter_collection_in_subquery_Union_column_collection`,
+`Parameter_collection_in_subquery_Union_column_collection_as_compiled_query`,
+`Parameter_collection_in_subquery_Union_another_parameter_collection_as_compiled_query`,
+`Project_inline_collection_with_Union`; `Check_all_tests_overridden`
+зелёный. Остаются method-level `BlockedByPort`:
+`Parameter_collection_in_subquery_Union_column_collection_nested`
+(вложенные ORDER BY/OFFSET в ветке UNION дают 0 строк вместо 2) и
+`Project_empty_collection_of_nullables_and_collection_only_containing_nulls`
+(пустая коллекция после LEFT JOIN LATERAL материализуется как один NULL).
+
 ## Реестр пересмотра: что трогать, когда порт закрывает issue
 
 Тесты с трейтом `BlockedByPort` утверждают отказ и сами просигнализируют, когда порт
@@ -1000,9 +1023,12 @@ H2 2.5 по умолчанию использует `RESPECT NULLS`: `LEAST(30, 
 провайдер теперь добавляет документированный H2 суффикс `IGNORE NULLS`, когда
 аргумент — nullable column или NULL-константа. Четыре метода
 `Inline_collection_of_nullable_value_type_with_null_Min/Max` сняты с
-`BlockedByPort`; их SQL baselines обновлены. `PrimitiveCollections` после правки:
-**242 passed / 61 failed / 2 skipped**; оставшиеся 61 — другие blocked-причины
-(LATERAL UNNEST, parameter/baseline formatting и т.д.).
+`BlockedByPort`; их SQL baselines обновлены. После снятия set-operation
+блокеров (2026-12-01) в `PrimitiveCollectionsQueryH2Test` остаются три
+method-level `BlockedByPort`: `Project_empty_collection_...`,
+`Parameter_collection_in_subquery_Union_column_collection_nested` и
+`Multidimensional_array_is_not_supported`; полный класс — 305 тестов на два TFM,
+14 строк `[FAIL]` относятся только к ним.
 
 **Что осталось в наборе.** 204 теста: 180 зелёных, 20 красных и 4 пропущенных. Приведение
 `List<T>` починено (конвертер в `H2ArrayTypeMapping`), поэтому `H2DataReader.GetFieldValue<List<T>>`

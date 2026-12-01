@@ -102,7 +102,10 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
         }
 
         var elementClrType = sqlExpression.Type.GetSequenceType();
-        var elementTypeMapping = (RelationalTypeMapping?)sqlExpression.TypeMapping?.ElementTypeMapping;
+        var elementTypeMapping = (RelationalTypeMapping?)sqlExpression.TypeMapping?.ElementTypeMapping
+            ?? (elementClrType == typeof(string)
+                ? _typeMappingSource.FindMapping(typeof(string), "varchar")
+                : _typeMappingSource.FindMapping(elementClrType));
 
         // If this is a collection property, get the element's nullability out of metadata. Otherwise, this is a parameter property, in
         // which case we only have the CLR type (note that we cannot produce different SQLs based on the nullability of an *element* in

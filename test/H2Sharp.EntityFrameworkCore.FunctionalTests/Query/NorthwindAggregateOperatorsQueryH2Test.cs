@@ -102,18 +102,8 @@ WHERE "e"."EmployeeID" = ANY ($__ids_0)
     public override Task Contains_with_local_tuple_array_closure(bool async)
         => Assert.ThrowsAsync<InvalidCastException>(() => base.Contains_with_local_tuple_array_closure(async: true));
 
-    public override async Task Contains_with_local_enumerable_inline(bool async)
-    {
-        // Issue #31776
-        await Assert.ThrowsAsync<InvalidOperationException>(
-            async () =>
-                await base.Contains_with_local_enumerable_inline(async));
-
-        AssertSql();
-    }
-
-    // H2 2.5 has no ARRAY_REMOVE function.
-    [Trait("Category", "BlockedByPort")]
+    // H2 2.5 has no ARRAY_REMOVE function, so the inline part of the mix keeps the
+    // correlated UNNEST + IS NOT NULL shape instead of array_remove.
     public override async Task Contains_with_local_enumerable_inline_closure_mix(bool async)
     {
         await base.Contains_with_local_enumerable_inline_closure_mix(async);
@@ -124,7 +114,11 @@ $__p_0={ 'ABCDE', 'ALFKI' } (DbType = String)
 
 SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
 FROM "Customers" "c"
-WHERE "c"."CustomerID" = ANY (array_remove($__p_0, NULL))
+WHERE "c"."CustomerID" IN (
+    SELECT "p"."value"
+    FROM UNNEST($__p_0) "p"("value")
+    WHERE "p"."value" IS NOT NULL
+)
 """,
             //
             """
@@ -132,7 +126,11 @@ $__p_0={ 'ABCDE', 'ANATR' } (DbType = String)
 
 SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
 FROM "Customers" "c"
-WHERE "c"."CustomerID" = ANY (array_remove($__p_0, NULL))
+WHERE "c"."CustomerID" IN (
+    SELECT "p"."value"
+    FROM UNNEST($__p_0) "p"("value")
+    WHERE "p"."value" IS NOT NULL
+)
 """);
     }
 
