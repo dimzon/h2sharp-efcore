@@ -380,12 +380,7 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
         return h2DeleteExpression;
     }
 
-    /// <summary>
-    ///     This is an internal API that supports the Entity Framework Core infrastructure and not subject to
-    ///     the same compatibility standards as public APIs. It may be changed or removed without notice in
-    ///     any release. You should only use it directly in your code with extreme caution and knowing that
-    ///     doing so can result in application failures when updating to a new Entity Framework Core release.
-    /// </summary>
+    /// <summary>Generates an UPDATE statement.</summary>
     protected override Expression VisitUpdate(UpdateExpression updateExpression)
     {
         var selectExpression = updateExpression.SelectExpression;
@@ -407,6 +402,7 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
         // that shape is written as a correlated EXISTS, which H2 reads.
         SelectExpression? correlatedSource = null;
         SqlExpression? correlatedPredicate = null;
+        bool genericSource = false;
 
         switch (selectExpression.Tables)
         {
@@ -426,10 +422,20 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
                         join.JoinPredicate.TypeMapping);
                 break;
 
+            case [TableExpression table, _, ..] when ReferenceEquals(table, updateExpression.Table):
+                foreach (TableExpressionBase source in selectExpression.Tables.Skip(1))
+                {
+                    if (!CanUseExistsSource(source))
+                    {
+                        throw UnsupportedUpdateSource();
+                    }
+                }
+
+                genericSource = true;
+                break;
+
             default:
-                throw new NotSupportedException(
-                    "H2 2.5 cannot update from another table: the FROM clause is PostgreSQL's, and the "
-                    + "reference rejects it.");
+                throw UnsupportedUpdateSource();
         }
 
         Sql.Append("UPDATE ");
@@ -447,6 +453,12 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
                 Sql.Append($"{_sqlGenerationHelper.DelimitIdentifier(columnValueSetter.Column.Name)} = ");
                 Visit(columnValueSetter.Value);
             }
+        }
+
+        if (genericSource)
+        {
+            AppendGenericUpdateSource(updateExpression, selectExpression);
+            return updateExpression;
         }
 
         if (correlatedSource == null)
@@ -485,6 +497,105 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
 
         return updateExpression;
     }
+
+    private void AppendGenericUpdateSource(
+        UpdateExpression updateExpression, SelectExpression selectExpression)
+    {
+        HashSet<string> sourceAliases = [];
+        foreach (TableExpressionBase source in selectExpression.Tables.Skip(1))
+        {
+            CollectAliases(source, sourceAliases);
+        }
+
+        foreach (ColumnValueSetter setter in updateExpression.ColumnValueSetters)
+        {
+            foreach (string alias in sourceAliases)
+            {
+                if (ReferencesAlias(setter.Value, alias))
+                {
+                    throw new NotSupportedException(
+                        "H2 2.5 cannot set a column from another table in UPDATE: the statement has no FROM "
+                        + "clause to name that table.");
+                }
+            }
+        }
+
+        Sql.AppendLine().Append("WHERE EXISTS (");
+        using (Sql.Indent())
+        {
+            Sql.AppendLine().Append("SELECT 1");
+            Sql.AppendLine().Append("FROM ");
+
+            List<SqlExpression> conditions = [];
+            bool first = true;
+            foreach (TableExpressionBase source in selectExpression.Tables.Skip(1))
+            {
+                if (!first)
+                {
+                    Sql.AppendLine().Append("CROSS JOIN ");
+                }
+
+                if (source is InnerJoinExpression join)
+                {
+                    Visit(join.Table);
+                    conditions.Add(join.JoinPredicate);
+                }
+                else
+                {
+                    Visit(source);
+                }
+
+                first = false;
+            }
+
+            if (selectExpression.Predicate is not null)
+            {
+                conditions.Add(selectExpression.Predicate);
+            }
+
+            if (conditions.Count > 0)
+            {
+                Sql.AppendLine().Append("WHERE ");
+                for (int i = 0; i < conditions.Count; i++)
+                {
+                    if (i > 0)
+                    {
+                        Sql.Append(" AND ");
+                    }
+
+                    Visit(conditions[i]);
+                }
+            }
+        }
+
+        Sql.Append(")");
+    }
+
+    private static bool CanUseExistsSource(TableExpressionBase source)
+        => source switch
+        {
+            TableExpression or SelectExpression or CrossJoinExpression => true,
+            InnerJoinExpression join => CanUseExistsSource(join.Table),
+            _ => false
+        };
+
+    private static void CollectAliases(TableExpressionBase source, HashSet<string> aliases)
+    {
+        if (source.Alias is { } alias)
+        {
+            aliases.Add(alias);
+        }
+
+        if (source is JoinExpressionBase join)
+        {
+            CollectAliases(join.Table, aliases);
+        }
+    }
+
+    private static NotSupportedException UnsupportedUpdateSource()
+        => new(
+            "H2 2.5 cannot update from another table: the FROM clause is PostgreSQL's, and the "
+            + "reference rejects it.");
 
     private static bool ReferencesAlias(SqlExpression expression, string tableAlias)
     {

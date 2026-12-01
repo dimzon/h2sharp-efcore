@@ -98,19 +98,21 @@ WHERE EXISTS (
         await base.Update_base_type_with_OfType(async);
 
         // TODO: This over-complex SQL would get pruned after https://github.com/dotnet/efcore/issues/31083
-        AssertExecuteUpdateSql(
+                AssertExecuteUpdateSql(
             """
 UPDATE "Animals" "a0"
 SET "Name" = 'NewBird'
-FROM "Birds" "b",
-    "Kiwi" "k0",
-    (
+WHERE EXISTS (
+    SELECT 1
+    FROM "Birds" "b"
+    CROSS JOIN "Kiwi" "k0"
+    CROSS JOIN (
         SELECT "a"."Id"
         FROM "Animals" "a"
         LEFT JOIN "Kiwi" "k" ON "a"."Id" = "k"."Id"
         WHERE "a"."CountryId" = 1 AND "k"."Id" IS NOT NULL
     ) AS "s"
-WHERE "a0"."Id" = "s"."Id" AND "a0"."Id" = "k0"."Id" AND "a0"."Id" = "b"."Id"
+    WHERE "a0"."Id" = "b"."Id" AND "a0"."Id" = "k0"."Id" AND "a0"."Id" = "s"."Id")
 """);
     }
 
@@ -139,13 +141,22 @@ WHERE "a0"."Id" = "s"."Id" AND "a0"."Id" = "k0"."Id" AND "a0"."Id" = "b"."Id"
     {
         await base.Update_base_property_on_derived_type(async);
 
-        AssertExecuteUpdateSql(
+                AssertExecuteUpdateSql(
             """
-UPDATE "Animals" "a"
+UPDATE "Animals" "a0"
 SET "Name" = 'SomeOtherKiwi'
-FROM "Birds" "b",
-    "Kiwi" "k"
-WHERE "a"."Id" = "k"."Id" AND "a"."Id" = "b"."Id" AND "a"."CountryId" = 1
+WHERE EXISTS (
+    SELECT 1
+    FROM "Birds" "b0"
+    CROSS JOIN "Kiwi" "k0"
+    CROSS JOIN (
+        SELECT "a"."Id"
+        FROM "Animals" "a"
+        INNER JOIN "Birds" "b" ON "a"."Id" = "b"."Id"
+        INNER JOIN "Kiwi" "k" ON "a"."Id" = "k"."Id"
+        WHERE "a"."CountryId" = 1
+    ) AS "s"
+    WHERE "a0"."Id" = "b0"."Id" AND "a0"."Id" = "k0"."Id" AND "a0"."Id" = "s"."Id")
 """);
     }
 

@@ -46,9 +46,10 @@ precompiled-класс запроса, который компилируется
 Baselines обновлены с фактического H2-вывода: 309 методов по `New Baseline`
 из `TestSqlLoggerFactory` и ещё 50 методов через временный capture
 `AssertBaseline`. Blocked-набор: 912 failed / 1061 passed / 38 skipped →
-305 / 1668 / 38; после частичного JSON update — 218 / 1755 / 38.
-Оставшиеся `Strings differ` — это сравнение JSON-значений, а не SQL-текста.
-Non-blocked gate остался зелёным: 19367 passed / 0 failed / 195 skipped.
+305 / 1668 / 38; после частичного JSON update — 218 / 1755 / 38; после
+переписывания `UPDATE ... FROM` — 210 / 1763 / 38. Оставшиеся `Strings differ`
+в основном inherited baselines без output helper. Non-blocked gate остался
+зелёным: 19367 passed / 0 failed / 195 skipped.
 
 ## Что пересмотрено после D-057
 
@@ -381,6 +382,13 @@ EF их не отдаёт генератору, как в апстриме).
    owned-маппинг. `JsonUpdateH2Test`: 138 passed из 141; три оставшихся —
    PG-регистр в `SqlQueryRaw` (`select ... from JsonEntitiesBasic`), H2
    складывает unquoted имена в верхний регистр.
+   `UPDATE ... FROM` H2 2.5 не читает. Для формы, которую EF строит для
+   bulk update (target + несколько INNER JOIN/derived source), провайдер
+   выпускает `UPDATE target SET ... WHERE EXISTS (SELECT 1 FROM sources ...)`:
+   join-условия и predicate уходят в EXISTS, target alias остаётся видимым
+   снаружи. SET, читающий колонку из source-таблицы, по-прежнему
+   отклоняется: у H2 нет FROM, куда эту таблицу можно положить. Это
+   покрыло 26 из 34 отказов; остальные формы ждут отдельного rewrite.
    JSON-функции принимают документ как `byte[]`: движок отдаёт нормализованные
    UTF-8 байты `ValueJson` одним клоном, без двойного UTF-8-преобразования.
    Добавлен table UDF `____ef_json_each(doc, path)` с колонками `key`/`value` и
