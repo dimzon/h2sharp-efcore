@@ -928,8 +928,8 @@ FROM "JsonEntitiesBasic" "j"
 
         AssertSql(
             """
-SELECT j."OwnedCollectionRoot" -> 25, j."Id"
-FROM "JsonEntitiesBasic" AS j
+SELECT ____ef_json_query("j"."OwnedCollectionRoot", CAST(25 AS VARCHAR)), "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -939,8 +939,8 @@ FROM "JsonEntitiesBasic" AS j
 
         AssertSql(
             """
-SELECT j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedCollectionLeaf,25}', j."Id"
-FROM "JsonEntitiesBasic" AS j
+SELECT ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedCollectionLeaf'), CAST(25 AS VARCHAR)), "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -950,9 +950,9 @@ FROM "JsonEntitiesBasic" AS j
 
         AssertSql(
             """
-SELECT CAST(j."OwnedCollectionRoot" #>> '{25,Number}' AS integer)
-FROM "JsonEntitiesBasic" AS j
-ORDER BY j."Id" NULLS FIRST
+SELECT CAST(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(25 AS VARCHAR)), 'Number') AS integer)
+FROM "JsonEntitiesBasic" "j"
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -1389,22 +1389,20 @@ ORDER BY "j"."Id" NULLS FIRST, "s"."key" NULLS FIRST, "s"."key0" NULLS FIRST
 
         AssertSql(
             """
-SELECT j."Id", s.ordinality, s.c, s.c0, s.c1, s.c2, s.c3, s."Id", s.c4, s.ordinality0
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "s"."key", "s"."c", "s"."c0", "s"."c1", "s"."c2", "s"."c3", "s"."Id", "s"."c4", "s"."key0"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT o.ordinality, o0."Date" AS c, o0."Enum" AS c0, o0."Enums" AS c1, o0."Fraction" AS c2, o0."OwnedReferenceLeaf" AS c3, j."Id", o0."OwnedCollectionLeaf" AS c4, o0.ordinality AS ordinality0
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot") AS ("OwnedCollectionBranch" jsonb)) WITH ORDINALITY AS o
-    LEFT JOIN LATERAL ROWS FROM (jsonb_to_recordset(o."OwnedCollectionBranch") AS (
-        "Date" timestamp without time zone,
-        "Enum" integer,
-        "Enums" integer[],
-        "Fraction" numeric(18,2),
-        "Id" integer,
-        "OwnedCollectionLeaf" jsonb,
-        "OwnedReferenceLeaf" jsonb
-    )) WITH ORDINALITY AS o0 ON TRUE
-) AS s ON TRUE
-ORDER BY j."Id" NULLS FIRST, s.ordinality NULLS FIRST
+    SELECT "o"."key", CAST(____ef_json_extract("o0"."value", 'Date') AS timestamp without time zone) AS "c", CAST(____ef_json_extract("o0"."value", 'Enum') AS integer) AS "c0", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o0"."value", 'Enums')) ORDER BY "ordinality")) AS "c1", CAST(____ef_json_extract("o0"."value", 'Fraction') AS numeric(18,2)) AS "c2", ____ef_json_query("o0"."value", 'OwnedReferenceLeaf') AS "c3", "j"."Id", ____ef_json_query("o0"."value", 'OwnedCollectionLeaf') AS "c4", "o0"."key" AS "key0"
+    FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
+        "key",
+        "value"
+    )
+    LEFT JOIN LATERAL ____ef_json_each("o"."value", '$.OwnedCollectionBranch') AS "o0"(
+        "key",
+        "value"
+    ) ON TRUE
+) AS "s" ON TRUE
+ORDER BY "j"."Id" NULLS FIRST, "s"."key" NULLS FIRST, "s"."key0" NULLS FIRST
 """);
     }
 
@@ -1435,23 +1433,18 @@ ORDER BY "j"."Id" NULLS FIRST, "o0"."c0" NULLS FIRST
 
         AssertSql(
             """
-SELECT j."Id", o0.c, o0.c0, o0.c1, o0.c2, o0.c3, o0."Id", o0.c4, o0.ordinality
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "o0"."c", "o0"."c0", "o0"."c1", "o0"."c2", "o0"."c3", "o0"."Id", "o0"."c4", "o0"."key"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT o."Name" AS c, o."Names" AS c0, o."Number" AS c1, o."Numbers" AS c2, o."OwnedCollectionBranch" AS c3, j."Id", o."OwnedReferenceBranch" AS c4, o.ordinality
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot") AS (
-        "Id" integer,
-        "Name" text,
-        "Names" text[],
-        "Number" integer,
-        "Numbers" integer[],
-        "OwnedCollectionBranch" jsonb,
-        "OwnedReferenceBranch" jsonb
-    )) WITH ORDINALITY AS o
-    ORDER BY o."Name" NULLS FIRST
+    SELECT ____ef_json_extract("o"."value", 'Name') AS "c", (ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Names')) ORDER BY "ordinality")) AS "c0", CAST(____ef_json_extract("o"."value", 'Number') AS integer) AS "c1", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Numbers')) ORDER BY "ordinality")) AS "c2", ____ef_json_query("o"."value", 'OwnedCollectionBranch') AS "c3", "j"."Id", ____ef_json_query("o"."value", 'OwnedReferenceBranch') AS "c4", "o"."key"
+    FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
+        "key",
+        "value"
+    )
+    ORDER BY ____ef_json_extract("o"."value", 'Name') NULLS FIRST
     LIMIT 5 OFFSET 1
-) AS o0 ON TRUE
-ORDER BY j."Id" NULLS FIRST, o0.c NULLS FIRST
+) AS "o0" ON TRUE
+ORDER BY "j"."Id" NULLS FIRST, "o0"."c" NULLS FIRST
 """);
     }
 
@@ -1461,20 +1454,18 @@ ORDER BY j."Id" NULLS FIRST, o0.c NULLS FIRST
 
         AssertSql(
             """
-SELECT j."Id", o0.c, o0."Id", o0.ordinality
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "o0"."c", "o0"."Id", "o0"."key"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT o."OwnedReferenceBranch" AS c, j."Id", o.ordinality, o."Name" AS c0
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot") AS (
-        "Id" integer,
-        "Name" text,
-        "Number" integer,
-        "OwnedReferenceBranch" jsonb
-    )) WITH ORDINALITY AS o
-    ORDER BY o."Name" NULLS FIRST
+    SELECT ____ef_json_query("o"."value", 'OwnedReferenceBranch') AS "c", "j"."Id", "o"."key", ____ef_json_extract("o"."value", 'Name') AS "c0"
+    FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
+        "key",
+        "value"
+    )
+    ORDER BY ____ef_json_extract("o"."value", 'Name') NULLS FIRST
     LIMIT 5 OFFSET 1
-) AS o0 ON TRUE
-ORDER BY j."Id" NULLS FIRST, o0.c0 NULLS FIRST
+) AS "o0" ON TRUE
+ORDER BY "j"."Id" NULLS FIRST, "o0"."c0" NULLS FIRST
 """);
     }
 
@@ -1628,17 +1619,12 @@ ORDER BY j."Id" NULLS FIRST, o0."SomethingSomething" NULLS FIRST
 
         AssertSql(
             """
-SELECT j."Id", o."Id", o."Name", o."Names", o."Number", o."Numbers", o."OwnedCollectionBranch", o."OwnedReferenceBranch"
-FROM "JsonEntitiesBasic" AS j
-JOIN LATERAL ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot") AS (
-    "Id" integer,
-    "Name" text,
-    "Names" text[],
-    "Number" integer,
-    "Numbers" integer[],
-    "OwnedCollectionBranch" jsonb,
-    "OwnedReferenceBranch" jsonb
-)) WITH ORDINALITY AS o ON TRUE
+SELECT "o"."value", "j"."Id"
+FROM "JsonEntitiesBasic" "j"
+CROSS JOIN LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
+    "key",
+    "value"
+)
 """);
     }
 
@@ -1648,19 +1634,12 @@ JOIN LATERAL ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot") AS (
 
         AssertSql(
             """
-SELECT j."Id", o."Date", o."Enum", o."Enums", o."Fraction", o."Id", o."NullableEnum", o."NullableEnums", o."OwnedCollectionLeaf", o."OwnedReferenceLeaf"
-FROM "JsonEntitiesBasic" AS j
-JOIN LATERAL ROWS FROM (jsonb_to_recordset(j."OwnedReferenceRoot" -> 'OwnedCollectionBranch') AS (
-    "Date" timestamp without time zone,
-    "Enum" integer,
-    "Enums" integer[],
-    "Fraction" numeric(18,2),
-    "Id" integer,
-    "NullableEnum" integer,
-    "NullableEnums" integer[],
-    "OwnedCollectionLeaf" jsonb,
-    "OwnedReferenceLeaf" jsonb
-)) WITH ORDINALITY AS o ON TRUE
+SELECT "o"."value", "j"."Id"
+FROM "JsonEntitiesBasic" "j"
+CROSS JOIN LATERAL ____ef_json_each("j"."OwnedReferenceRoot", '$.OwnedCollectionBranch') AS "o"(
+    "key",
+    "value"
+)
 """);
     }
 
@@ -1738,21 +1717,15 @@ WHERE 'e1_r1' = ANY ((ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_
             """
 $__prm_0='0'
 
-SELECT j."Id", (
+SELECT "j"."Id", (
     SELECT 'Foo'
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot" #> ARRAY[$__prm_0,'OwnedCollectionBranch']::text[]) AS (
-        "Date" timestamp without time zone,
-        "Enum" integer,
-        "Enums" integer[],
-        "Fraction" numeric(18,2),
-        "Id" integer,
-        "NullableEnum" integer,
-        "NullableEnums" integer[],
-        "OwnedCollectionLeaf" jsonb,
-        "OwnedReferenceLeaf" jsonb
-    )) WITH ORDINALITY AS o
+    FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", CONCAT(CONCAT(CONCAT(CONCAT('$', '['), CAST($__prm_0 AS varchar)), ']'), '.OwnedCollectionBranch')) AS "o"(
+        "key",
+        "value"
+    )
+    ORDER BY "o"."key" NULLS FIRST
     LIMIT 1 OFFSET 0) AS "CollectionElement"
-FROM "JsonEntitiesBasic" AS j
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1797,14 +1770,18 @@ FROM "JsonEntitiesBasic" "j"
 
         AssertSql(
             """
-SELECT o0.c, o0."Id", o0.c0
-FROM "JsonEntitiesBasic" AS j
+SELECT "o0"."c", "o0"."Id", "o0"."c0"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT o."OwnedReferenceBranch" AS c, j."Id", 1 AS c0
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot") AS ("OwnedReferenceBranch" jsonb)) WITH ORDINALITY AS o
+    SELECT ____ef_json_query("o"."value", 'OwnedReferenceBranch') AS "c", "j"."Id", 1 AS "c0"
+    FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
+        "key",
+        "value"
+    )
+    ORDER BY "o"."key" NULLS FIRST
     LIMIT 1 OFFSET 0
-) AS o0 ON TRUE
-ORDER BY j."Id" NULLS FIRST
+) AS "o0" ON TRUE
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -2508,9 +2485,9 @@ WHERE (CAST(____ef_json_extract("j"."Reference", 'TestByte') AS smallint)) <> 3 
 
         AssertSql(
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (decode(j."Reference" ->> 'TestByteArray', 'base64')) <> BYTEA E'\\x010203' OR (decode(j."Reference" ->> 'TestByteArray', 'base64')) IS NULL
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (____ef_json_bytes("j"."Reference", 'TestByteArray')) <> X'010203' OR (____ef_json_bytes("j"."Reference", 'TestByteArray')) IS NULL
 """);
     }
 

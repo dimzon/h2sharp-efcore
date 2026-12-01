@@ -1633,7 +1633,7 @@ $__j_1='10'
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
-WHERE "p"."Ints" = ARRAY[$__i_0,$__j_1]::integer[]
+WHERE "p"."Ints" = ARRAY[CAST($__i_0 AS integer),CAST($__j_1 AS integer)]
 """);
     }
 
@@ -1747,14 +1747,14 @@ WHERE (
 
         AssertSql(
             """
-$__ints={ '10', '111' } (DbType = Object)
+$__ints={ '10', '111' } (DbType = Int32)
 
-SELECT count(*)::int
+SELECT CAST(count(*) AS integer)
 FROM "PrimitiveCollectionsEntity" "p"
 WHERE (
-    SELECT count(*)::int
-    FROM unnest($__ints[2:]) AS i(value)
-    WHERE i.value > "p"."Id") = 1
+    SELECT CAST(count(*) AS integer)
+    FROM UNNEST(CASE WHEN GREATEST(1, 2) > CARDINALITY(CAST($__ints AS integer ARRAY)) THEN ARRAY[] ELSE ARRAY_SLICE(CAST($__ints AS integer ARRAY), GREATEST(1, 2), CARDINALITY(CAST($__ints AS integer ARRAY))) END) "i"("value")
+    WHERE "i"."value" > "p"."Id") = 1
 """);
     }
 

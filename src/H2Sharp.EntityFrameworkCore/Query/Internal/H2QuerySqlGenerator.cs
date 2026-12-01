@@ -672,7 +672,18 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
             }
 
             first = false;
-            Visit(initializer);
+            // A bare parameter has no type H2 can infer inside ARRAY[...]: the reference
+            // reports "Unknown data type: ?" until the element is cast to its store type.
+            if (initializer is SqlParameterExpression { TypeMapping: { } parameterMapping })
+            {
+                Sql.Append("CAST(");
+                Visit(initializer);
+                Sql.Append(" AS ").Append(parameterMapping.StoreType).Append(")");
+            }
+            else
+            {
+                Visit(initializer);
+            }
         }
 
         Sql.Append("]");
@@ -1235,9 +1246,10 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
                 GenerateJsonPath(returnsText: true);
                 break;
 
-            // A JSON string is already text; no cast is needed.
+            // The JSON document stores a byte array as a base64 string; decode it so the
+            // result is a real binary value and compares with the byte[] constants.
             case H2ByteArrayTypeMapping:
-                GenerateJsonPath(returnsText: true);
+                GenerateJsonPathWithLast(H2JsonPathUdfs.BytesName);
                 break;
 
             // Build the SQL array from the provider's table UDF: its ordinality column keeps the
@@ -1264,14 +1276,23 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
             => this.GenerateJsonPath(
                 jsonScalarExpression.Json,
                 returnsText: returnsText,
-                jsonScalarExpression.Path.Select(
-                    s => s switch
-                    {
-                        { PropertyName: string propertyName }
-                            => new SqlConstantExpression(propertyName, _textTypeMapping ??= _typeMappingSource.FindMapping(typeof(string))),
-                        { ArrayIndex: SqlExpression arrayIndex } => arrayIndex,
-                        _ => throw new UnreachableException()
-                    }).ToList());
+                PathSegments());
+
+        void GenerateJsonPathWithLast(string lastFunction)
+            => this.GenerateJsonPath(
+                jsonScalarExpression.Json,
+                lastFunction,
+                PathSegments());
+
+        List<SqlExpression> PathSegments()
+            => jsonScalarExpression.Path.Select(
+                s => s switch
+                {
+                    { PropertyName: string propertyName }
+                        => new SqlConstantExpression(propertyName, _textTypeMapping ??= _typeMappingSource.FindMapping(typeof(string))),
+                    { ArrayIndex: SqlExpression arrayIndex } => arrayIndex,
+                    _ => throw new UnreachableException()
+                }).ToList();
     }
 
     /// <summary>
@@ -1291,10 +1312,17 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
     }
 
     private void GenerateJsonPath(SqlExpression expression, bool returnsText, IReadOnlyList<SqlExpression> path)
-        => WritePath(expression, returnsText, path, path.Count - 1);
+        => WritePath(
+            expression,
+            returnsText ? H2JsonPathUdfs.ExtractName : H2JsonPathUdfs.QueryName,
+            path,
+            path.Count - 1);
+
+    private void GenerateJsonPath(SqlExpression expression, string lastFunction, IReadOnlyList<SqlExpression> path)
+        => WritePath(expression, lastFunction, path, path.Count - 1);
 
     private void WritePath(
-        SqlExpression expression, bool returnsText, IReadOnlyList<SqlExpression> path, int index)
+        SqlExpression expression, string lastFunction, IReadOnlyList<SqlExpression> path, int index)
     {
         if (index < 0)
         {
@@ -1302,13 +1330,14 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
             return;
         }
 
-        // The last segment decides whether the caller needs a JSON fragment (nested entity)
-        // or a scalar text value. Earlier segments always navigate within the document.
-        var function = index == path.Count - 1 && !returnsText
-            ? H2JsonPathUdfs.QueryName
+        // The last segment decides whether the caller needs a JSON fragment (nested entity),
+        // a scalar text value or decoded bytes. Earlier segments always navigate within the
+        // document.
+        var function = index == path.Count - 1
+            ? lastFunction
             : H2JsonPathUdfs.ExtractName;
         Sql.Append(function).Append("(");
-        WritePath(expression, returnsText, path, index - 1);
+        WritePath(expression, lastFunction, path, index - 1);
         Sql.Append(", ");
 
         SqlExpression segment = path[index];

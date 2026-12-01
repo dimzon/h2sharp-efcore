@@ -1,6 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Reflection;
 using System.Text;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using H2Sharp.EntityFrameworkCore.Extensions.Internal;
 using H2Sharp.EntityFrameworkCore.Infrastructure.Internal;
@@ -176,6 +178,7 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
         var entityType = jsonQueryExpression.EntityType;
         RelationalTypeMapping textMapping = _typeMappingSource.FindMapping(typeof(string))!;
         RelationalTypeMapping intMapping = _typeMappingSource.FindMapping(typeof(int))!;
+        RelationalTypeMapping jsonMapping = _typeMappingSource.FindMapping(typeof(JsonElement), "json")!;
 
         string lastNamed = jsonQueryExpression.Path.LastOrDefault(ps => ps.PropertyName is not null)
             .PropertyName ?? jsonQueryExpression.JsonColumn.Name;
@@ -185,7 +188,7 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
             H2JsonPathUdfs.JsonEach,
             [
                 jsonQueryExpression.JsonColumn,
-                _sqlExpressionFactory.Constant(RenderPath(jsonQueryExpression.Path), textMapping)
+                RenderPath(jsonQueryExpression.Path, textMapping)
             ],
             [new H2TableValuedFunctionExpression.ColumnInfo("key"), new H2TableValuedFunctionExpression.ColumnInfo("value")],
             withOrdinality: false);
@@ -197,7 +200,7 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
                 ascending: true));
 
         var jsonColumn = selectExpression.CreateColumnExpression(
-            jsonEach, "value", typeof(string), textMapping, columnNullable: true);
+            jsonEach, "value", typeof(JsonElement), jsonMapping, columnNullable: true);
         var projections = new Dictionary<ProjectionMember, Expression>
         {
             // EF's property binding resolves a structural reference through the root
@@ -236,8 +239,8 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
             projections[member] = new JsonScalarExpression(
                 jsonColumn,
                 [new PathSegment(jsonNavigationName)],
-                typeof(string),
-                textMapping,
+                typeof(JsonElement),
+                jsonMapping,
                 !navigation.ForeignKey.IsRequiredDependent);
         }
 
@@ -253,26 +256,67 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
 
 #pragma warning restore EF1001
 
-    private static string RenderPath(IReadOnlyList<PathSegment> path)
+    private SqlExpression RenderPath(IReadOnlyList<PathSegment> path, RelationalTypeMapping textMapping)
     {
-        var builder = new StringBuilder("$");
+        bool dynamicIndex = path.Any(segment => segment.ArrayIndex is SqlExpression and not SqlConstantExpression);
+        if (!dynamicIndex)
+        {
+            // A path of constants is one string, as before: the H2 UDF takes the path as text.
+            var builder = new StringBuilder("$");
+            foreach (PathSegment segment in path)
+            {
+                if (segment.PropertyName is string propertyName)
+                {
+                    builder.Append('.').Append(propertyName);
+                }
+                else if (segment.ArrayIndex is SqlConstantExpression { Value: int index })
+                {
+                    builder.Append('[').Append(index).Append(']');
+                }
+                else
+                {
+                    throw new UnreachableException();
+                }
+            }
+
+            return _sqlExpressionFactory.Constant(builder.ToString(), textMapping);
+        }
+
+        SqlExpression result = _sqlExpressionFactory.Constant("$", textMapping);
         foreach (PathSegment segment in path)
         {
             if (segment.PropertyName is string propertyName)
             {
-                builder.Append('.').Append(propertyName);
+                result = _sqlExpressionFactory.Add(
+                    result,
+                    _sqlExpressionFactory.Constant("." + propertyName, textMapping));
             }
             else if (segment.ArrayIndex is SqlConstantExpression { Value: int index })
             {
-                builder.Append('[').Append(index).Append(']');
+                result = _sqlExpressionFactory.Add(
+                    result,
+                    _sqlExpressionFactory.Constant(
+                        "[" + index.ToString(CultureInfo.InvariantCulture) + "]", textMapping));
+            }
+            else if (segment.ArrayIndex is SqlExpression arrayIndex)
+            {
+                result = _sqlExpressionFactory.Add(
+                    result,
+                    _sqlExpressionFactory.Constant("[", textMapping));
+                result = _sqlExpressionFactory.Add(
+                    result,
+                    _sqlExpressionFactory.Convert(arrayIndex, typeof(string), textMapping));
+                result = _sqlExpressionFactory.Add(
+                    result,
+                    _sqlExpressionFactory.Constant("]", textMapping));
             }
             else
             {
-                throw new NotSupportedException("H2 JSON-to-table needs a constant array index.");
+                throw new UnreachableException();
             }
         }
 
-        return builder.ToString();
+        return result;
     }
 
     private sealed class H2FakeMemberInfo(string name) : MemberInfo
@@ -719,6 +763,7 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
         if (source.TryExtractArray(out var array, out var projectedColumn)
             && TranslateExpression(index) is { } translatedIndex)
         {
+            array = CastArrayParameter(array);
             var oneBasedIndex = GenerateOneBasedIndexExpression(translatedIndex);
             var element = _sqlExpressionFactory.ArrayIndex(array, oneBasedIndex, projectedColumn.IsNullable);
             var cardinality = _sqlExpressionFactory.Function(
@@ -769,6 +814,7 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
             && source.TryExtractArray(out var array, out var projectedColumn)
             && TranslateExpression(Expression.Constant(0)) is { } zero)
         {
+            array = CastArrayParameter(array);
             var element = _sqlExpressionFactory.ArrayIndex(
                 array,
                 GenerateOneBasedIndexExpression(zero), projectedColumn.IsNullable);
@@ -813,6 +859,7 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
         if (source.TryExtractArray(out var array, out var projectedColumn)
             && TranslateExpression(count) is { } translatedCount)
         {
+            array = CastArrayParameter(array);
 #pragma warning disable EF1001 // SelectExpression constructors are currently internal
             var tableAlias = ((SelectExpression)source.QueryExpression).Tables[0].Alias!;
             var selectExpression = new SelectExpression(
@@ -864,6 +911,7 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
         if (source.TryExtractArray(out var array, out var projectedColumn)
             && TranslateExpression(count) is { } translatedCount)
         {
+            array = CastArrayParameter(array);
             H2ArraySliceExpression sliceExpression;
 
             // If Skip has been called before, an array slice expression is already there; try to integrate this Take into it.
@@ -1038,6 +1086,21 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
         => expression is SqlConstantExpression constant
             ? _sqlExpressionFactory.Constant(Convert.ToInt32(constant.Value) + 1, constant.TypeMapping)
             : _sqlExpressionFactory.Add(expression, _sqlExpressionFactory.Constant(1));
+
+    private SqlExpression CastArrayParameter(SqlExpression array)
+    {
+        // A bare array parameter has no type H2 can infer inside CARDINALITY/ARRAY_SLICE;
+        // the reference reports "Unknown data type: (?)" until the parameter is cast.
+        if (array is not SqlParameterExpression)
+        {
+            return array;
+        }
+
+        RelationalTypeMapping? mapping = array.TypeMapping ?? _typeMappingSource.FindMapping(array.Type);
+        return mapping is null
+            ? array
+            : _sqlExpressionFactory.Convert(array, array.Type, mapping);
+    }
 
 #pragma warning disable EF1001 // SelectExpression constructors are currently internal
     private ShapedQueryExpression BuildSimplifiedShapedQuery(ShapedQueryExpression source, SqlExpression translation)

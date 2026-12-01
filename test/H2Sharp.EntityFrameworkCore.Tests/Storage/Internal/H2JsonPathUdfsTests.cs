@@ -46,6 +46,26 @@ public sealed class H2JsonPathUdfsTests
     }
 
     [Fact]
+    public void AnOutOfBoundsArrayIndexIsSqlNull()
+    {
+        byte[] document = Encoding.UTF8.GetBytes("""[{"Name":"first"}]""");
+
+        Assert.Null(H2JsonPathUdfs.JsonPath.ExtractText(document, "25"));
+        Assert.Null(H2JsonPathUdfs.JsonPath.ExtractText(document, "[25]"));
+        Assert.Null(H2JsonPathUdfs.JsonPath.QueryJson(document, "25"));
+    }
+
+    [Fact]
+    public void DecodeBytesReadsTheBase64Value()
+    {
+        byte[] document = Encoding.UTF8.GetBytes("""{"A":"AQID","B":null}""");
+
+        Assert.Equal([1, 2, 3], H2JsonPathUdfs.JsonPath.DecodeBytes(document, "A"));
+        Assert.Null(H2JsonPathUdfs.JsonPath.DecodeBytes(document, "B"));
+        Assert.Null(H2JsonPathUdfs.JsonPath.DecodeBytes(document, "Missing"));
+    }
+
+    [Fact]
     public void SetReplacesAPropertyInACollectionElement()
     {
         using JsonDocument document = JsonDocument.Parse("""[{"A":1},{"A":2}]""");
