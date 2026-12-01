@@ -69,7 +69,17 @@ baselines — 174 / 1799 / 38. После исправления смещени�
 назвать все колонки результата (`TableFilter.setDerivedColumns`), поэтому
 16 JSON-методов `JsonQueryH2Test` перешли с ошибки числа колонок на H2-базлайны.
 
-Итог: blocked-набор — 137 failed / 914 passed / 28 skipped на TFM; non-blocked
+JSON-материализация: колонка `value` табличной функции `____ef_json_each` снова
+объявлена JSON (`H2OwnedJsonTypeMapping`), вложенные сущности читаются через
+`____ef_json_query`, а `byte[]` — через новый `____ef_json_bytes` (base64).
+Выход за границы массива даёт SQL NULL; путь с параметрическим индексом собирается
+через `CONCAT`. Это сняло `JsonQueryH2Test` с 46 до 14 падений: остались
+Distinct-after-OrderBy (EF не умеет `ApplyDistinct` по `JsonQueryExpression`) и
+порядок в identity resolution. Голые параметры-массивы получают CAST в
+`ARRAY[...]`, `CARDINALITY` и `ARRAY_SLICE` — H2 иначе отвечает
+`Unknown data type: ?`.
+
+Итог: blocked-набор — 111 failed / 940 passed / 28 skipped на TFM; non-blocked
 functional gate — 20289 passed / 0 failed / 205 skipped на TFM.
 
 ## Что пересмотрено после D-057
