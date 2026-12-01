@@ -168,7 +168,11 @@ internal static class H2JsonPathUdfs
             object?[][] rows = json.RootElement.EnumerateArray()
                 .Select((element, index) => new object?[]
                 {
-                    element.ValueKind == JsonValueKind.String ? element.GetString() : element.GetRawText(),
+                    // JSON null is SQL NULL, as in ExtractText: the raw text "null" is not
+                    // an integer and would fail the CAST around the element.
+                    element.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null
+                        ? null
+                        : element.ValueKind == JsonValueKind.String ? element.GetString() : element.GetRawText(),
                     index + 1
                 })
                 .ToArray();

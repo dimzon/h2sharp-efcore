@@ -207,12 +207,15 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
             // (EmptyProjectionMember) projection. Keep it as JsonQueryExpression over the
             // parsed element so BindProperty follows the JSON path instead of expecting a
             // StructuralTypeProjectionExpression, which json_each cannot produce.
-            [new ProjectionMember()] = new JsonQueryExpression(
-                entityType,
-                jsonColumn,
-                jsonQueryExpression.KeyPropertyMap,
-                entityType.ClrType,
-                collection: false)
+            [new ProjectionMember()] = jsonQueryExpression.IsCollection
+                ? CreateCollectionElementExpression(
+                    jsonQueryExpression, jsonColumn, jsonEach, selectExpression, intMapping)
+                : new JsonQueryExpression(
+                    entityType,
+                    jsonColumn,
+                    jsonQueryExpression.KeyPropertyMap,
+                    entityType.ClrType,
+                    collection: false)
         };
 
         foreach (IProperty property in entityType.GetPropertiesInHierarchy())
@@ -254,6 +257,34 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
                 nullable: false));
     }
 
+#pragma warning restore EF1001
+
+#pragma warning disable EF1001 // KeyPropertyMap is an internal EF API the JSON provider hook needs.
+    private static JsonQueryExpression CreateCollectionElementExpression(
+        JsonQueryExpression jsonQueryExpression,
+        ColumnExpression jsonColumn,
+        H2TableValuedFunctionExpression jsonEach,
+        SelectExpression selectExpression,
+        RelationalTypeMapping intMapping)
+    {
+        Dictionary<IProperty, ColumnExpression> keyPropertyMap = new(jsonQueryExpression.KeyPropertyMap);
+        IProperty? ordinal = jsonQueryExpression.EntityType.FindPrimaryKey()?.Properties.LastOrDefault();
+        if (ordinal is not null)
+        {
+            // The synthesized collection key is the ordinal that json_each reports. EF's
+            // ApplyDistinct binds the primary key through KeyPropertyMap and requires a
+            // ColumnExpression for every key property.
+            keyPropertyMap[ordinal] = selectExpression.CreateColumnExpression(
+                jsonEach, "key", typeof(int), intMapping, columnNullable: false);
+        }
+
+        return new JsonQueryExpression(
+            jsonQueryExpression.EntityType,
+            jsonColumn,
+            keyPropertyMap,
+            jsonQueryExpression.EntityType.ClrType,
+            collection: false);
+    }
 #pragma warning restore EF1001
 
     private SqlExpression RenderPath(IReadOnlyList<PathSegment> path, RelationalTypeMapping textMapping)

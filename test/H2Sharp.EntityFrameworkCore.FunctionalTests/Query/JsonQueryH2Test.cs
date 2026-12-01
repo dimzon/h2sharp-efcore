@@ -5,7 +5,6 @@ using Xunit;
 
 namespace H2Sharp.EntityFrameworkCore.Query;
 
-[Trait("Category", "BlockedByPort")]
 public class JsonQueryH2Test : JsonQueryRelationalTestBase<JsonQueryH2Test.JsonQueryH2Fixture>
 {
     public JsonQueryH2Test(JsonQueryH2Fixture fixture, ITestOutputHelper testOutputHelper)
@@ -1218,25 +1217,18 @@ WHERE (
 
         AssertSql(
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 WHERE (
-    SELECT count(*)::int
-    FROM (
-        SELECT DISTINCT j."Id", o."Date", o."Enum", o."Enums", o."Fraction", o."Id" AS "Id0", o."NullableEnum", o."NullableEnums", o."OwnedCollectionLeaf" AS c, o."OwnedReferenceLeaf" AS c0
-        FROM ROWS FROM (jsonb_to_recordset(j."OwnedReferenceRoot" -> 'OwnedCollectionBranch') AS (
-            "Date" timestamp without time zone,
-            "Enum" integer,
-            "Enums" integer[],
-            "Fraction" numeric(18,2),
-            "Id" integer,
-            "NullableEnum" integer,
-            "NullableEnums" integer[],
-            "OwnedCollectionLeaf" jsonb,
-            "OwnedReferenceLeaf" jsonb
-        )) WITH ORDINALITY AS o
-        WHERE (o."OwnedReferenceLeaf" ->> 'SomethingSomething') = 'e1_r_c2_r'
-    ) AS o0) = 1
+    SELECT CAST(count(*) AS integer)
+    FROM LATERAL (
+        SELECT DISTINCT "o"."value" AS "c", "j"."Id", "o"."key", CAST(____ef_json_extract("o"."value", 'Date') AS timestamp without time zone) AS "Date", CAST(____ef_json_extract("o"."value", 'Enum') AS integer) AS "Enum", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Enums')) ORDER BY "ordinality")) AS "Enums", CAST(____ef_json_extract("o"."value", 'Fraction') AS numeric(18,2)) AS "Fraction", CAST(____ef_json_extract("o"."value", 'Id') AS integer) AS "Id0", CAST(____ef_json_extract("o"."value", 'NullableEnum') AS integer) AS "NullableEnum", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'NullableEnums')) ORDER BY "ordinality")) AS "NullableEnums", ____ef_json_query("o"."value", 'OwnedCollectionLeaf') AS "OwnedCollectionLeaf", ____ef_json_query("o"."value", 'OwnedReferenceLeaf') AS "OwnedReferenceLeaf"
+        FROM LATERAL ____ef_json_each("j"."OwnedReferenceRoot", '$.OwnedCollectionBranch') AS "o"(
+            "key",
+            "value"
+        )
+        WHERE (____ef_json_extract(____ef_json_extract("o"."value", 'OwnedReferenceLeaf'), 'SomethingSomething')) = 'e1_r_c2_r'
+    ) AS "o0") = 1
 """);
     }
 
@@ -1475,21 +1467,16 @@ ORDER BY "j"."Id" NULLS FIRST, "o0"."c0" NULLS FIRST
 
         AssertSql(
             """
-SELECT j."Id", o0."Id", o0."Id0", o0."Name", o0."Names", o0."Number", o0."Numbers", o0.c, o0.c0
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "o0"."c", "o0"."Id", "o0"."key"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT DISTINCT j."Id", o."Id" AS "Id0", o."Name", o."Names", o."Number", o."Numbers", o."OwnedCollectionBranch" AS c, o."OwnedReferenceBranch" AS c0
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot") AS (
-        "Id" integer,
-        "Name" text,
-        "Names" text[],
-        "Number" integer,
-        "Numbers" integer[],
-        "OwnedCollectionBranch" jsonb,
-        "OwnedReferenceBranch" jsonb
-    )) WITH ORDINALITY AS o
-) AS o0 ON TRUE
-ORDER BY j."Id" NULLS FIRST, o0."Id0" NULLS FIRST, o0."Name" NULLS FIRST, o0."Names" NULLS FIRST, o0."Number" NULLS FIRST
+    SELECT DISTINCT "o"."value" AS "c", "j"."Id", "o"."key", CAST(____ef_json_extract("o"."value", 'Id') AS integer) AS "Id0", ____ef_json_extract("o"."value", 'Name') AS "Name", (ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Names')) ORDER BY "ordinality")) AS "Names", CAST(____ef_json_extract("o"."value", 'Number') AS integer) AS "Number", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Numbers')) ORDER BY "ordinality")) AS "Numbers", ____ef_json_query("o"."value", 'OwnedCollectionBranch') AS "OwnedCollectionBranch", ____ef_json_query("o"."value", 'OwnedReferenceBranch') AS "OwnedReferenceBranch"
+    FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
+        "key",
+        "value"
+    )
+) AS "o0" ON TRUE
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -1526,46 +1513,40 @@ ORDER BY "j"."Id" NULLS FIRST, "o0"."key" NULLS FIRST
 
         AssertSql(
             """
-SELECT j."Id", o4."Id", o4."SomethingSomething", o4.ordinality, o1."Id", o1."Id0", o1."Name", o1."Names", o1."Number", o1."Numbers", o1.c, o1.c0, s.ordinality, s."Id", s."Date", s."Enum", s."Enums", s."Fraction", s."Id0", s."NullableEnum", s."NullableEnums", s.c, s.c0, s.ordinality0, j0."Id", j0."Name", j0."ParentId"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "o4"."c", "o4"."Id", "o4"."SomethingSomething", "o4"."key", "o1"."c", "o1"."Id", "o1"."key", "s"."key", "s"."c", "s"."Id", "s"."key0", "j0"."Id", "j0"."Name", "j0"."ParentId"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT j."Id", o."SomethingSomething", o.ordinality
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedCollectionLeaf}') AS ("SomethingSomething" text)) WITH ORDINALITY AS o
-    WHERE o."SomethingSomething" <> 'Baz' OR o."SomethingSomething" IS NULL
-) AS o4 ON TRUE
+    SELECT "o"."value" AS "c", "j"."Id", ____ef_json_extract("o"."value", 'SomethingSomething') AS "SomethingSomething", "o"."key"
+    FROM LATERAL ____ef_json_each("j"."OwnedReferenceRoot", '$.OwnedReferenceBranch.OwnedCollectionLeaf') AS "o"(
+        "key",
+        "value"
+    )
+    WHERE (____ef_json_extract("o"."value", 'SomethingSomething')) <> 'Baz' OR (____ef_json_extract("o"."value", 'SomethingSomething')) IS NULL
+) AS "o4" ON TRUE
 LEFT JOIN LATERAL (
-    SELECT DISTINCT j."Id", o0."Id" AS "Id0", o0."Name", o0."Names", o0."Number", o0."Numbers", o0."OwnedCollectionBranch" AS c, o0."OwnedReferenceBranch" AS c0
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot") AS (
-        "Id" integer,
-        "Name" text,
-        "Names" text[],
-        "Number" integer,
-        "Numbers" integer[],
-        "OwnedCollectionBranch" jsonb,
-        "OwnedReferenceBranch" jsonb
-    )) WITH ORDINALITY AS o0
-) AS o1 ON TRUE
+    SELECT DISTINCT "o0"."value" AS "c", "j"."Id", "o0"."key", CAST(____ef_json_extract("o0"."value", 'Id') AS integer) AS "Id0", ____ef_json_extract("o0"."value", 'Name') AS "Name", (ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o0"."value", 'Names')) ORDER BY "ordinality")) AS "Names", CAST(____ef_json_extract("o0"."value", 'Number') AS integer) AS "Number", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o0"."value", 'Numbers')) ORDER BY "ordinality")) AS "Numbers", ____ef_json_query("o0"."value", 'OwnedCollectionBranch') AS "OwnedCollectionBranch", ____ef_json_query("o0"."value", 'OwnedReferenceBranch') AS "OwnedReferenceBranch"
+    FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o0"(
+        "key",
+        "value"
+    )
+) AS "o1" ON TRUE
 LEFT JOIN LATERAL (
-    SELECT o2.ordinality, o5."Id", o5."Date", o5."Enum", o5."Enums", o5."Fraction", o5."Id0", o5."NullableEnum", o5."NullableEnums", o5.c, o5.c0, o5.ordinality AS ordinality0
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot") AS ("OwnedCollectionBranch" jsonb)) WITH ORDINALITY AS o2
+    SELECT "o2"."key", "o5"."c", "o5"."Id", "o5"."key" AS "key0"
+    FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o2"(
+        "key",
+        "value"
+    )
     LEFT JOIN LATERAL (
-        SELECT j."Id", o3."Date", o3."Enum", o3."Enums", o3."Fraction", o3."Id" AS "Id0", o3."NullableEnum", o3."NullableEnums", o3."OwnedCollectionLeaf" AS c, o3."OwnedReferenceLeaf" AS c0, o3.ordinality
-        FROM ROWS FROM (jsonb_to_recordset(o2."OwnedCollectionBranch") AS (
-            "Date" timestamp without time zone,
-            "Enum" integer,
-            "Enums" integer[],
-            "Fraction" numeric(18,2),
-            "Id" integer,
-            "NullableEnum" integer,
-            "NullableEnums" integer[],
-            "OwnedCollectionLeaf" jsonb,
-            "OwnedReferenceLeaf" jsonb
-        )) WITH ORDINALITY AS o3
-        WHERE o3."Date" <> TIMESTAMP '2000-01-01T00:00:00'
-    ) AS o5 ON TRUE
-) AS s ON TRUE
-LEFT JOIN "JsonEntitiesBasicForCollection" AS j0 ON j."Id" = j0."ParentId"
-ORDER BY j."Id" NULLS FIRST, o4.ordinality NULLS FIRST, o1."Id0" NULLS FIRST, o1."Name" NULLS FIRST, o1."Names" NULLS FIRST, o1."Number" NULLS FIRST, o1."Numbers" NULLS FIRST, s.ordinality NULLS FIRST, s.ordinality0 NULLS FIRST
+        SELECT "o3"."value" AS "c", "j"."Id", "o3"."key"
+        FROM LATERAL ____ef_json_each("o2"."value", '$.OwnedCollectionBranch') AS "o3"(
+            "key",
+            "value"
+        )
+        WHERE (CAST(____ef_json_extract("o3"."value", 'Date') AS timestamp without time zone)) <> TIMESTAMP '2000-01-01 00:00:00' OR (CAST(____ef_json_extract("o3"."value", 'Date') AS timestamp without time zone)) IS NULL
+    ) AS "o5" ON TRUE
+) AS "s" ON TRUE
+LEFT JOIN "JsonEntitiesBasicForCollection" "j0" ON "j"."Id" = "j0"."ParentId"
+ORDER BY "j"."Id" NULLS FIRST, "o4"."key" NULLS FIRST, "o1"."key" NULLS FIRST, "s"."key" NULLS FIRST, "s"."key0" NULLS FIRST
 """);
     }
 
@@ -1575,24 +1556,17 @@ ORDER BY j."Id" NULLS FIRST, o4.ordinality NULLS FIRST, o1."Id0" NULLS FIRST, o1
 
         AssertSql(
             """
-SELECT j."Id", o0."Id", o0."Date", o0."Enum", o0."Enums", o0."Fraction", o0."Id0", o0."NullableEnum", o0."NullableEnums", o0.c, o0.c0, j0."Id", j0."Name", j0."ParentId"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "o0"."c", "o0"."Id", "o0"."key", "j0"."Id", "j0"."Name", "j0"."ParentId"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT DISTINCT j."Id", o."Date", o."Enum", o."Enums", o."Fraction", o."Id" AS "Id0", o."NullableEnum", o."NullableEnums", o."OwnedCollectionLeaf" AS c, o."OwnedReferenceLeaf" AS c0
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedReferenceRoot" -> 'OwnedCollectionBranch') AS (
-        "Date" timestamp without time zone,
-        "Enum" integer,
-        "Enums" integer[],
-        "Fraction" numeric(18,2),
-        "Id" integer,
-        "NullableEnum" integer,
-        "NullableEnums" integer[],
-        "OwnedCollectionLeaf" jsonb,
-        "OwnedReferenceLeaf" jsonb
-    )) WITH ORDINALITY AS o
-) AS o0 ON TRUE
-LEFT JOIN "JsonEntitiesBasicForCollection" AS j0 ON j."Id" = j0."ParentId"
-ORDER BY j."Id" NULLS FIRST, o0."Date" NULLS FIRST, o0."Enum" NULLS FIRST, o0."Enums" NULLS FIRST, o0."Fraction" NULLS FIRST, o0."Id0" NULLS FIRST, o0."NullableEnum" NULLS FIRST, o0."NullableEnums" NULLS FIRST
+    SELECT DISTINCT "o"."value" AS "c", "j"."Id", "o"."key", CAST(____ef_json_extract("o"."value", 'Date') AS timestamp without time zone) AS "Date", CAST(____ef_json_extract("o"."value", 'Enum') AS integer) AS "Enum", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Enums')) ORDER BY "ordinality")) AS "Enums", CAST(____ef_json_extract("o"."value", 'Fraction') AS numeric(18,2)) AS "Fraction", CAST(____ef_json_extract("o"."value", 'Id') AS integer) AS "Id0", CAST(____ef_json_extract("o"."value", 'NullableEnum') AS integer) AS "NullableEnum", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'NullableEnums')) ORDER BY "ordinality")) AS "NullableEnums", ____ef_json_query("o"."value", 'OwnedCollectionLeaf') AS "OwnedCollectionLeaf", ____ef_json_query("o"."value", 'OwnedReferenceLeaf') AS "OwnedReferenceLeaf"
+    FROM LATERAL ____ef_json_each("j"."OwnedReferenceRoot", '$.OwnedCollectionBranch') AS "o"(
+        "key",
+        "value"
+    )
+) AS "o0" ON TRUE
+LEFT JOIN "JsonEntitiesBasicForCollection" "j0" ON "j"."Id" = "j0"."ParentId"
+ORDER BY "j"."Id" NULLS FIRST, "o0"."key" NULLS FIRST
 """);
     }
 
@@ -1602,14 +1576,17 @@ ORDER BY j."Id" NULLS FIRST, o0."Date" NULLS FIRST, o0."Enum" NULLS FIRST, o0."E
 
         AssertSql(
             """
-SELECT j."Id", o0."Id", o0."SomethingSomething", j0."Id", j0."Name", j0."ParentId"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "o0"."c", "o0"."Id", "o0"."SomethingSomething", "o0"."key", "j0"."Id", "j0"."Name", "j0"."ParentId"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT DISTINCT j."Id", o."SomethingSomething"
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedCollectionLeaf}') AS ("SomethingSomething" text)) WITH ORDINALITY AS o
-) AS o0 ON TRUE
-LEFT JOIN "JsonEntitiesBasicForCollection" AS j0 ON j."Id" = j0."ParentId"
-ORDER BY j."Id" NULLS FIRST, o0."SomethingSomething" NULLS FIRST
+    SELECT DISTINCT "o"."value" AS "c", "j"."Id", ____ef_json_extract("o"."value", 'SomethingSomething') AS "SomethingSomething", "o"."key"
+    FROM LATERAL ____ef_json_each("j"."OwnedReferenceRoot", '$.OwnedReferenceBranch.OwnedCollectionLeaf') AS "o"(
+        "key",
+        "value"
+    )
+) AS "o0" ON TRUE
+LEFT JOIN "JsonEntitiesBasicForCollection" "j0" ON "j"."Id" = "j0"."ParentId"
+ORDER BY "j"."Id" NULLS FIRST, "o0"."key" NULLS FIRST
 """);
     }
 
@@ -3116,6 +3093,10 @@ ORDER BY "m"."Id" NULLS FIRST
 );
     }
 
+    // EF rejects SelectMany over a JSON collection with identity resolution; the H2
+    // translation turns the collection into a table function, so EF no longer sees the JSON
+    // operation and the query runs with a different element order instead.
+    [Trait("Category", "BlockedByPort")]
     public override async Task Json_collection_SelectMany_AsNoTrackingWithIdentityResolution(bool async)
     {
         await base.Json_collection_SelectMany_AsNoTrackingWithIdentityResolution(async);
@@ -3357,6 +3338,12 @@ FROM "JsonEntitiesBasic" "j"
     {
         protected override ITestStoreFactory TestStoreFactory
             => H2TestStoreFactory.Instance;
+
+        public override DbContextOptionsBuilder AddOptions(DbContextOptionsBuilder builder)
+            // H2 keeps ORDER BY on a DISTINCT select; EF's warning is about providers that
+            // wrap DISTINCT in a subquery and lose the ordering.
+            => base.AddOptions(builder).ConfigureWarnings(
+                w => w.Ignore(CoreEventId.DistinctAfterOrderByWithoutRowLimitingOperatorWarning));
 
         private JsonQueryData _expectedData;
         private readonly IReadOnlyDictionary<Type, object> _entityAsserters;

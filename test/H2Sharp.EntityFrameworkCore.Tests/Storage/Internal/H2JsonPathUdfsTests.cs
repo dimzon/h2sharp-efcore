@@ -66,6 +66,19 @@ public sealed class H2JsonPathUdfsTests
     }
 
     [Fact]
+    public void ArrayElementsTextKeepsJsonNullAsSqlNull()
+    {
+        byte[] document = Encoding.UTF8.GetBytes("""[1,null,"x"]""");
+
+        List<object?[]> rows = H2JsonPathUdfs.JsonPath.ArrayElementsText(document).Rows.ToList();
+
+        Assert.Equal(3, rows.Count);
+        Assert.Equal("1", rows[0][0]);
+        Assert.Null(rows[1][0]);
+        Assert.Equal("x", rows[2][0]);
+    }
+
+    [Fact]
     public void SetReplacesAPropertyInACollectionElement()
     {
         using JsonDocument document = JsonDocument.Parse("""[{"A":1},{"A":2}]""");
