@@ -11,21 +11,20 @@ public class AdHocPrecompiledQueryH2Test(ITestOutputHelper testOutputHelper)
     protected override bool AlwaysPrintGeneratedSources
         => false;
 
-    // Precompilation cannot coerce the JSON scalar into a MemoryStream in this provider.
-    [Trait("Category", "BlockedByPort")]
     public override async Task Index_no_evaluatability()
     {
         await base.Index_no_evaluatability();
 
         AssertSql(
             """
-SELECT j."Id", j."IntList", j."JsonThing"
-FROM "JsonEntities" AS j
-WHERE j."IntList"[j."Id" + 1] = 2
+SELECT "j"."Id", "j"."IntList", "j"."JsonThing"
+FROM "JsonEntities" "j"
+WHERE CASE
+    WHEN CARDINALITY("j"."IntList") >= "j"."Id" + 1 THEN "j"."IntList"["j"."Id" + 1]
+END = 2
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Index_with_captured_variable()
     {
         await base.Index_with_captured_variable();
@@ -34,22 +33,23 @@ WHERE j."IntList"[j."Id" + 1] = 2
             """
 $__id_0='1'
 
-SELECT j."Id", j."IntList", j."JsonThing"
-FROM "JsonEntities" AS j
-WHERE j."IntList"[$__id_0 + 1] = 2
+SELECT "j"."Id", "j"."IntList", "j"."JsonThing"
+FROM "JsonEntities" "j"
+WHERE CASE
+    WHEN CARDINALITY("j"."IntList") >= $__id_0 + 1 THEN "j"."IntList"[$__id_0 + 1]
+END = 2
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task JsonScalar()
     {
         await base.JsonScalar();
 
         AssertSql(
             """
-SELECT j."Id", j."IntList", j."JsonThing"
-FROM "JsonEntities" AS j
-WHERE (j."JsonThing" ->> 'StringProperty') = 'foo'
+SELECT "j"."Id", "j"."IntList", "j"."JsonThing"
+FROM "JsonEntities" "j"
+WHERE (____ef_json_extract("j"."JsonThing", 'StringProperty')) = 'foo'
 """);
     }
 

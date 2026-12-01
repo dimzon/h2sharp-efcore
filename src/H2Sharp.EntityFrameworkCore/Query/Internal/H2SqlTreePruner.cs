@@ -1,5 +1,4 @@
 using H2Sharp.EntityFrameworkCore.Query.Expressions.Internal;
-using ColumnInfo = H2Sharp.EntityFrameworkCore.Query.Expressions.Internal.H2TableValuedFunctionExpression.ColumnInfo;
 
 namespace H2Sharp.EntityFrameworkCore.Query.Internal;
 
@@ -18,39 +17,11 @@ public class H2SqlTreePruner  : SqlTreePruner
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
     protected override Expression VisitExtension(Expression node)
-    {
-        switch (node)
-        {
-            case H2TableValuedFunctionExpression { ColumnInfos: IReadOnlyList<ColumnInfo> columnInfos } tvf:
-                var arguments = this.Visit(tvf.Arguments);
-
-                List<ColumnInfo>? newColumnInfos = null;
-
-                if (ReferencedColumnMap.TryGetValue(tvf.Alias, out var referencedAliases))
-                {
-                    for (var i = 0; i < columnInfos.Count; i++)
-                    {
-                        if (referencedAliases.Contains(columnInfos[i].Name))
-                        {
-                            newColumnInfos?.Add(columnInfos[i]);
-                        }
-                        else if (newColumnInfos is null)
-                        {
-                            newColumnInfos = [];
-                            for (var j = 0; j < i; j++)
-                            {
-                                newColumnInfos.Add(columnInfos[j]);
-                            }
-                        }
-                    }
-                }
-
-                return tvf
-                    .Update(arguments)
-                    .WithColumnInfos(newColumnInfos ?? columnInfos);
-
-            default:
-                return base.VisitExtension(node);
-        }
-    }
+        // H2 2.5 requires the alias column list of a table function to name every column of
+        // the function's result (TableFilter.setDerivedColumns); a prefix is not accepted.
+        // The column infos therefore stay complete even when the query reads only some of
+        // them, and the pruner only visits the arguments.
+        => node is H2TableValuedFunctionExpression function
+            ? function.Update(this.Visit(function.Arguments))
+            : base.VisitExtension(node);
 }
