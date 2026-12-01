@@ -444,14 +444,18 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
         Sql.Append("SET ");
         Sql.Append(
             $"{_sqlGenerationHelper.DelimitIdentifier(updateExpression.ColumnValueSetters[0].Column.Name)} = ");
-        Visit(updateExpression.ColumnValueSetters[0].Value);
+        AppendSetterValue(
+            updateExpression.ColumnValueSetters[0].Value, selectExpression, genericSource, correlatedSource,
+            correlatedPredicate);
         using (Sql.Indent())
         {
             foreach (var columnValueSetter in updateExpression.ColumnValueSetters.Skip(1))
             {
                 Sql.AppendLine(",");
                 Sql.Append($"{_sqlGenerationHelper.DelimitIdentifier(columnValueSetter.Column.Name)} = ");
-                Visit(columnValueSetter.Value);
+                AppendSetterValue(
+                    columnValueSetter.Value, selectExpression, genericSource, correlatedSource,
+                    correlatedPredicate);
             }
         }
 
@@ -472,18 +476,6 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
             return updateExpression;
         }
 
-        // The SET clause has no FROM clause to name the joined source, so a setter that reads one
-        // of its columns cannot be written; refuse it rather than emit SQL the engine would reject.
-        foreach (var columnValueSetter in updateExpression.ColumnValueSetters)
-        {
-            if (ReferencesAlias(columnValueSetter.Value, correlatedSource.Alias!))
-            {
-                throw new NotSupportedException(
-                    "H2 2.5 cannot set a column from another table in UPDATE: the statement has no FROM "
-                    + "clause to name that table.");
-            }
-        }
-
         Sql.AppendLine().Append("WHERE EXISTS (");
         using (Sql.Indent())
         {
@@ -498,77 +490,127 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
         return updateExpression;
     }
 
+    private void AppendSetterValue(
+        SqlExpression value,
+        SelectExpression selectExpression,
+        bool genericSource,
+        SelectExpression? correlatedSource,
+        SqlExpression? correlatedPredicate)
+    {
+        if (genericSource && ReferencesAnySource(value, selectExpression.Tables.Skip(1)))
+        {
+            Sql.Append("(SELECT ");
+            Visit(value);
+            Sql.Append(" ");
+            List<SqlExpression> conditions =
+                AppendUpdateSourceTables(selectExpression.Tables.Skip(1), selectExpression.Predicate);
+            AppendUpdateConditions(conditions);
+            Sql.Append(")");
+            return;
+        }
+
+        if (correlatedSource is not null
+            && ReferencesAlias(value, correlatedSource.Alias!))
+        {
+            Sql.Append("(SELECT ");
+            Visit(value);
+            Sql.Append(" FROM ");
+            Visit(correlatedSource);
+            Sql.Append(" WHERE ");
+            Visit(correlatedPredicate!);
+            Sql.Append(")");
+            return;
+        }
+
+        Visit(value);
+    }
+
     private void AppendGenericUpdateSource(
         UpdateExpression updateExpression, SelectExpression selectExpression)
     {
-        HashSet<string> sourceAliases = [];
-        foreach (TableExpressionBase source in selectExpression.Tables.Skip(1))
-        {
-            CollectAliases(source, sourceAliases);
-        }
-
-        foreach (ColumnValueSetter setter in updateExpression.ColumnValueSetters)
-        {
-            foreach (string alias in sourceAliases)
-            {
-                if (ReferencesAlias(setter.Value, alias))
-                {
-                    throw new NotSupportedException(
-                        "H2 2.5 cannot set a column from another table in UPDATE: the statement has no FROM "
-                        + "clause to name that table.");
-                }
-            }
-        }
-
         Sql.AppendLine().Append("WHERE EXISTS (");
         using (Sql.Indent())
         {
             Sql.AppendLine().Append("SELECT 1");
-            Sql.AppendLine().Append("FROM ");
-
-            List<SqlExpression> conditions = [];
-            bool first = true;
-            foreach (TableExpressionBase source in selectExpression.Tables.Skip(1))
-            {
-                if (!first)
-                {
-                    Sql.AppendLine().Append("CROSS JOIN ");
-                }
-
-                if (source is InnerJoinExpression join)
-                {
-                    Visit(join.Table);
-                    conditions.Add(join.JoinPredicate);
-                }
-                else
-                {
-                    Visit(source);
-                }
-
-                first = false;
-            }
-
-            if (selectExpression.Predicate is not null)
-            {
-                conditions.Add(selectExpression.Predicate);
-            }
-
-            if (conditions.Count > 0)
-            {
-                Sql.AppendLine().Append("WHERE ");
-                for (int i = 0; i < conditions.Count; i++)
-                {
-                    if (i > 0)
-                    {
-                        Sql.Append(" AND ");
-                    }
-
-                    Visit(conditions[i]);
-                }
-            }
+            List<SqlExpression> conditions =
+                AppendUpdateSourceTables(selectExpression.Tables.Skip(1), selectExpression.Predicate);
+            AppendUpdateConditions(conditions);
         }
 
         Sql.Append(")");
+    }
+
+    private List<SqlExpression> AppendUpdateSourceTables(
+        IEnumerable<TableExpressionBase> sources, SqlExpression? predicate)
+    {
+        Sql.AppendLine().Append("FROM ");
+        List<SqlExpression> conditions = [];
+        bool first = true;
+        foreach (TableExpressionBase source in sources)
+        {
+            if (!first)
+            {
+                Sql.AppendLine().Append("CROSS JOIN ");
+            }
+
+            if (source is InnerJoinExpression join)
+            {
+                Visit(join.Table);
+                conditions.Add(join.JoinPredicate);
+            }
+            else
+            {
+                Visit(source);
+            }
+
+            first = false;
+        }
+
+        if (predicate is not null)
+        {
+            conditions.Add(predicate);
+        }
+
+        return conditions;
+    }
+
+    private void AppendUpdateConditions(IReadOnlyList<SqlExpression> conditions)
+    {
+        if (conditions.Count == 0)
+        {
+            return;
+        }
+
+        Sql.AppendLine().Append("WHERE ");
+        for (int i = 0; i < conditions.Count; i++)
+        {
+            if (i > 0)
+            {
+                Sql.Append(" AND ");
+            }
+
+            Visit(conditions[i]);
+        }
+    }
+
+    private static bool ReferencesAnySource(
+        SqlExpression value, IEnumerable<TableExpressionBase> sources)
+    {
+        HashSet<string> aliases = [];
+        foreach (TableExpressionBase source in sources)
+        {
+            CollectAliases(source, aliases);
+        }
+
+        foreach (string alias in aliases)
+        {
+            if (ReferencesAlias(value, alias))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool CanUseExistsSource(TableExpressionBase source)

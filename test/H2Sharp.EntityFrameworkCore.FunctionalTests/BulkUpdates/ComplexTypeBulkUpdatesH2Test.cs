@@ -186,24 +186,56 @@ SET "ShippingAddress_AddressLine1" = 'New AddressLine1',
     {
         await base.Update_complex_type_to_another_database_complex_type_with_subquery(async);
 
-        AssertExecuteUpdateSql(
+                AssertExecuteUpdateSql(
             """
 $__p_0='1'
 
 UPDATE "Customer" "c0"
-SET "ShippingAddress_AddressLine1" = "c1"."BillingAddress_AddressLine1",
-    "ShippingAddress_AddressLine2" = "c1"."BillingAddress_AddressLine2",
-    "ShippingAddress_Tags" = "c1"."BillingAddress_Tags",
-    "ShippingAddress_ZipCode" = "c1"."BillingAddress_ZipCode",
-    "ShippingAddress_Country_Code" = "c1"."ShippingAddress_Country_Code",
-    "ShippingAddress_Country_FullName" = "c1"."ShippingAddress_Country_FullName"
-FROM (
+SET "ShippingAddress_AddressLine1" = (SELECT "c1"."BillingAddress_AddressLine1" FROM (
     SELECT "c"."Id", "c"."BillingAddress_AddressLine1", "c"."BillingAddress_AddressLine2", "c"."BillingAddress_Tags", "c"."BillingAddress_ZipCode", "c"."ShippingAddress_Country_Code", "c"."ShippingAddress_Country_FullName"
     FROM "Customer" "c"
     ORDER BY "c"."Id" NULLS FIRST
     OFFSET $__p_0
-) AS "c1"
-WHERE "c0"."Id" = "c1"."Id"
+) AS "c1" WHERE "c0"."Id" = "c1"."Id"),
+    "ShippingAddress_AddressLine2" = (SELECT "c1"."BillingAddress_AddressLine2" FROM (
+        SELECT "c"."Id", "c"."BillingAddress_AddressLine1", "c"."BillingAddress_AddressLine2", "c"."BillingAddress_Tags", "c"."BillingAddress_ZipCode", "c"."ShippingAddress_Country_Code", "c"."ShippingAddress_Country_FullName"
+        FROM "Customer" "c"
+        ORDER BY "c"."Id" NULLS FIRST
+        OFFSET $__p_0
+    ) AS "c1" WHERE "c0"."Id" = "c1"."Id"),
+    "ShippingAddress_Tags" = (SELECT "c1"."BillingAddress_Tags" FROM (
+        SELECT "c"."Id", "c"."BillingAddress_AddressLine1", "c"."BillingAddress_AddressLine2", "c"."BillingAddress_Tags", "c"."BillingAddress_ZipCode", "c"."ShippingAddress_Country_Code", "c"."ShippingAddress_Country_FullName"
+        FROM "Customer" "c"
+        ORDER BY "c"."Id" NULLS FIRST
+        OFFSET $__p_0
+    ) AS "c1" WHERE "c0"."Id" = "c1"."Id"),
+    "ShippingAddress_ZipCode" = (SELECT "c1"."BillingAddress_ZipCode" FROM (
+        SELECT "c"."Id", "c"."BillingAddress_AddressLine1", "c"."BillingAddress_AddressLine2", "c"."BillingAddress_Tags", "c"."BillingAddress_ZipCode", "c"."ShippingAddress_Country_Code", "c"."ShippingAddress_Country_FullName"
+        FROM "Customer" "c"
+        ORDER BY "c"."Id" NULLS FIRST
+        OFFSET $__p_0
+    ) AS "c1" WHERE "c0"."Id" = "c1"."Id"),
+    "ShippingAddress_Country_Code" = (SELECT "c1"."ShippingAddress_Country_Code" FROM (
+        SELECT "c"."Id", "c"."BillingAddress_AddressLine1", "c"."BillingAddress_AddressLine2", "c"."BillingAddress_Tags", "c"."BillingAddress_ZipCode", "c"."ShippingAddress_Country_Code", "c"."ShippingAddress_Country_FullName"
+        FROM "Customer" "c"
+        ORDER BY "c"."Id" NULLS FIRST
+        OFFSET $__p_0
+    ) AS "c1" WHERE "c0"."Id" = "c1"."Id"),
+    "ShippingAddress_Country_FullName" = (SELECT "c1"."ShippingAddress_Country_FullName" FROM (
+        SELECT "c"."Id", "c"."BillingAddress_AddressLine1", "c"."BillingAddress_AddressLine2", "c"."BillingAddress_Tags", "c"."BillingAddress_ZipCode", "c"."ShippingAddress_Country_Code", "c"."ShippingAddress_Country_FullName"
+        FROM "Customer" "c"
+        ORDER BY "c"."Id" NULLS FIRST
+        OFFSET $__p_0
+    ) AS "c1" WHERE "c0"."Id" = "c1"."Id")
+WHERE EXISTS (
+    SELECT 1
+    FROM (
+        SELECT "c"."Id", "c"."BillingAddress_AddressLine1", "c"."BillingAddress_AddressLine2", "c"."BillingAddress_Tags", "c"."BillingAddress_ZipCode", "c"."ShippingAddress_Country_Code", "c"."ShippingAddress_Country_FullName"
+        FROM "Customer" "c"
+        ORDER BY "c"."Id" NULLS FIRST
+        OFFSET $__p_0
+    ) AS "c1"
+    WHERE "c0"."Id" = "c1"."Id")
 """);
     }
 
