@@ -86,10 +86,11 @@ inline-коллекции по колонке переводится в `ARRAY[.
 `LATERAL` (D-057). `IN` по подзапросу с табличной функцией идёт медленным
 путём: fast lookup по value list не видит строку, которую читает LATERAL.
 `JsonUpdateH2Test` читает колонку в raw SQL с кавычками H2, а не в
-некавычковом написании базового теста.
+некавычковом написании базового теста; после этого весь класс зелёный
+(141/141), трейт снят.
 
-Итог: blocked-набор — 89 failed / 953 passed / 28 skipped на TFM; non-blocked
-functional gate — 20298 passed / 0 failed / 205 skipped на TFM.
+Итог: blocked-набор — 87 failed / 814 passed / 28 skipped на TFM; non-blocked
+functional gate — 20439 passed / 0 failed / 205 skipped на TFM.
 
 ## Что пересмотрено после D-057
 
