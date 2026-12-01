@@ -3,7 +3,6 @@ using Xunit;
 
 namespace H2Sharp.EntityFrameworkCore.BulkUpdates;
 
-[Trait("Category", "BlockedByPort")]
 public class TPCFiltersInheritanceBulkUpdatesH2Test(
     TPCFiltersInheritanceBulkUpdatesH2Fixture fixture,
     ITestOutputHelper testOutputHelper)

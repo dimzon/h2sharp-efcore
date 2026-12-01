@@ -3,8 +3,7 @@ using Xunit;
 
 namespace H2Sharp.EntityFrameworkCore.BulkUpdates;
 
-[Trait("Category", "BlockedByPort")]
-public class TPTFiltersInheritanceBulkUpdatesSqlServerTest(
+public class TPTFiltersInheritanceBulkUpdatesH2Test(
     TPTFiltersInheritanceBulkUpdatesH2Fixture fixture,
     ITestOutputHelper testOutputHelper)
     : TPTFiltersInheritanceBulkUpdatesTestBase<TPTFiltersInheritanceBulkUpdatesH2Fixture>(fixture, testOutputHelper)

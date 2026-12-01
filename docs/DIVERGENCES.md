@@ -87,10 +87,14 @@ inline-коллекции по колонке переводится в `ARRAY[.
 путём: fast lookup по value list не видит строку, которую читает LATERAL.
 `JsonUpdateH2Test` читает колонку в raw SQL с кавычками H2, а не в
 некавычковом написании базового теста; после этого весь класс зелёный
-(141/141), трейт снят.
+(141/141), трейт снят. Сняты также классовые трейты с зелёных
+`OptionalDependentQueryH2Test`, `ComplexTypeBulkUpdatesH2Test`,
+`TPCInheritanceBulkUpdatesH2Test`, `TPCFiltersInheritanceBulkUpdatesH2Test`,
+`TPHFiltersInheritanceBulkUpdatesH2Test`, `TPTInheritanceBulkUpdatesH2Test`,
+`TPTFiltersInheritanceBulkUpdatesH2Test`.
 
-Итог: blocked-набор — 87 failed / 814 passed / 28 skipped на TFM; non-blocked
-functional gate — 20439 passed / 0 failed / 205 skipped на TFM.
+Итог: blocked-набор — 87 failed / 604 passed / 11 skipped на TFM; non-blocked
+functional gate — 20649 passed / 0 failed / 222 skipped на TFM.
 
 ## Что пересмотрено после D-057
 
