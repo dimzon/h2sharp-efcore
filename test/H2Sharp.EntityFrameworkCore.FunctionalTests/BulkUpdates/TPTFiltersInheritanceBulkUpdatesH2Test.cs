@@ -97,21 +97,20 @@ SET "Name" = 'Animal'
         await base.Update_base_type_with_OfType(async);
 
         // TODO: This over-complex SQL would get pruned after https://github.com/dotnet/efcore/issues/31083
-                AssertExecuteUpdateSql(
-            """
-UPDATE "Animals" "a0"
+                                AssertExecuteUpdateSql(
+                    """
+MERGE INTO "Animals" "a0"
+USING "Birds" "b"
+CROSS JOIN "Kiwi" "k0"
+CROSS JOIN (
+    SELECT "a"."Id"
+    FROM "Animals" "a"
+    LEFT JOIN "Kiwi" "k" ON "a"."Id" = "k"."Id"
+    WHERE "a"."CountryId" = 1 AND "k"."Id" IS NOT NULL
+) AS "s"
+ON "a0"."Id" = "b"."Id" AND "a0"."Id" = "k0"."Id" AND "a0"."Id" = "s"."Id"
+WHEN MATCHED THEN UPDATE
 SET "Name" = 'NewBird'
-WHERE EXISTS (
-    SELECT 1
-    FROM "Birds" "b"
-    CROSS JOIN "Kiwi" "k0"
-    CROSS JOIN (
-        SELECT "a"."Id"
-        FROM "Animals" "a"
-        LEFT JOIN "Kiwi" "k" ON "a"."Id" = "k"."Id"
-        WHERE "a"."CountryId" = 1 AND "k"."Id" IS NOT NULL
-    ) AS "s"
-    WHERE "a0"."Id" = "b"."Id" AND "a0"."Id" = "k0"."Id" AND "a0"."Id" = "s"."Id")
 """);
     }
 
@@ -140,22 +139,21 @@ WHERE EXISTS (
     {
         await base.Update_base_property_on_derived_type(async);
 
-                AssertExecuteUpdateSql(
-            """
-UPDATE "Animals" "a0"
+                                AssertExecuteUpdateSql(
+                    """
+MERGE INTO "Animals" "a0"
+USING "Birds" "b0"
+CROSS JOIN "Kiwi" "k0"
+CROSS JOIN (
+    SELECT "a"."Id"
+    FROM "Animals" "a"
+    INNER JOIN "Birds" "b" ON "a"."Id" = "b"."Id"
+    INNER JOIN "Kiwi" "k" ON "a"."Id" = "k"."Id"
+    WHERE "a"."CountryId" = 1
+) AS "s"
+ON "a0"."Id" = "b0"."Id" AND "a0"."Id" = "k0"."Id" AND "a0"."Id" = "s"."Id"
+WHEN MATCHED THEN UPDATE
 SET "Name" = 'SomeOtherKiwi'
-WHERE EXISTS (
-    SELECT 1
-    FROM "Birds" "b0"
-    CROSS JOIN "Kiwi" "k0"
-    CROSS JOIN (
-        SELECT "a"."Id"
-        FROM "Animals" "a"
-        INNER JOIN "Birds" "b" ON "a"."Id" = "b"."Id"
-        INNER JOIN "Kiwi" "k" ON "a"."Id" = "k"."Id"
-        WHERE "a"."CountryId" = 1
-    ) AS "s"
-    WHERE "a0"."Id" = "b0"."Id" AND "a0"."Id" = "k0"."Id" AND "a0"."Id" = "s"."Id")
 """);
     }
 

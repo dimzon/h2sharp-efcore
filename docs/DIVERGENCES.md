@@ -383,18 +383,18 @@ EF их не отдаёт генератору, как в апстриме).
    owned-маппинг. `JsonUpdateH2Test`: 138 passed из 141; три оставшихся —
    PG-регистр в `SqlQueryRaw` (`select ... from JsonEntitiesBasic`), H2
    складывает unquoted имена в верхний регистр.
-   `UPDATE ... FROM` H2 2.5 не читает. Для формы target + один derived source
-   EF провайдер выпускает `MERGE INTO target USING (<source>) s ON ... WHEN
-   MATCHED THEN UPDATE SET ...`: это один проход вместо EXISTS плюс scalar
-   subquery на каждый setter. Source делается `DISTINCT`, иначе H2 ругается
-   на повторный target row при join; источники с ORDER BY/LIMIT/OFFSET
-   остаются без DISTINCT. Для нескольких source-таблиц (включая TPT, где
-   H2 2.5 MERGE с join-chain падает с внутренней AIOOBE) остаётся
-   `UPDATE ... WHERE EXISTS (...)`, а setter из source заворачивается в
-   коррелированный scalar subquery. Формы, где setter принадлежит другой
+   `UPDATE ... FROM` H2 2.5 не читает. Провайдер выпускает `MERGE INTO target
+   USING <source table expression> ON ... WHEN MATCHED THEN UPDATE SET ...`:
+   это один проход вместо EXISTS плюс scalar subquery на каждый setter.
+   Одиночный derived source делается `DISTINCT` (иначе H2 ругается на
+   повторный target row при join); источники с ORDER BY/LIMIT/OFFSET остаются
+   без DISTINCT. Несколько source-таблиц и цепочка join'ов идут прямо в
+   `USING`; для этого движок исправлен — эталонный H2 2.5 на
+   `USING S b INNER JOIN S2 c ON ...` падает с внутренней AIOOBE
+   (`MergeUsing.prepare` передаёт два фильтра в plan walk). Setter читает
+   source-колонку напрямую из `USING`. Формы, где setter принадлежит другой
    target-таблице (TPT derived property), и outer/left-apply источники
-   по-прежнему отклоняются. Это покрыло 26 из 34 отказов; setter-from-source
-   формы перешли в baselines.
+   по-прежнему отклоняются.
    JSON-функции принимают документ как `byte[]`: движок отдаёт нормализованные
    UTF-8 байты `ValueJson` одним клоном, без двойного UTF-8-преобразования.
    Добавлен table UDF `____ef_json_each(doc, path)` с колонками `key`/`value` и
