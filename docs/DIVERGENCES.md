@@ -103,8 +103,13 @@ JSON Distinct: корневой `JsonQueryExpression` над `json_each` пол�
 `Json_collection_SelectMany_AsNoTrackingWithIdentityResolution` (EF ожидает
 исключение, H2-трансляция до него не доходит).
 
-Итог: blocked-набор — 75 failed / 141 passed / 4 skipped на TFM; non-blocked
-functional gate — 21124 passed / 0 failed / 229 skipped на TFM.
+`AdHocJsonQueryH2Test` заполняет Context21006 теми же строками, что и остальные
+провайдеры: базовый seed содержит только Id=1, а тесты читают Id=2..6. Строки
+вставлены H2-совместимым raw SQL, Timestamps — без `Z`, чтобы `DateTime` не
+сдвигался в часовой пояс сессии; класс зелёный (62/1), трейт снят.
+
+Итог: blocked-набор — 53 failed / 101 passed / 3 skipped на TFM; non-blocked
+functional gate — 21186 passed / 0 failed / 230 skipped на TFM.
 
 ## Что пересмотрено после D-057
 
