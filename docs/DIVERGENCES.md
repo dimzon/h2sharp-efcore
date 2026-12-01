@@ -54,9 +54,13 @@ Baselines обновлены с фактического H2-вывода: 309 м
 subquery — 208 / 1765 / 38, после MERGE для одного source — 206 / 1767 / 38,
 после MERGE для joined source и TPT target — 196 / 1777 / 38, после JSON
 null/missing semantics — 188 / 1785 / 38, после обновления JSON projection
-baselines — 174 / 1799 / 38. Оставшиеся `Strings differ` в основном inherited
-baselines без output helper. Non-blocked gate остался зелёным:
-19367 passed / 0 failed / 195 skipped.
+baselines — 174 / 1799 / 38. После исправления смещения параметров производной
+таблицы (параметризованный `LIMIT` вместе с pushed join condition)
+`ComplexNavigationsSharedTypeQueryH2Test` зелёный целиком (610 passed / 3 skipped)
+и снят с `BlockedByPort`; blocked-набор после переноса класса — 168 failed /
+1195 passed / 35 skipped на TFM. Оставшиеся `Strings differ` в основном inherited
+baselines без output helper. Non-blocked gate остался зелёным: 19977 passed /
+0 failed / 198 skipped на TFM (functional).
 
 ## Что пересмотрено после D-057
 
