@@ -173,6 +173,28 @@ EF `QueryableJsonProjectionInfo`, из-за чего EF не выбрасыва�
 guard для JSON-коллекции и не задевает обычные вложенные проекции коллекций.
 Полный `JsonQueryH2Test` — 547 тестов, 0 падений.
 
+`Contains_over_entityType_with_null_should_rewrite_to_identity_equality_subquery_complex`
+разблокирован: H2 2.5 принимает `EXISTS (...)` как предикат, но не как операнд
+сравнения без скобок, поэтому генератор оборачивает каждый `EXISTS` в
+`EXISTS = EXISTS` в скобки (эталон принимает такую форму).
+
+`Average_over_nested_subquery` и `Average_over_max_subquery` переведены в
+обычные тесты с H2-базлайнами: провайдер, как и SQL Server, кастует
+промежуточное среднее в `numeric(18,2)`, поэтому вложенное среднее проверяется
+с точностью до тысячных, а `Average_over_max_subquery` документирует
+`EqualException`, как SQL Server-тест.
+
+`TPHInheritanceBulkUpdatesH2Test.Delete_GroupBy_Where_Select_First_3`
+разблокирован как H2-специфичное ожидание: удаление родительской строки,
+на которую ссылается другая удаляемая строка, H2 2.5 отвергает нарушением
+внешнего ключа (эталон проверен), поэтому тест ждёт `H2SharpException` и
+сверяет SQL.
+
+После этих правок блокированный набор: **69 passed / 15 failed / 84** на TFM;
+остались `CREATE ALIAS` (stored procedures), row-value параметры
+(`Contains_with_local_tuple_array_closure`), два ComplexNavigations-теста с
+пустой вложенной коллекцией и негативный multidimensional-array тест.
+
 ## Реестр пересмотра: что трогать, когда порт закрывает issue
 
 Тесты с трейтом `BlockedByPort` утверждают отказ и сами просигнализируют, когда порт

@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Text;using System.Net.NetworkInformation;
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using H2Sharp.EntityFrameworkCore.Query.Expressions;
 using H2Sharp.EntityFrameworkCore.Query.Expressions.Internal;
 using H2Sharp.EntityFrameworkCore.Storage.Internal;
@@ -360,12 +361,35 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
                 Sql.Append(")");
                 return binary;
 
+            case ExpressionType.Equal or ExpressionType.NotEqual
+                when binary.Left is ExistsExpression || binary.Right is ExistsExpression:
+                // H2 2.5 reads EXISTS as a predicate, not as an operand of a comparison:
+                // "EXISTS (...) = EXISTS (...)" is a syntax error until each side is wrapped
+                // in parentheses. The comparison itself is valid once they are.
+                VisitExistsOperand(binary.Left);
+                Sql.Append(binary.OperatorType == ExpressionType.Equal ? " = " : " <> ");
+                VisitExistsOperand(binary.Right);
+                return binary;
+
             case ExpressionType.ArrayIndex:
                 return VisitArrayIndex(binary);
 
             default:
                 return base.VisitSqlBinary(binary);
         }
+    }
+
+    private void VisitExistsOperand(SqlExpression expression)
+    {
+        if (expression is ExistsExpression)
+        {
+            Sql.Append("(");
+            Visit(expression);
+            Sql.Append(")");
+            return;
+        }
+
+        Visit(expression);
     }
 
     // NonQueryConvertingExpressionVisitor converts the relational DeleteExpression to H2DeleteExpression, so we should never

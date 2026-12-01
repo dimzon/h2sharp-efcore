@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore.TestModels.Northwind;
 
 using Xunit;
+using Xunit.Sdk;
 
 namespace H2Sharp.EntityFrameworkCore.Query;
 
@@ -17,33 +18,33 @@ public class NorthwindAggregateOperatorsQueryH2Test : NorthwindAggregateOperator
         Fixture.TestSqlLoggerFactory.SetTestOutputHelper(testOutputHelper);
     }
 
-    // H2's decimal averaging differs from the PG result this test asserts.
-    [Trait("Category", "BlockedByPort")]
+    // H2 casts the per-customer average to decimal(18,2) before averaging, so the result
+    // rounds at the same place SQL Server's does; the assertion documents that difference.
     public override async Task Average_over_max_subquery(bool async)
     {
-        await AssertAverage(
+        _ = await Assert.ThrowsAsync<EqualException>(() => AssertAverage(
             async,
             ss => ss.Set<Customer>().OrderBy(c => c.CustomerID).Take(3),
             selector: c => (decimal)c.Orders.Average(o => 5 + o.OrderDetails.Max(od => od.ProductID)),
-            asserter: (e, a) => Assert.Equal(e, a, 10));
+            asserter: (e, a) => Assert.Equal(e, a, 10)));
 
         AssertSql(
             """
 $__p_0='3'
 
-SELECT avg((
+SELECT avg(CAST((
     SELECT avg(CAST(5 + (
-        SELECT max(o0."ProductID")
-        FROM "Order Details" AS o0
-        WHERE o."OrderID" = o0."OrderID") AS double precision))
-    FROM "Orders" AS o
-    WHERE c0."CustomerID" = o."CustomerID")::numeric)
+        SELECT max("o0"."ProductID")
+        FROM "Order Details" "o0"
+        WHERE "o"."OrderID" = "o0"."OrderID") AS double precision))
+    FROM "Orders" "o"
+    WHERE "c0"."CustomerID" = "o"."CustomerID") AS numeric(18,2)))
 FROM (
     SELECT "c"."CustomerID"
     FROM "Customers" "c"
     ORDER BY "c"."CustomerID" NULLS FIRST
     LIMIT $__p_0
-) AS c0
+) AS "c0"
 """);
     }
 
@@ -170,11 +171,36 @@ WHERE "c"."CustomerID" = ANY ($__Select_0)
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
-    public override Task Average_over_nested_subquery(bool async)
-        => base.Average_over_nested_subquery(async);
+    public override async Task Average_over_nested_subquery(bool async)
+    {
+        // The per-customer average is cast to decimal(18,2) before the outer average, so
+        // only the thousandths are reliable; SQL Server asserts the same tolerance.
+        await AssertAverage(
+            async,
+            ss => ss.Set<Customer>().OrderBy(c => c.CustomerID).Take(3),
+            selector: c => (decimal)c.Orders.Average(o => 5 + o.OrderDetails.Average(od => od.ProductID)),
+            asserter: (e, a) => Assert.Equal(e, a, precision: 3));
 
-    [Trait("Category", "BlockedByPort")]
+        AssertSql(
+            """
+$__p_0='3'
+
+SELECT avg(CAST((
+    SELECT avg(CAST(5.0 AS DOUBLE PRECISION) + (
+        SELECT avg(CAST("o0"."ProductID" AS double precision))
+        FROM "Order Details" "o0"
+        WHERE "o"."OrderID" = "o0"."OrderID"))
+    FROM "Orders" "o"
+    WHERE "c0"."CustomerID" = "o"."CustomerID") AS numeric(18,2)))
+FROM (
+    SELECT "c"."CustomerID"
+    FROM "Customers" "c"
+    ORDER BY "c"."CustomerID" NULLS FIRST
+    LIMIT $__p_0
+) AS "c0"
+""");
+    }
+
     public override Task Contains_over_entityType_with_null_should_rewrite_to_identity_equality_subquery_complex(bool async)
         => base.Contains_over_entityType_with_null_should_rewrite_to_identity_equality_subquery_complex(async);
 

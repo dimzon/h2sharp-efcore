@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore.BulkUpdates;
+﻿using H2Sharp;
+
+using Microsoft.EntityFrameworkCore.BulkUpdates;
 using Xunit;
 
 namespace H2Sharp.EntityFrameworkCore.BulkUpdates;
@@ -135,11 +137,12 @@ WHERE EXISTS (
         AssertSql();
     }
 
-    // The model's self-referencing FK rejects the rows selected by this delete.
-    [Trait("Category", "BlockedByPort")]
+    // The model's self-referencing FK rejects the rows selected by this delete. H2 2.5
+    // rejects the same statement: deleting a row another selected row points at is an
+    // integrity violation, and the reference reports it rather than deferring the check.
     public override async Task Delete_GroupBy_Where_Select_First_3(bool async)
     {
-        await base.Delete_GroupBy_Where_Select_First_3(async);
+        await Assert.ThrowsAsync<H2SharpException>(() => base.Delete_GroupBy_Where_Select_First_3(async));
 
         AssertSql(
             """
