@@ -77,10 +77,16 @@ JSON-материализация: колонка `value` табличной ф�
 Distinct-after-OrderBy (EF не умеет `ApplyDistinct` по `JsonQueryExpression`) и
 порядок в identity resolution. Голые параметры-массивы получают CAST в
 `ARRAY[...]`, `CARDINALITY` и `ARRAY_SLICE` — H2 иначе отвечает
-`Unknown data type: ?`.
+`Unknown data type: ?`. Для `TimeOnly[]` конвенция ставит `time(7) ARRAY`
+(у `TIME` без precision в H2 2.5 точность 0, и миллисекунды округляются),
+а чтение массива принимает `TimeOnly`/`DateOnly` элементы. Индекс
+inline-коллекции по колонке переводится в `ARRAY[...]` с проверкой
+`CARDINALITY` (коррелированный `OFFSET` эталонный H2 отвергает), а
+коррелированный `UNNEST` справа от `INNER`/`LEFT`/`CROSS JOIN` печатается как
+`LATERAL` (D-057).
 
-Итог: blocked-набор — 111 failed / 940 passed / 28 skipped на TFM; non-blocked
-functional gate — 20289 passed / 0 failed / 205 skipped на TFM.
+Итог: blocked-набор — 94 failed / 950 passed / 28 skipped на TFM; non-blocked
+functional gate — 20296 passed / 0 failed / 205 skipped на TFM.
 
 ## Что пересмотрено после D-057
 
