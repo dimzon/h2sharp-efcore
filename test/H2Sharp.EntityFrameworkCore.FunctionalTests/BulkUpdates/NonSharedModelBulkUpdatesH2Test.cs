@@ -106,10 +106,10 @@ WHERE "p"."Id" IN (
     {
         await base.Update_non_owned_property_on_entity_with_owned2(async);
 
-        AssertSql(
+                AssertSql(
             """
 UPDATE "Owner" "o"
-SET "Title" = COALESCE("o"."Title", '') || '_Suffix'
+SET "Title" = CONCAT(COALESCE("o"."Title", ''), '_Suffix')
 """);
     }
 
@@ -130,11 +130,11 @@ WHERE "o"."Id" = "o0"."Id"
     {
         await base.Update_owned_and_non_owned_properties_with_table_sharing(async);
 
-        AssertSql(
+                AssertSql(
             """
 UPDATE "Owner" "o"
-SET "OwnedReference_Number" = length("o"."Title")::int,
-    "Title" = COALESCE("o"."OwnedReference_Number"::text, '')
+SET "OwnedReference_Number" = CAST(length("o"."Title") AS integer),
+    "Title" = COALESCE(CAST("o"."OwnedReference_Number" AS text), '')
 """);
     }
 
@@ -203,11 +203,11 @@ WHERE "c"."Id" IN (
     {
         await base.Update_with_alias_uniquification_in_setter_subquery(async);
 
-        AssertSql(
+                AssertSql(
             """
 UPDATE "Orders" "o"
 SET "Total" = (
-    SELECT COALESCE(sum("o0"."Amount"), 0)::int
+    SELECT CAST(COALESCE(sum("o0"."Amount"), 0) AS integer)
     FROM "OrderProduct" "o0"
     WHERE "o"."Id" = "o0"."OrderId")
 WHERE "o"."Id" = 1

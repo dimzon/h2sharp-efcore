@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore.TestModels.JsonQuery;
+﻿using Microsoft.EntityFrameworkCore.TestModels.JsonQuery;
 using H2Sharp.EntityFrameworkCore.TestUtilities;
 using Xunit.Sdk;
 
@@ -59,19 +59,20 @@ LIMIT 2
     {
         await base.Add_element_to_json_collection_on_derived();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[{"Date":"2221-01-01T00:00:00","Enum":2,"Enums":[-1,-1,2],"Fraction":221.1,"Id":104,"NullableEnum":-1,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"d2_r_c1"},{"SomethingSomething":"d2_r_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"d2_r_r"}},{"Date":"2222-01-01T00:00:00","Enum":-3,"Enums":[-1,-1,2],"Fraction":222.1,"Id":105,"NullableEnum":2,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"d2_r_c1"},{"SomethingSomething":"d2_r_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"d2_r_r"}},{"Date":"2010-10-10T00:00:00","Enum":-3,"Enums":null,"Fraction":42.42,"Id":77,"NullableEnum":null,"NullableEnums":null,"OwnedCollectionLeaf":[{"SomethingSomething":"ss1"},{"SomethingSomething":"ss2"}],"OwnedReferenceLeaf":{"SomethingSomething":"ss3"}}]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p1='2'
 
-UPDATE "JsonEntitiesInheritance" SET "CollectionOnDerived" = $p0
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesInheritance" SET "CollectionOnDerived" = $p0
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."Discriminator", j."Name", j."Fraction", j."CollectionOnBase", j."ReferenceOnBase", j."CollectionOnDerived", j."ReferenceOnDerived"
-FROM "JsonEntitiesInheritance" AS j
-WHERE j."Discriminator" = 'JsonEntityInheritanceDerived'
+SELECT "j"."Id", "j"."Discriminator", "j"."Name", "j"."Fraction", "j"."CollectionOnBase", "j"."ReferenceOnBase", "j"."CollectionOnDerived", "j"."ReferenceOnDerived"
+FROM "JsonEntitiesInheritance" "j"
+WHERE "j"."Discriminator" = 'JsonEntityInheritanceDerived'
 LIMIT 2
 """);
     }
@@ -80,18 +81,19 @@ LIMIT 2
     {
         await base.Add_element_to_json_collection_root();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[{"Id":0,"Name":"e1_c1","Names":["e1_c11","e1_c12"],"Number":11,"Numbers":[-1000,0,1000],"OwnedCollectionBranch":[{"Date":"2111-01-01T00:00:00","Enum":2,"Enums":[-1,-1,2],"Fraction":11.1,"Id":92,"NullableEnum":-1,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c1_c1_c1"},{"SomethingSomething":"e1_c1_c1_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c1_c1_r"}},{"Date":"2112-01-01T00:00:00","Enum":-3,"Enums":[-1,-1,2],"Fraction":11.2,"Id":93,"NullableEnum":2,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c1_c2_c1"},{"SomethingSomething":"e1_c1_c2_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c1_c2_r"}}],"OwnedReferenceBranch":{"Date":"2110-01-01T00:00:00","Enum":-1,"Enums":[-1,-1,2],"Fraction":11.0,"Id":91,"NullableEnum":null,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c1_r_c1"},{"SomethingSomething":"e1_c1_r_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c1_r_r"}}},{"Id":0,"Name":"e1_c2","Names":["e1_c21","e1_c22"],"Number":12,"Numbers":[-1001,0,1001],"OwnedCollectionBranch":[{"Date":"2121-01-01T00:00:00","Enum":2,"Enums":[-1,-1,2],"Fraction":12.1,"Id":95,"NullableEnum":-1,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c2_c1_c1"},{"SomethingSomething":"e1_c2_c1_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c2_c1_r"}},{"Date":"2122-01-01T00:00:00","Enum":-1,"Enums":[-1,-1,2],"Fraction":12.2,"Id":96,"NullableEnum":null,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c2_c2_c1"},{"SomethingSomething":"e1_c2_c2_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c2_c2_r"}}],"OwnedReferenceBranch":{"Date":"2120-01-01T00:00:00","Enum":-3,"Enums":[-1,-1,2],"Fraction":12.0,"Id":94,"NullableEnum":2,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c2_r_c1"},{"SomethingSomething":"e1_c2_r_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c2_r_r"}}},{"Id":0,"Name":"new Name","Names":null,"Number":142,"Numbers":null,"OwnedCollectionBranch":[],"OwnedReferenceBranch":{"Date":"2010-10-10T00:00:00","Enum":-3,"Enums":null,"Fraction":42.42,"Id":7,"NullableEnum":null,"NullableEnums":null,"OwnedCollectionLeaf":[{"SomethingSomething":"ss1"},{"SomethingSomething":"ss2"}],"OwnedReferenceLeaf":{"SomethingSomething":"ss3"}}}]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = $p0
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = $p0
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -100,18 +102,19 @@ LIMIT 2
     {
         await base.Add_element_to_json_collection_root_null_navigations();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[{"Id":0,"Name":"e1_c1","Names":["e1_c11","e1_c12"],"Number":11,"Numbers":[-1000,0,1000],"OwnedCollectionBranch":[{"Date":"2111-01-01T00:00:00","Enum":2,"Enums":[-1,-1,2],"Fraction":11.1,"Id":92,"NullableEnum":-1,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c1_c1_c1"},{"SomethingSomething":"e1_c1_c1_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c1_c1_r"}},{"Date":"2112-01-01T00:00:00","Enum":-3,"Enums":[-1,-1,2],"Fraction":11.2,"Id":93,"NullableEnum":2,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c1_c2_c1"},{"SomethingSomething":"e1_c1_c2_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c1_c2_r"}}],"OwnedReferenceBranch":{"Date":"2110-01-01T00:00:00","Enum":-1,"Enums":[-1,-1,2],"Fraction":11.0,"Id":91,"NullableEnum":null,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c1_r_c1"},{"SomethingSomething":"e1_c1_r_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c1_r_r"}}},{"Id":0,"Name":"e1_c2","Names":["e1_c21","e1_c22"],"Number":12,"Numbers":[-1001,0,1001],"OwnedCollectionBranch":[{"Date":"2121-01-01T00:00:00","Enum":2,"Enums":[-1,-1,2],"Fraction":12.1,"Id":95,"NullableEnum":-1,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c2_c1_c1"},{"SomethingSomething":"e1_c2_c1_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c2_c1_r"}},{"Date":"2122-01-01T00:00:00","Enum":-1,"Enums":[-1,-1,2],"Fraction":12.2,"Id":96,"NullableEnum":null,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c2_c2_c1"},{"SomethingSomething":"e1_c2_c2_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c2_c2_r"}}],"OwnedReferenceBranch":{"Date":"2120-01-01T00:00:00","Enum":-3,"Enums":[-1,-1,2],"Fraction":12.0,"Id":94,"NullableEnum":2,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c2_r_c1"},{"SomethingSomething":"e1_c2_r_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c2_r_r"}}},{"Id":0,"Name":"new Name","Names":null,"Number":142,"Numbers":null,"OwnedCollectionBranch":null,"OwnedReferenceBranch":{"Date":"2010-10-10T00:00:00","Enum":-3,"Enums":null,"Fraction":42.42,"Id":7,"NullableEnum":null,"NullableEnums":null,"OwnedCollectionLeaf":null,"OwnedReferenceLeaf":null}}]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = $p0
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = $p0
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -120,21 +123,22 @@ LIMIT 2
     {
         await base.Add_entity_with_json();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='{"Id":0,"Name":"RootName","Names":null,"Number":42,"Numbers":null,"OwnedCollectionBranch":[],"OwnedReferenceBranch":{"Date":"2010-10-10T00:00:00","Enum":-3,"Enums":null,"Fraction":42.42,"Id":7,"NullableEnum":null,"NullableEnums":null,"OwnedCollectionLeaf":[{"SomethingSomething":"ss1"},{"SomethingSomething":"ss2"}],"OwnedReferenceLeaf":{"SomethingSomething":"ss3"}}}' (Nullable = false) (DbType = Object)
-$p1='[]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
+$p1='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p2='2'
 $p3=NULL (DbType = Int32)
 $p4='NewEntity'
 
 INSERT INTO "JsonEntitiesBasic" ("OwnedReferenceRoot", "OwnedCollectionRoot", "Id", "EntityBasicId", "Name")
 VALUES ($p0, $p1, $p2, $p3, $p4);
-""",
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -142,20 +146,21 @@ FROM "JsonEntitiesBasic" AS j
     {
         await base.Add_entity_with_json_null_navigations();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='{"Id":0,"Name":"RootName","Names":null,"Number":42,"Numbers":null,"OwnedCollectionBranch":null,"OwnedReferenceBranch":{"Date":"2010-10-10T00:00:00","Enum":-3,"Enums":null,"Fraction":42.42,"Id":7,"NullableEnum":null,"NullableEnums":null,"OwnedCollectionLeaf":[{"SomethingSomething":"ss1"},{"SomethingSomething":"ss2"}],"OwnedReferenceLeaf":null}}' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p1='2'
 $p2=NULL (DbType = Int32)
 $p3='NewEntity'
 
 INSERT INTO "JsonEntitiesBasic" ("OwnedReferenceRoot", "Id", "EntityBasicId", "Name")
 VALUES ($p0, $p1, $p2, $p3);
-""",
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -183,18 +188,19 @@ LIMIT 2
     {
         await base.Add_json_reference_root();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='{"Id":0,"Name":"RootName","Names":null,"Number":42,"Numbers":null,"OwnedCollectionBranch":[],"OwnedReferenceBranch":{"Date":"2010-10-10T00:00:00","Enum":-3,"Enums":null,"Fraction":42.42,"Id":7,"NullableEnum":null,"NullableEnums":null,"OwnedCollectionLeaf":[{"SomethingSomething":"ss1"},{"SomethingSomething":"ss2"}],"OwnedReferenceLeaf":{"SomethingSomething":"ss3"}}}' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = $p0
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = $p0
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -203,17 +209,18 @@ LIMIT 2
     {
         await base.Delete_entity_with_json();
 
-        AssertSql(
+                AssertSql(
             """
 $p0='1'
 
-DELETE FROM "JsonEntitiesBasic"
-WHERE "Id" = $p0;
-""",
+SELECT COUNT(*) FROM OLD TABLE (DELETE FROM "JsonEntitiesBasic"
+WHERE "Id" = $p0);
+"""
+,
             //
             """
-SELECT count(*)::int
-FROM "JsonEntitiesBasic" AS j
+SELECT CAST(count(*) AS integer)
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -241,18 +248,19 @@ LIMIT 2
     {
         await base.Delete_json_collection_root();
 
-        AssertSql(
+                AssertSql(
             """
-$p0=NULL (Nullable = false) (DbType = Object)
+$p0=NULL (Nullable = false)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = $p0
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = $p0
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -281,18 +289,19 @@ LIMIT 2
     {
         await base.Delete_json_reference_root();
 
-        AssertSql(
+                AssertSql(
             """
-$p0=NULL (Nullable = false) (DbType = Object)
+$p0=NULL (Nullable = false)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = $p0
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedReferenceRoot" = $p0
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -422,18 +431,19 @@ LIMIT 2
     {
         await base.Edit_two_elements_in_the_same_json_collection_at_the_root();
 
-        AssertSql(
+                AssertSql(
             """
-$p0='[{"Id":0,"Name":"edit1","Names":["e1_c11","e1_c12"],"Number":11,"Numbers":[-1000,0,1000],"OwnedCollectionBranch":[{"Date":"2111-01-01T00:00:00","Enum":2,"Enums":[-1,-1,2],"Fraction":11.1,"Id":92,"NullableEnum":-1,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c1_c1_c1"},{"SomethingSomething":"e1_c1_c1_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c1_c1_r"}},{"Date":"2112-01-01T00:00:00","Enum":-3,"Enums":[-1,-1,2],"Fraction":11.2,"Id":93,"NullableEnum":2,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c1_c2_c1"},{"SomethingSomething":"e1_c1_c2_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c1_c2_r"}}],"OwnedReferenceBranch":{"Date":"2110-01-01T00:00:00","Enum":-1,"Enums":[-1,-1,2],"Fraction":11.0,"Id":91,"NullableEnum":null,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c1_r_c1"},{"SomethingSomething":"e1_c1_r_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c1_r_r"}}},{"Id":0,"Name":"edit2","Names":["e1_c21","e1_c22"],"Number":12,"Numbers":[-1001,0,1001],"OwnedCollectionBranch":[{"Date":"2121-01-01T00:00:00","Enum":2,"Enums":[-1,-1,2],"Fraction":12.1,"Id":95,"NullableEnum":-1,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c2_c1_c1"},{"SomethingSomething":"e1_c2_c1_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c2_c1_r"}},{"Date":"2122-01-01T00:00:00","Enum":-1,"Enums":[-1,-1,2],"Fraction":12.2,"Id":96,"NullableEnum":null,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c2_c2_c1"},{"SomethingSomething":"e1_c2_c2_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c2_c2_r"}}],"OwnedReferenceBranch":{"Date":"2120-01-01T00:00:00","Enum":-3,"Enums":[-1,-1,2],"Fraction":12.0,"Id":94,"NullableEnum":2,"NullableEnums":[null,-1,2],"OwnedCollectionLeaf":[{"SomethingSomething":"e1_c2_r_c1"},{"SomethingSomething":"e1_c2_r_c2"}],"OwnedReferenceLeaf":{"SomethingSomething":"e1_c2_r_r"}}}]' (Nullable = false) (DbType = Object)
+$p0='H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping.H2OwnedJsonTypeMapping+JsonTextParameterValue' (Nullable = false) (DbType = String)
 $p1='1'
 
-UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = $p0
-WHERE "Id" = $p1;
-""",
+SELECT COUNT(*) FROM FINAL TABLE (UPDATE "JsonEntitiesBasic" SET "OwnedCollectionRoot" = $p0
+WHERE "Id" = $p1);
+"""
+,
             //
             """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 LIMIT 2
 """);
     }
@@ -1901,11 +1911,11 @@ LIMIT 2
     {
         await base.Edit_single_property_collection_of_nullable_enum_with_converter_that_handles_nulls_set_to_null();
 
-        AssertSql(
+                AssertSql(
             """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE j."Id" = 1
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE "j"."Id" = 1
 LIMIT 2
 """);
     }

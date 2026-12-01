@@ -78,16 +78,18 @@ WHERE (
         await base.Update_base_type(async);
 
         // TODO: This over-complex SQL would get pruned after https://github.com/dotnet/efcore/issues/31083
-        AssertExecuteUpdateSql(
+                AssertExecuteUpdateSql(
             """
 UPDATE "Animals" "a0"
 SET "Name" = 'Animal'
-FROM (
-    SELECT "a"."Id"
-    FROM "Animals" "a"
-    WHERE "a"."CountryId" = 1 AND "a"."Name" = 'Great spotted kiwi'
-) AS "s"
-WHERE "a0"."Id" = "s"."Id"
+WHERE EXISTS (
+    SELECT 1
+    FROM (
+        SELECT "a"."Id"
+        FROM "Animals" "a"
+        WHERE "a"."CountryId" = 1 AND "a"."Name" = 'Great spotted kiwi'
+    ) AS "s"
+    WHERE "a0"."Id" = "s"."Id")
 """);
     }
 

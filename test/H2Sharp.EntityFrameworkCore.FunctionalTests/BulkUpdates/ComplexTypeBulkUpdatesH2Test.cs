@@ -56,12 +56,12 @@ WHERE "c"."ShippingAddress_Country_Code" = 'US'
     {
         await base.Update_multiple_properties_inside_multiple_complex_types_and_on_entity_type(async);
 
-        AssertExecuteUpdateSql(
+                AssertExecuteUpdateSql(
             """
 UPDATE "Customer" "c"
 SET "BillingAddress_ZipCode" = 54321,
     "ShippingAddress_ZipCode" = "c"."BillingAddress_ZipCode",
-    "Name" = "c"."Name" || 'Modified'
+    "Name" = CONCAT("c"."Name", 'Modified')
 WHERE "c"."ShippingAddress_ZipCode" = 7728
 """);
     }
@@ -100,11 +100,11 @@ SET "BillingAddress_ZipCode" = 54321,
     {
         await base.Update_complex_type_to_parameter(async);
 
-        AssertExecuteUpdateSql(
+                AssertExecuteUpdateSql(
             """
 $__complex_type_newAddress_0_AddressLine1='New AddressLine1'
 $__complex_type_newAddress_0_AddressLine2='New AddressLine2'
-$__complex_type_newAddress_0_Tags={ 'new_tag1', 'new_tag2' } (DbType = Object)
+$__complex_type_newAddress_0_Tags={ 'new_tag1', 'new_tag2' } (DbType = String)
 $__complex_type_newAddress_0_ZipCode='99999' (Nullable = true)
 $__complex_type_newAddress_0_Code='FR'
 $__complex_type_newAddress_0_FullName='France'
@@ -154,12 +154,12 @@ SET "ShippingAddress_AddressLine1" = "c"."BillingAddress_AddressLine1",
     {
         await base.Update_complex_type_to_inline_without_lambda(async);
 
-        AssertExecuteUpdateSql(
+                AssertExecuteUpdateSql(
             """
 UPDATE "Customer" "c"
 SET "ShippingAddress_AddressLine1" = 'New AddressLine1',
     "ShippingAddress_AddressLine2" = 'New AddressLine2',
-    "ShippingAddress_Tags" = ARRAY['new_tag1','new_tag2']::text[],
+    "ShippingAddress_Tags" = ARRAY ['new_tag1', 'new_tag2'],
     "ShippingAddress_ZipCode" = 99999,
     "ShippingAddress_Country_Code" = 'FR',
     "ShippingAddress_Country_FullName" = 'France'
@@ -170,12 +170,12 @@ SET "ShippingAddress_AddressLine1" = 'New AddressLine1',
     {
         await base.Update_complex_type_to_inline_with_lambda(async);
 
-        AssertExecuteUpdateSql(
+                AssertExecuteUpdateSql(
             """
 UPDATE "Customer" "c"
 SET "ShippingAddress_AddressLine1" = 'New AddressLine1',
     "ShippingAddress_AddressLine2" = 'New AddressLine2',
-    "ShippingAddress_Tags" = ARRAY['new_tag1','new_tag2']::text[],
+    "ShippingAddress_Tags" = ARRAY ['new_tag1', 'new_tag2'],
     "ShippingAddress_ZipCode" = 99999,
     "ShippingAddress_Country_Code" = 'FR',
     "ShippingAddress_Country_FullName" = 'France'
@@ -211,10 +211,10 @@ WHERE "c0"."Id" = "c1"."Id"
     {
         await base.Update_collection_inside_complex_type(async);
 
-        AssertExecuteUpdateSql(
+                AssertExecuteUpdateSql(
             """
 UPDATE "Customer" "c"
-SET "ShippingAddress_Tags" = ARRAY['new_tag1','new_tag2']::text[]
+SET "ShippingAddress_Tags" = ARRAY ['new_tag1', 'new_tag2']
 """);
     }
 

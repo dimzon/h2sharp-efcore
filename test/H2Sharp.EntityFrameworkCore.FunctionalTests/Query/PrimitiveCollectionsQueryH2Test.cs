@@ -1,4 +1,4 @@
-using H2Sharp.EntityFrameworkCore.TestUtilities;
+﻿using H2Sharp.EntityFrameworkCore.TestUtilities;
 
 using Xunit;
 
@@ -523,8 +523,8 @@ WHERE NOT ("p"."Int" = ANY ($__ints_0) AND "p"."Int" = ANY ($__ints_0) IS NOT NU
             ss => ss.Set<PrimitiveCollectionsEntity>().Where(c => enums.Contains(c.Enum)));
 
         AssertSql(
-            """
-$__ints_0={ '10', '999' } (DbType = Int32)
+"""
+$__enums_0={ '0', '3' } (DbType = Int32)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
@@ -560,20 +560,20 @@ WHERE NOT ("p"."Int" = ANY ($__ints_0) AND "p"."Int" = ANY ($__ints_0) IS NOT NU
         await base.Parameter_collection_of_ints_Contains_nullable_int(async);
 
         AssertSql(
-            """
+"""
 $__ints_0={ '10', '999' } (DbType = Int32)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
 WHERE "p"."NullableInt" = ANY ($__ints_0) OR ("p"."NullableInt" IS NULL AND COALESCE(array_contains($__ints_0, NULL), FALSE))
 """,
-            //
-            """
+                //
+                """
 $__ints_0={ '10', '999' } (DbType = Int32)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
-WHERE NOT ("p"."NullableInt" = ANY ($__ints_0) AND "p"."NullableInt" = ANY ($__ints_0) IS NOT NULL) AND ("p"."NullableInt" IS NOT NULL OR array_position($__ints_0, NULL) IS NULL)
+WHERE NOT ("p"."NullableInt" = ANY ($__ints_0) AND "p"."NullableInt" = ANY ($__ints_0) IS NOT NULL) AND ("p"."NullableInt" IS NOT NULL OR NOT (COALESCE(array_contains($__ints_0, NULL), FALSE)))
 """);
     }
 
@@ -605,20 +605,20 @@ WHERE NOT ("p"."Int" = ANY ($__nullableInts_0) AND "p"."Int" = ANY ($__nullableI
         await base.Parameter_collection_of_nullable_ints_Contains_nullable_int(async);
 
         AssertSql(
-            """
+"""
 $__nullableInts_0={ NULL, '999' } (DbType = Int32)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
 WHERE "p"."NullableInt" = ANY ($__nullableInts_0) OR ("p"."NullableInt" IS NULL AND COALESCE(array_contains($__nullableInts_0, NULL), FALSE))
 """,
-            //
-            """
+                //
+                """
 $__nullableInts_0={ NULL, '999' } (DbType = Int32)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
-WHERE NOT ("p"."NullableInt" = ANY ($__nullableInts_0) AND "p"."NullableInt" = ANY ($__nullableInts_0) IS NOT NULL) AND ("p"."NullableInt" IS NOT NULL OR array_position($__nullableInts_0, NULL) IS NULL)
+WHERE NOT ("p"."NullableInt" = ANY ($__nullableInts_0) AND "p"."NullableInt" = ANY ($__nullableInts_0) IS NOT NULL) AND ("p"."NullableInt" IS NOT NULL OR NOT (COALESCE(array_contains($__nullableInts_0, NULL), FALSE)))
 """);
     }
 
@@ -650,20 +650,20 @@ WHERE NOT ("p"."String" = ANY ($__strings_0) AND "p"."String" = ANY ($__strings_
         await base.Parameter_collection_of_strings_Contains_nullable_string(async);
 
         AssertSql(
-            """
+"""
 $__strings_0={ '10', '999' } (DbType = String)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
 WHERE "p"."NullableString" = ANY ($__strings_0) OR ("p"."NullableString" IS NULL AND COALESCE(array_contains($__strings_0, NULL), FALSE))
 """,
-            //
-            """
+                //
+                """
 $__strings_0={ '10', '999' } (DbType = String)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
-WHERE NOT ("p"."NullableString" = ANY ($__strings_0) AND "p"."NullableString" = ANY ($__strings_0) IS NOT NULL) AND ("p"."NullableString" IS NOT NULL OR array_position($__strings_0, NULL) IS NULL)
+WHERE NOT ("p"."NullableString" = ANY ($__strings_0) AND "p"."NullableString" = ANY ($__strings_0) IS NOT NULL) AND ("p"."NullableString" IS NOT NULL OR NOT (COALESCE(array_contains($__strings_0, NULL), FALSE)))
 """);
     }
 
@@ -695,20 +695,20 @@ WHERE NOT ("p"."String" = ANY ($__strings_0) AND "p"."String" = ANY ($__strings_
         await base.Parameter_collection_of_nullable_strings_Contains_nullable_string(async);
 
         AssertSql(
-            """
+"""
 $__strings_0={ '999', NULL } (DbType = String)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
 WHERE "p"."NullableString" = ANY ($__strings_0) OR ("p"."NullableString" IS NULL AND COALESCE(array_contains($__strings_0, NULL), FALSE))
 """,
-            //
-            """
+                //
+                """
 $__strings_0={ '999', NULL } (DbType = String)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
-WHERE NOT ("p"."NullableString" = ANY ($__strings_0) AND "p"."NullableString" = ANY ($__strings_0) IS NOT NULL) AND ("p"."NullableString" IS NOT NULL OR array_position($__strings_0, NULL) IS NULL)
+WHERE NOT ("p"."NullableString" = ANY ($__strings_0) AND "p"."NullableString" = ANY ($__strings_0) IS NOT NULL) AND ("p"."NullableString" IS NOT NULL OR NOT (COALESCE(array_contains($__strings_0, NULL), FALSE)))
 """);
     }
 
@@ -1482,17 +1482,17 @@ WHERE (
         await base.Column_collection_Intersect_inline_collection(async);
 
         AssertSql(
-            """
+"""
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
 WHERE (
-    SELECT count(*)::int
+    SELECT CAST(count(*) AS integer)
     FROM (
-        SELECT i.value
-        FROM unnest("p"."Ints") AS i(value)
+        SELECT "i"."value"
+        FROM LATERAL UNNEST("p"."Ints") "i"("value")
         INTERSECT
-        VALUES (11::int), (111)
-    ) AS i0) = 2
+        VALUES (CAST(11 AS integer)), (111)
+    ) AS "i0") = 2
 """);
     }
 
@@ -1545,18 +1545,18 @@ WHERE (
         await base.Column_collection_Where_Union(async);
 
         AssertSql(
-            """
+"""
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
 WHERE (
-    SELECT count(*)::int
+    SELECT CAST(count(*) AS integer)
     FROM (
-        SELECT i.value
-        FROM unnest("p"."Ints") AS i(value)
-        WHERE i.value > 100
+        SELECT "i"."value"
+        FROM LATERAL UNNEST("p"."Ints") "i"("value")
+        WHERE "i"."value" > 100
         UNION
-        VALUES (50::int)
-    ) AS u) = 2
+        VALUES (CAST(50 AS integer))
+    ) AS "u") = 2
 """);
     }
 
@@ -1573,13 +1573,13 @@ WHERE (
             ss => ss.Set<PrimitiveCollectionsEntity>().Where(c => ints1.Concat(c.Ints).Concat(ints2).Count() == 4));
 
         AssertSql(
-            """
-$__ints1_0={ '11' } (DbType = Object)
-$__ints2_1={ '12' } (DbType = Object)
+"""
+$__ints1_0={ '11' } (DbType = Int32)
+$__ints2_1={ '12' } (DbType = Int32)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
-WHERE cardinality($__ints1_0 || "p"."Ints" || $__ints2_1) = 4
+WHERE cardinality(ARRAY_CAT(ARRAY_CAT($__ints1_0, "p"."Ints"), $__ints2_1)) = 4
 """);
     }
 

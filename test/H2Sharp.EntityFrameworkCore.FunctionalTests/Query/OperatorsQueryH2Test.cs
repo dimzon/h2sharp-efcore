@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore.TestModels.Operators;
+﻿using Microsoft.EntityFrameworkCore.TestModels.Operators;
 using H2Sharp.EntityFrameworkCore.TestUtilities;
 
 using Xunit;
@@ -34,14 +34,14 @@ ORDER BY "o"."Id" NULLS FIRST, "o0"."Id" NULLS FIRST, "o1"."Id" NULLS FIRST
     {
         await base.Complex_predicate_with_bitwise_and_modulo_and_negation();
 
-        AssertSql(
+                AssertSql(
             """
 SELECT "o"."Value" AS "Value0", "o0"."Value" AS "Value1", "o1"."Value" AS "Value2", "o2"."Value" AS "Value3"
 FROM "OperatorEntityLong" "o"
 CROSS JOIN "OperatorEntityLong" "o0"
 CROSS JOIN "OperatorEntityLong" "o1"
 CROSS JOIN "OperatorEntityLong" "o2"
-WHERE ("o0"."Value" % 2) / "o"."Value" & (("o2"."Value" | "o1"."Value") - "o"."Value") - "o1"."Value" * "o1"."Value" >= (("o0"."Value" / (~"o2"."Value")) % 2) % ((~"o"."Value") + 1)
+WHERE BITAND(("o0"."Value" % 2) / "o"."Value", ((BITOR("o2"."Value", "o1"."Value")) - "o"."Value") - "o1"."Value" * "o1"."Value") >= (("o0"."Value" / BITNOT("o2"."Value")) % 2) % (BITNOT("o"."Value") + 1)
 ORDER BY "o"."Id" NULLS FIRST, "o0"."Id" NULLS FIRST, "o1"."Id" NULLS FIRST, "o2"."Id" NULLS FIRST
 """);
     }
@@ -51,13 +51,13 @@ ORDER BY "o"."Id" NULLS FIRST, "o0"."Id" NULLS FIRST, "o1"."Id" NULLS FIRST, "o2
     {
         await base.Complex_predicate_with_bitwise_and_arithmetic_operations();
 
-        AssertSql(
+                AssertSql(
             """
 SELECT "o"."Value" AS "Value0", "o0"."Value" AS "Value1", "o1"."Value" AS "Value2"
 FROM "OperatorEntityInt" "o"
 CROSS JOIN "OperatorEntityInt" "o0"
 CROSS JOIN "OperatorEntityBool" "o1"
-WHERE ("o0"."Value" & "o"."Value" + "o"."Value" & "o"."Value") / 1 > "o0"."Value" & 10 AND "o1"."Value"
+WHERE (BITAND(BITAND("o0"."Value", "o"."Value" + "o"."Value"), "o"."Value")) / 1 > BITAND("o0"."Value", 10) AND "o1"."Value"
 ORDER BY "o"."Id" NULLS FIRST, "o0"."Id" NULLS FIRST, "o1"."Id" NULLS FIRST
 """);
     }
@@ -84,9 +84,9 @@ ORDER BY "o"."Id" NULLS FIRST, "o0"."Id" NULLS FIRST, "o1"."Id" NULLS FIRST, "o2
     {
         await base.Projection_with_not_and_negation_on_integer();
 
-        AssertSql(
+                AssertSql(
             """
-SELECT (~(-(-("o1"."Value" + "o"."Value" + 2)))) % (-("o0"."Value" + "o0"."Value") - "o"."Value")
+SELECT BITNOT(-(-("o1"."Value" + "o"."Value" + 2))) % (-("o0"."Value" + "o0"."Value") - "o"."Value")
 FROM "OperatorEntityLong" "o"
 CROSS JOIN "OperatorEntityLong" "o0"
 CROSS JOIN "OperatorEntityLong" "o1"
@@ -149,11 +149,11 @@ WHERE "o"."Value" NOT LIKE 'A%' OR "o"."Value" IS NULL
     {
         await base.Concat_and_json_scalar(async);
 
-        AssertSql(
+                AssertSql(
             """
 SELECT "o"."Id", "o"."Owned"
 FROM "Owner" "o"
-WHERE 'Foo' || ("o"."Owned" ->> 'SomeProperty') = 'FooBar'
+WHERE CONCAT('Foo', ____ef_json_extract("o"."Owned", 'SomeProperty')) = 'FooBar'
 LIMIT 2
 """);
     }

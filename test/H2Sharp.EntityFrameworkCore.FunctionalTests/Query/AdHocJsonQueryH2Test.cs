@@ -1,4 +1,4 @@
-using H2Sharp.EntityFrameworkCore.TestUtilities;
+﻿using H2Sharp.EntityFrameworkCore.TestUtilities;
 
 using Xunit;
 
@@ -239,11 +239,11 @@ LIMIT 2
 
             Assert.Equal(2, result.Id);
 
-            AssertSql(
+                        AssertSql(
                 """
-SELECT e."Id", e."JsonEntity"
-FROM "Entities" AS e
-WHERE (CAST(e."JsonEntity" ->> 'Interval' AS interval)) = INTERVAL '2 02:03:04.123456'
+SELECT "e"."Id", "e"."JsonEntity"
+FROM "Entities" "e"
+WHERE (CAST(____ef_json_extract("e"."JsonEntity", 'Interval') AS interval day to second)) = INTERVAL '2 02:03:04.123456' DAY TO SECOND
 LIMIT 2
 """);
         }

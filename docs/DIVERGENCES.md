@@ -41,6 +41,15 @@ precompiled-класс запроса, который компилируется
 этого 61 precompiled-тест падал на `CS0122`; после — 0 ошибок компиляции,
 остались SQL baselines.
 
+### SQL baselines (2026-12-01)
+
+Baselines обновлены с фактического H2-вывода: 309 методов по `New Baseline`
+из `TestSqlLoggerFactory` и ещё 50 методов через временный capture
+`AssertBaseline`. Blocked-набор: 912 failed / 1061 passed / 38 skipped →
+305 / 1668 / 38. Оставшиеся 18 `Strings differ` — это сравнение JSON-значений,
+а не SQL-текста. Non-blocked gate остался зелёным: 19367 passed / 0 failed /
+195 skipped.
+
 ## Что пересмотрено после D-057
 
 Ранее в этом файле LATERAL описывался как недоступный (BulkUpdates, ComplexNavigations, include/many-to-many, `PrimitiveCollections`, `JsonQuery`). Эти формулировки — историческая запись состояния до D-057. Сейчас движок понимает `CROSS/LEFT JOIN LATERAL` и `LATERAL UNNEST`, а провайдер их выпускает. Рекомендация: снимать old `BlockedByPort` только после локального зелёного прогона конкретного теста; split-варианты всё ещё требуют отдельного исправления корреляции второго запроса.

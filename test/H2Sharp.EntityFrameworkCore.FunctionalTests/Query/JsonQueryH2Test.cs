@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore.TestModels.JsonQuery;
+﻿using Microsoft.EntityFrameworkCore.TestModels.JsonQuery;
 using H2Sharp.EntityFrameworkCore.TestUtilities;
 
 using Xunit;
@@ -20,9 +20,9 @@ public class JsonQueryH2Test : JsonQueryRelationalTestBase<JsonQueryH2Test.JsonQ
         await base.Basic_json_projection_owner_entity(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -31,9 +31,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Basic_json_projection_owner_entity_NoTracking(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -42,9 +42,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Basic_json_projection_owner_entity_NoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -53,9 +53,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Basic_json_projection_owner_entity_duplicated(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -64,9 +64,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Basic_json_projection_owner_entity_duplicated_NoTracking(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Name", j."OwnedCollection", j."OwnedCollection"
-FROM "JsonEntitiesSingleOwned" AS j
+"""
+SELECT "j"."Id", "j"."Name", "j"."OwnedCollection", "j"."OwnedCollection"
+FROM "JsonEntitiesSingleOwned" "j"
 """);
     }
 
@@ -75,9 +75,9 @@ FROM "JsonEntitiesSingleOwned" AS j
         await base.Basic_json_projection_owner_entity_duplicated_NoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Name", j."OwnedCollection", j."OwnedCollection"
-FROM "JsonEntitiesSingleOwned" AS j
+"""
+SELECT "j"."Id", "j"."Name", "j"."OwnedCollection", "j"."OwnedCollection"
+FROM "JsonEntitiesSingleOwned" "j"
 """);
     }
 
@@ -86,9 +86,9 @@ FROM "JsonEntitiesSingleOwned" AS j
         await base.Basic_json_projection_owner_entity_twice(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -97,9 +97,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Basic_json_projection_owner_entity_twice_NoTracking(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -108,9 +108,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Basic_json_projection_owner_entity_twice_NoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -143,9 +143,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Basic_json_projection_owned_reference_root(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot", j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."OwnedReferenceRoot", "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -154,9 +154,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Basic_json_projection_owned_reference_root_NoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot", j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."OwnedReferenceRoot", "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -165,10 +165,10 @@ FROM "JsonEntitiesBasic" AS j
         await base.Basic_json_projection_owned_reference_duplicated2(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot", j."Id", j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedReferenceLeaf}', j."OwnedReferenceRoot", j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedReferenceLeaf}'
-FROM "JsonEntitiesBasic" AS j
-ORDER BY j."Id" NULLS FIRST
+"""
+SELECT "j"."OwnedReferenceRoot", "j"."Id", ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedReferenceLeaf'), "j"."OwnedReferenceRoot", ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedReferenceLeaf')
+FROM "JsonEntitiesBasic" "j"
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -177,10 +177,10 @@ ORDER BY j."Id" NULLS FIRST
         await base.Basic_json_projection_owned_reference_duplicated2_NoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot", j."Id", j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedReferenceLeaf}', j."OwnedReferenceRoot", j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedReferenceLeaf}'
-FROM "JsonEntitiesBasic" AS j
-ORDER BY j."Id" NULLS FIRST
+"""
+SELECT "j"."OwnedReferenceRoot", "j"."Id", ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedReferenceLeaf'), "j"."OwnedReferenceRoot", ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedReferenceLeaf')
+FROM "JsonEntitiesBasic" "j"
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -189,10 +189,10 @@ ORDER BY j."Id" NULLS FIRST
         await base.Basic_json_projection_owned_reference_duplicated(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot", j."Id", j."OwnedReferenceRoot" -> 'OwnedReferenceBranch', j."OwnedReferenceRoot", j."OwnedReferenceRoot" -> 'OwnedReferenceBranch'
-FROM "JsonEntitiesBasic" AS j
-ORDER BY j."Id" NULLS FIRST
+"""
+SELECT "j"."OwnedReferenceRoot", "j"."Id", ____ef_json_query("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), "j"."OwnedReferenceRoot", ____ef_json_query("j"."OwnedReferenceRoot", 'OwnedReferenceBranch')
+FROM "JsonEntitiesBasic" "j"
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -201,10 +201,10 @@ ORDER BY j."Id" NULLS FIRST
         await base.Basic_json_projection_owned_reference_duplicated_NoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot", j."Id", j."OwnedReferenceRoot" -> 'OwnedReferenceBranch', j."OwnedReferenceRoot", j."OwnedReferenceRoot" -> 'OwnedReferenceBranch'
-FROM "JsonEntitiesBasic" AS j
-ORDER BY j."Id" NULLS FIRST
+"""
+SELECT "j"."OwnedReferenceRoot", "j"."Id", ____ef_json_query("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), "j"."OwnedReferenceRoot", ____ef_json_query("j"."OwnedReferenceRoot", 'OwnedReferenceBranch')
+FROM "JsonEntitiesBasic" "j"
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -213,9 +213,9 @@ ORDER BY j."Id" NULLS FIRST
         await base.Basic_json_projection_owned_collection_root(async);
 
         AssertSql(
-            """
-SELECT j."OwnedCollectionRoot", j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."OwnedCollectionRoot", "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -224,9 +224,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Basic_json_projection_owned_collection_root_NoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."OwnedCollectionRoot", j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."OwnedCollectionRoot", "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -235,9 +235,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Basic_json_projection_owned_reference_branch(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot" -> 'OwnedReferenceBranch', j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT ____ef_json_query("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -246,9 +246,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Basic_json_projection_owned_reference_branch_NoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot" -> 'OwnedReferenceBranch', j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT ____ef_json_query("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -257,9 +257,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Basic_json_projection_owned_collection_branch(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot" -> 'OwnedCollectionBranch', j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT ____ef_json_query("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -268,9 +268,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Basic_json_projection_owned_collection_branch_NoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot" -> 'OwnedCollectionBranch', j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT ____ef_json_query("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -279,9 +279,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Basic_json_projection_owned_reference_leaf(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedReferenceLeaf}', j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedReferenceLeaf'), "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -290,9 +290,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Basic_json_projection_owned_collection_leaf(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedCollectionLeaf}', j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedCollectionLeaf'), "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -301,9 +301,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Basic_json_projection_scalar(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot" ->> 'Name'
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT ____ef_json_extract("j"."OwnedReferenceRoot", 'Name')
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -312,10 +312,10 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_scalar_length(async);
 
         AssertSql(
-            """
-SELECT j."Name"
-FROM "JsonEntitiesBasic" AS j
-WHERE length(j."OwnedReferenceRoot" ->> 'Name')::int > 2
+"""
+SELECT "j"."Name"
+FROM "JsonEntitiesBasic" "j"
+WHERE CAST(length(____ef_json_extract("j"."OwnedReferenceRoot", 'Name')) AS integer) > 2
 """);
     }
 
@@ -324,9 +324,9 @@ WHERE length(j."OwnedReferenceRoot" ->> 'Name')::int > 2
         await base.Basic_json_projection_enum_inside_json_entity(async);
 
         AssertSql(
-            """
-SELECT j."Id", CAST(j."OwnedReferenceRoot" #>> '{OwnedReferenceBranch,Enum}' AS integer) AS "Enum"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", CAST(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'Enum') AS integer) AS "Enum"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -335,9 +335,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_projection_enum_with_custom_conversion(async);
 
         AssertSql(
-            """
-SELECT j."Id", CAST(j.json_reference_custom_naming ->> '1CustomEnum' AS integer) AS "Enum"
-FROM "JsonEntitiesCustomNaming" AS j
+"""
+SELECT "j"."Id", CAST(____ef_json_extract("j"."json_reference_custom_naming", '1CustomEnum') AS integer) AS "Enum"
+FROM "JsonEntitiesCustomNaming" "j"
 """);
     }
 
@@ -346,9 +346,9 @@ FROM "JsonEntitiesCustomNaming" AS j
         await base.Json_projection_with_deduplication(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."OwnedReferenceRoot" -> 'OwnedReferenceBranch', j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedReferenceLeaf}', j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedCollectionLeaf}', j."OwnedReferenceRoot" -> 'OwnedCollectionBranch', j."OwnedReferenceRoot" #>> '{OwnedReferenceBranch,OwnedReferenceLeaf,SomethingSomething}'
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", ____ef_json_query("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedReferenceLeaf'), ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedCollectionLeaf'), ____ef_json_query("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), ____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedReferenceLeaf'), 'SomethingSomething')
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -357,9 +357,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_projection_with_deduplication_reverse_order(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedReferenceLeaf}', j."Id", j."OwnedReferenceRoot", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedReferenceLeaf'), "j"."Id", "j"."OwnedReferenceRoot", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -368,10 +368,10 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_property_in_predicate(async);
 
         AssertSql(
-            """
-SELECT j."Id"
-FROM "JsonEntitiesBasic" AS j
-WHERE (CAST(j."OwnedReferenceRoot" #>> '{OwnedReferenceBranch,Fraction}' AS numeric(18,2))) < 20.5
+"""
+SELECT "j"."Id"
+FROM "JsonEntitiesBasic" "j"
+WHERE (CAST(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'Fraction') AS numeric(18,2))) < 20.5
 """);
     }
 
@@ -380,19 +380,19 @@ WHERE (CAST(j."OwnedReferenceRoot" #>> '{OwnedReferenceBranch,Fraction}' AS nume
         await base.Json_subquery_property_pushdown_length(async);
 
         AssertSql(
-            """
+"""
 $__p_0='3'
 
-SELECT length(j1.c)::int
+SELECT CAST(length("j1"."c") AS integer)
 FROM (
-    SELECT DISTINCT j0.c
+    SELECT DISTINCT "j0"."c"
     FROM (
-        SELECT j."OwnedReferenceRoot" #>> '{OwnedReferenceBranch,OwnedReferenceLeaf,SomethingSomething}' AS c
-        FROM "JsonEntitiesBasic" AS j
-        ORDER BY j."Id" NULLS FIRST
+        SELECT ____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedReferenceLeaf'), 'SomethingSomething') AS "c"
+        FROM "JsonEntitiesBasic" "j"
+        ORDER BY "j"."Id" NULLS FIRST
         LIMIT $__p_0
-    ) AS j0
-) AS j1
+    ) AS "j0"
+) AS "j1"
 """);
     }
 
@@ -401,19 +401,19 @@ FROM (
         await base.Json_subquery_reference_pushdown_reference(async);
 
         AssertSql(
-            """
+"""
 $__p_0='10'
 
-SELECT j1.c -> 'OwnedReferenceBranch', j1."Id"
+SELECT ____ef_json_query("j1"."c", 'OwnedReferenceBranch'), "j1"."Id"
 FROM (
-    SELECT DISTINCT j0.c AS c, j0."Id"
+    SELECT DISTINCT "j0"."c" AS "c", "j0"."Id"
     FROM (
-        SELECT j."OwnedReferenceRoot" AS c, j."Id"
-        FROM "JsonEntitiesBasic" AS j
-        ORDER BY j."Id" NULLS FIRST
+        SELECT "j"."OwnedReferenceRoot" AS "c", "j"."Id"
+        FROM "JsonEntitiesBasic" "j"
+        ORDER BY "j"."Id" NULLS FIRST
         LIMIT $__p_0
-    ) AS j0
-) AS j1
+    ) AS "j0"
+) AS "j1"
 """);
     }
 
@@ -469,27 +469,27 @@ FROM (
         await base.Json_subquery_reference_pushdown_reference_pushdown_reference(async);
 
         AssertSql(
-            """
+"""
 $__p_0='10'
 
-SELECT j3.c -> 'OwnedReferenceLeaf', j3."Id"
+SELECT ____ef_json_query("j3"."c", 'OwnedReferenceLeaf'), "j3"."Id"
 FROM (
-    SELECT DISTINCT j2.c AS c, j2."Id"
+    SELECT DISTINCT "j2"."c" AS "c", "j2"."Id"
     FROM (
-        SELECT j1.c -> 'OwnedReferenceBranch' AS c, j1."Id"
+        SELECT ____ef_json_query("j1"."c", 'OwnedReferenceBranch') AS "c", "j1"."Id"
         FROM (
-            SELECT DISTINCT j0.c AS c, j0."Id", j0.c AS c0
+            SELECT DISTINCT "j0"."c" AS "c", "j0"."Id", "j0"."c" AS "c0"
             FROM (
-                SELECT j."OwnedReferenceRoot" AS c, j."Id"
-                FROM "JsonEntitiesBasic" AS j
-                ORDER BY j."Id" NULLS FIRST
+                SELECT "j"."OwnedReferenceRoot" AS "c", "j"."Id"
+                FROM "JsonEntitiesBasic" "j"
+                ORDER BY "j"."Id" NULLS FIRST
                 LIMIT $__p_0
-            ) AS j0
-        ) AS j1
-        ORDER BY j1.c0 ->> 'Name' NULLS FIRST
+            ) AS "j0"
+        ) AS "j1"
+        ORDER BY ____ef_json_extract("j1"."c0", 'Name') NULLS FIRST
         LIMIT $__p_0
-    ) AS j2
-) AS j3
+    ) AS "j2"
+) AS "j3"
 """);
     }
 
@@ -498,27 +498,27 @@ FROM (
         await base.Json_subquery_reference_pushdown_reference_pushdown_collection(async);
 
         AssertSql(
-            """
+"""
 $__p_0='10'
 
-SELECT j3.c -> 'OwnedCollectionLeaf', j3."Id"
+SELECT ____ef_json_query("j3"."c", 'OwnedCollectionLeaf'), "j3"."Id"
 FROM (
-    SELECT DISTINCT j2.c AS c, j2."Id"
+    SELECT DISTINCT "j2"."c" AS "c", "j2"."Id"
     FROM (
-        SELECT j1.c -> 'OwnedReferenceBranch' AS c, j1."Id"
+        SELECT ____ef_json_query("j1"."c", 'OwnedReferenceBranch') AS "c", "j1"."Id"
         FROM (
-            SELECT DISTINCT j0.c AS c, j0."Id", j0.c AS c0
+            SELECT DISTINCT "j0"."c" AS "c", "j0"."Id", "j0"."c" AS "c0"
             FROM (
-                SELECT j."OwnedReferenceRoot" AS c, j."Id"
-                FROM "JsonEntitiesBasic" AS j
-                ORDER BY j."Id" NULLS FIRST
+                SELECT "j"."OwnedReferenceRoot" AS "c", "j"."Id"
+                FROM "JsonEntitiesBasic" "j"
+                ORDER BY "j"."Id" NULLS FIRST
                 LIMIT $__p_0
-            ) AS j0
-        ) AS j1
-        ORDER BY j1.c0 ->> 'Name' NULLS FIRST
+            ) AS "j0"
+        ) AS "j1"
+        ORDER BY ____ef_json_extract("j1"."c0", 'Name') NULLS FIRST
         LIMIT $__p_0
-    ) AS j2
-) AS j3
+    ) AS "j2"
+) AS "j3"
 """);
     }
 
@@ -527,19 +527,19 @@ FROM (
         await base.Json_subquery_reference_pushdown_property(async);
 
         AssertSql(
-            """
+"""
 $__p_0='10'
 
-SELECT j1.c ->> 'SomethingSomething'
+SELECT ____ef_json_extract("j1"."c", 'SomethingSomething')
 FROM (
-    SELECT DISTINCT j0.c AS c, j0."Id"
+    SELECT DISTINCT "j0"."c" AS "c", "j0"."Id"
     FROM (
-        SELECT j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedReferenceLeaf}' AS c, j."Id"
-        FROM "JsonEntitiesBasic" AS j
-        ORDER BY j."Id" NULLS FIRST
+        SELECT ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedReferenceLeaf') AS "c", "j"."Id"
+        FROM "JsonEntitiesBasic" "j"
+        ORDER BY "j"."Id" NULLS FIRST
         LIMIT $__p_0
-    ) AS j0
-) AS j1
+    ) AS "j0"
+) AS "j1"
 """);
     }
 
@@ -548,9 +548,9 @@ FROM (
         await base.Custom_naming_projection_owner_entity(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Title", j.json_collection_custom_naming, j.json_reference_custom_naming
-FROM "JsonEntitiesCustomNaming" AS j
+"""
+SELECT "j"."Id", "j"."Title", "j"."json_collection_custom_naming", "j"."json_reference_custom_naming"
+FROM "JsonEntitiesCustomNaming" "j"
 """);
     }
 
@@ -559,9 +559,9 @@ FROM "JsonEntitiesCustomNaming" AS j
         await base.Custom_naming_projection_owned_reference(async);
 
         AssertSql(
-            """
-SELECT j.json_reference_custom_naming -> 'Custom#OwnedReferenceBranch`-=[]\;'',./~!@#$%^&*()_+{}|:"<>?独角兽π獨角獸', j."Id"
-FROM "JsonEntitiesCustomNaming" AS j
+"""
+SELECT ____ef_json_query("j"."json_reference_custom_naming", 'Custom#OwnedReferenceBranch`-=[]\;'',./~!@#$%^&*()_+{}|:"<>?独角兽π獨角獸'), "j"."Id"
+FROM "JsonEntitiesCustomNaming" "j"
 """);
     }
 
@@ -570,10 +570,10 @@ FROM "JsonEntitiesCustomNaming" AS j
         await base.Custom_naming_projection_owned_collection(async);
 
         AssertSql(
-            """
-SELECT j.json_collection_custom_naming, j."Id"
-FROM "JsonEntitiesCustomNaming" AS j
-ORDER BY j."Id" NULLS FIRST
+"""
+SELECT "j"."json_collection_custom_naming", "j"."Id"
+FROM "JsonEntitiesCustomNaming" "j"
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -582,9 +582,9 @@ ORDER BY j."Id" NULLS FIRST
         await base.Custom_naming_projection_owned_scalar(async);
 
         AssertSql(
-            """
-SELECT CAST(j.json_reference_custom_naming #>> ARRAY['Custom#OwnedReferenceBranch`-=[]\;'',./~!@#$%^&*()_+{}|:"<>?独角兽π獨角獸','ユニコーンFraction一角獣']::text[] AS double precision)
-FROM "JsonEntitiesCustomNaming" AS j
+"""
+SELECT CAST(____ef_json_extract(____ef_json_extract("j"."json_reference_custom_naming", 'Custom#OwnedReferenceBranch`-=[]\;'',./~!@#$%^&*()_+{}|:"<>?独角兽π獨角獸'), 'ユニコーンFraction一角獣') AS double precision)
+FROM "JsonEntitiesCustomNaming" "j"
 """);
     }
 
@@ -593,9 +593,9 @@ FROM "JsonEntitiesCustomNaming" AS j
         await base.Custom_naming_projection_everything(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Title", j.json_collection_custom_naming, j.json_reference_custom_naming, j.json_reference_custom_naming, j.json_reference_custom_naming -> 'Custom#OwnedReferenceBranch`-=[]\;'',./~!@#$%^&*()_+{}|:"<>?独角兽π獨角獸', j.json_collection_custom_naming, j.json_reference_custom_naming -> 'CustomOwnedCollectionBranch', j.json_reference_custom_naming ->> 'CustomName', CAST(j.json_reference_custom_naming #>> ARRAY['Custom#OwnedReferenceBranch`-=[]\;'',./~!@#$%^&*()_+{}|:"<>?独角兽π獨角獸','ユニコーンFraction一角獣']::text[] AS double precision)
-FROM "JsonEntitiesCustomNaming" AS j
+"""
+SELECT "j"."Id", "j"."Title", "j"."json_collection_custom_naming", "j"."json_reference_custom_naming", "j"."json_reference_custom_naming", ____ef_json_query("j"."json_reference_custom_naming", 'Custom#OwnedReferenceBranch`-=[]\;'',./~!@#$%^&*()_+{}|:"<>?独角兽π獨角獸'), "j"."json_collection_custom_naming", ____ef_json_query("j"."json_reference_custom_naming", 'CustomOwnedCollectionBranch'), ____ef_json_extract("j"."json_reference_custom_naming", 'CustomName'), CAST(____ef_json_extract(____ef_json_extract("j"."json_reference_custom_naming", 'Custom#OwnedReferenceBranch`-=[]\;'',./~!@#$%^&*()_+{}|:"<>?独角兽π獨角獸'), 'ユニコーンFraction一角獣') AS double precision)
+FROM "JsonEntitiesCustomNaming" "j"
 """);
     }
 
@@ -604,9 +604,9 @@ FROM "JsonEntitiesCustomNaming" AS j
         await base.Project_entity_with_single_owned(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Name", j."OwnedCollection"
-FROM "JsonEntitiesSingleOwned" AS j
+"""
+SELECT "j"."Id", "j"."Name", "j"."OwnedCollection"
+FROM "JsonEntitiesSingleOwned" "j"
 """);
     }
 
@@ -615,10 +615,10 @@ FROM "JsonEntitiesSingleOwned" AS j
         await base.Left_join_json_entities(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Name", j."OwnedCollection", j0."Id", j0."EntityBasicId", j0."Name", j0."OwnedCollectionRoot", j0."OwnedReferenceRoot"
-FROM "JsonEntitiesSingleOwned" AS j
-LEFT JOIN "JsonEntitiesBasic" AS j0 ON j."Id" = j0."Id"
+"""
+SELECT "j"."Id", "j"."Name", "j"."OwnedCollection", "j0"."Id", "j0"."EntityBasicId", "j0"."Name", "j0"."OwnedCollectionRoot", "j0"."OwnedReferenceRoot"
+FROM "JsonEntitiesSingleOwned" "j"
+LEFT JOIN "JsonEntitiesBasic" "j0" ON "j"."Id" = "j0"."Id"
 """);
     }
 
@@ -627,10 +627,10 @@ LEFT JOIN "JsonEntitiesBasic" AS j0 ON j."Id" = j0."Id"
         await base.Left_join_json_entities_complex_projection(async);
 
         AssertSql(
-            """
-SELECT j."Id", j0."Id", j0."OwnedReferenceRoot", j0."OwnedReferenceRoot" -> 'OwnedReferenceBranch', j0."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedReferenceLeaf}', j0."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedCollectionLeaf}'
-FROM "JsonEntitiesSingleOwned" AS j
-LEFT JOIN "JsonEntitiesBasic" AS j0 ON j."Id" = j0."Id"
+"""
+SELECT "j"."Id", "j0"."Id", "j0"."OwnedReferenceRoot", ____ef_json_query("j0"."OwnedReferenceRoot", 'OwnedReferenceBranch'), ____ef_json_query(____ef_json_extract("j0"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedReferenceLeaf'), ____ef_json_query(____ef_json_extract("j0"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedCollectionLeaf')
+FROM "JsonEntitiesSingleOwned" "j"
+LEFT JOIN "JsonEntitiesBasic" "j0" ON "j"."Id" = "j0"."Id"
 """);
     }
 
@@ -639,10 +639,10 @@ LEFT JOIN "JsonEntitiesBasic" AS j0 ON j."Id" = j0."Id"
         await base.Left_join_json_entities_json_being_inner(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot", j0."Id", j0."Name", j0."OwnedCollection"
-FROM "JsonEntitiesBasic" AS j
-LEFT JOIN "JsonEntitiesSingleOwned" AS j0 ON j."Id" = j0."Id"
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot", "j0"."Id", "j0"."Name", "j0"."OwnedCollection"
+FROM "JsonEntitiesBasic" "j"
+LEFT JOIN "JsonEntitiesSingleOwned" "j0" ON "j"."Id" = "j0"."Id"
 """);
     }
 
@@ -651,10 +651,10 @@ LEFT JOIN "JsonEntitiesSingleOwned" AS j0 ON j."Id" = j0."Id"
         await base.Left_join_json_entities_complex_projection_json_being_inner(async);
 
         AssertSql(
-            """
-SELECT j."Id", j0."Id", j."OwnedReferenceRoot", j."OwnedReferenceRoot" -> 'OwnedReferenceBranch', j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedReferenceLeaf}', j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedCollectionLeaf}', j0."Name"
-FROM "JsonEntitiesBasic" AS j
-LEFT JOIN "JsonEntitiesSingleOwned" AS j0 ON j."Id" = j0."Id"
+"""
+SELECT "j"."Id", "j0"."Id", "j"."OwnedReferenceRoot", ____ef_json_query("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedReferenceLeaf'), ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedCollectionLeaf'), "j0"."Name"
+FROM "JsonEntitiesBasic" "j"
+LEFT JOIN "JsonEntitiesSingleOwned" "j0" ON "j"."Id" = "j0"."Id"
 """);
     }
 
@@ -663,16 +663,16 @@ LEFT JOIN "JsonEntitiesSingleOwned" AS j0 ON j."Id" = j0."Id"
         await base.Project_json_entity_FirstOrDefault_subquery(async);
 
         AssertSql(
-            """
-SELECT j1.c, j1."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j1"."c", "j1"."Id"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT j0."OwnedReferenceRoot" -> 'OwnedReferenceBranch' AS c, j0."Id"
-    FROM "JsonEntitiesBasic" AS j0
-    ORDER BY j0."Id" NULLS FIRST
+    SELECT ____ef_json_query("j0"."OwnedReferenceRoot", 'OwnedReferenceBranch') AS "c", "j0"."Id"
+    FROM "JsonEntitiesBasic" "j0"
+    ORDER BY "j0"."Id" NULLS FIRST
     LIMIT 1
-) AS j1 ON TRUE
-ORDER BY j."Id" NULLS FIRST
+) AS "j1" ON TRUE
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -681,14 +681,14 @@ ORDER BY j."Id" NULLS FIRST
         await base.Project_json_entity_FirstOrDefault_subquery_with_binding_on_top(async);
 
         AssertSql(
-            """
+"""
 SELECT (
-    SELECT CAST(j0."OwnedReferenceRoot" #>> '{OwnedReferenceBranch,Date}' AS timestamp without time zone)
-    FROM "JsonEntitiesBasic" AS j0
-    ORDER BY j0."Id" NULLS FIRST
+    SELECT CAST(____ef_json_extract(____ef_json_extract("j0"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'Date') AS timestamp without time zone)
+    FROM "JsonEntitiesBasic" "j0"
+    ORDER BY "j0"."Id" NULLS FIRST
     LIMIT 1)
-FROM "JsonEntitiesBasic" AS j
-ORDER BY j."Id" NULLS FIRST
+FROM "JsonEntitiesBasic" "j"
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -705,16 +705,16 @@ ORDER BY j."Id" NULLS FIRST
         await base.Project_json_entity_FirstOrDefault_subquery_deduplication(async);
 
         AssertSql(
-            """
-SELECT j1.c, j1."Id", j1.c0, j1."Id0", j1.c1, j1.c2, j1.c3, j1.c4
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j1"."c", "j1"."Id", "j1"."c0", "j1"."Id0", "j1"."c1", "j1"."c2", "j1"."c3", "j1"."c4"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT j."OwnedReferenceRoot" -> 'OwnedCollectionBranch' AS c, j."Id", j0."OwnedReferenceRoot" AS c0, j0."Id" AS "Id0", j0."OwnedReferenceRoot" -> 'OwnedReferenceBranch' AS c1, j0."OwnedReferenceRoot" ->> 'Name' AS c2, CAST(j."OwnedReferenceRoot" #>> '{OwnedReferenceBranch,Enum}' AS integer) AS c3, 1 AS c4
-    FROM "JsonEntitiesBasic" AS j0
-    ORDER BY j0."Id" NULLS FIRST
+    SELECT ____ef_json_query("j"."OwnedReferenceRoot", 'OwnedCollectionBranch') AS "c", "j"."Id", "j0"."OwnedReferenceRoot" AS "c0", "j0"."Id" AS "Id0", ____ef_json_query("j0"."OwnedReferenceRoot", 'OwnedReferenceBranch') AS "c1", ____ef_json_extract("j0"."OwnedReferenceRoot", 'Name') AS "c2", CAST(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'Enum') AS integer) AS "c3", 1 AS "c4"
+    FROM "JsonEntitiesBasic" "j0"
+    ORDER BY "j0"."Id" NULLS FIRST
     LIMIT 1
-) AS j1 ON TRUE
-ORDER BY j."Id" NULLS FIRST
+) AS "j1" ON TRUE
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -723,16 +723,16 @@ ORDER BY j."Id" NULLS FIRST
         await base.Project_json_entity_FirstOrDefault_subquery_deduplication_and_outer_reference(async);
 
         AssertSql(
-            """
-SELECT j1.c, j1."Id", j1.c0, j1."Id0", j1.c1, j1.c2, j1.c3, j1.c4
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j1"."c", "j1"."Id", "j1"."c0", "j1"."Id0", "j1"."c1", "j1"."c2", "j1"."c3", "j1"."c4"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT j."OwnedReferenceRoot" -> 'OwnedCollectionBranch' AS c, j."Id", j0."OwnedReferenceRoot" AS c0, j0."Id" AS "Id0", j0."OwnedReferenceRoot" -> 'OwnedReferenceBranch' AS c1, j0."OwnedReferenceRoot" ->> 'Name' AS c2, CAST(j."OwnedReferenceRoot" #>> '{OwnedReferenceBranch,Enum}' AS integer) AS c3, 1 AS c4
-    FROM "JsonEntitiesBasic" AS j0
-    ORDER BY j0."Id" NULLS FIRST
+    SELECT ____ef_json_query("j"."OwnedReferenceRoot", 'OwnedCollectionBranch') AS "c", "j"."Id", "j0"."OwnedReferenceRoot" AS "c0", "j0"."Id" AS "Id0", ____ef_json_query("j0"."OwnedReferenceRoot", 'OwnedReferenceBranch') AS "c1", ____ef_json_extract("j0"."OwnedReferenceRoot", 'Name') AS "c2", CAST(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'Enum') AS integer) AS "c3", 1 AS "c4"
+    FROM "JsonEntitiesBasic" "j0"
+    ORDER BY "j0"."Id" NULLS FIRST
     LIMIT 1
-) AS j1 ON TRUE
-ORDER BY j."Id" NULLS FIRST
+) AS "j1" ON TRUE
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -741,16 +741,16 @@ ORDER BY j."Id" NULLS FIRST
         await base.Project_json_entity_FirstOrDefault_subquery_deduplication_outer_reference_and_pruning(async);
 
         AssertSql(
-            """
-SELECT j1.c, j1."Id", j1.c0
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j1"."c", "j1"."Id", "j1"."c0"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT j."OwnedReferenceRoot" -> 'OwnedCollectionBranch' AS c, j."Id", 1 AS c0
-    FROM "JsonEntitiesBasic" AS j0
-    ORDER BY j0."Id" NULLS FIRST
+    SELECT ____ef_json_query("j"."OwnedReferenceRoot", 'OwnedCollectionBranch') AS "c", "j"."Id", 1 AS "c0"
+    FROM "JsonEntitiesBasic" "j0"
+    ORDER BY "j0"."Id" NULLS FIRST
     LIMIT 1
-) AS j1 ON TRUE
-ORDER BY j."Id" NULLS FIRST
+) AS "j1" ON TRUE
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -759,9 +759,9 @@ ORDER BY j."Id" NULLS FIRST
         await base.Json_entity_with_inheritance_basic_projection(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Discriminator", j."Name", j."Fraction", j."CollectionOnBase", j."ReferenceOnBase", j."CollectionOnDerived", j."ReferenceOnDerived"
-FROM "JsonEntitiesInheritance" AS j
+"""
+SELECT "j"."Id", "j"."Discriminator", "j"."Name", "j"."Fraction", "j"."CollectionOnBase", "j"."ReferenceOnBase", "j"."CollectionOnDerived", "j"."ReferenceOnDerived"
+FROM "JsonEntitiesInheritance" "j"
 """);
     }
 
@@ -770,10 +770,10 @@ FROM "JsonEntitiesInheritance" AS j
         await base.Json_entity_with_inheritance_project_derived(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Discriminator", j."Name", j."Fraction", j."CollectionOnBase", j."ReferenceOnBase", j."CollectionOnDerived", j."ReferenceOnDerived"
-FROM "JsonEntitiesInheritance" AS j
-WHERE j."Discriminator" = 'JsonEntityInheritanceDerived'
+"""
+SELECT "j"."Id", "j"."Discriminator", "j"."Name", "j"."Fraction", "j"."CollectionOnBase", "j"."ReferenceOnBase", "j"."CollectionOnDerived", "j"."ReferenceOnDerived"
+FROM "JsonEntitiesInheritance" "j"
+WHERE "j"."Discriminator" = 'JsonEntityInheritanceDerived'
 """);
     }
 
@@ -782,9 +782,9 @@ WHERE j."Discriminator" = 'JsonEntityInheritanceDerived'
         await base.Json_entity_with_inheritance_project_navigations(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."ReferenceOnBase", j."CollectionOnBase"
-FROM "JsonEntitiesInheritance" AS j
+"""
+SELECT "j"."Id", "j"."ReferenceOnBase", "j"."CollectionOnBase"
+FROM "JsonEntitiesInheritance" "j"
 """);
     }
 
@@ -793,10 +793,10 @@ FROM "JsonEntitiesInheritance" AS j
         await base.Json_entity_with_inheritance_project_navigations_on_derived(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."ReferenceOnBase", j."ReferenceOnDerived", j."CollectionOnBase", j."CollectionOnDerived"
-FROM "JsonEntitiesInheritance" AS j
-WHERE j."Discriminator" = 'JsonEntityInheritanceDerived'
+"""
+SELECT "j"."Id", "j"."ReferenceOnBase", "j"."ReferenceOnDerived", "j"."CollectionOnBase", "j"."CollectionOnDerived"
+FROM "JsonEntitiesInheritance" "j"
+WHERE "j"."Discriminator" = 'JsonEntityInheritanceDerived'
 """);
     }
 
@@ -813,9 +813,9 @@ WHERE j."Discriminator" = 'JsonEntityInheritanceDerived'
         await base.Json_collection_index_in_projection_basic(async);
 
         AssertSql(
-            """
-SELECT j."OwnedCollectionRoot" -> 1, j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT ____ef_json_query("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -824,9 +824,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_ElementAt_in_projection(async);
 
         AssertSql(
-            """
-SELECT j."OwnedCollectionRoot" -> 1, j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT ____ef_json_query("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -835,9 +835,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_ElementAtOrDefault_in_projection(async);
 
         AssertSql(
-            """
-SELECT j."OwnedCollectionRoot" -> 1, j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT ____ef_json_query("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -846,9 +846,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_in_projection_project_collection(async);
 
         AssertSql(
-            """
-SELECT j."OwnedCollectionRoot" #> '{1,OwnedCollectionBranch}', j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), 'OwnedCollectionBranch'), "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -857,9 +857,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_ElementAt_project_collection(async);
 
         AssertSql(
-            """
-SELECT j."OwnedCollectionRoot" #> '{1,OwnedCollectionBranch}', j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), 'OwnedCollectionBranch'), "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -868,9 +868,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_ElementAtOrDefault_project_collection(async);
 
         AssertSql(
-            """
-SELECT j."OwnedCollectionRoot" #> '{1,OwnedCollectionBranch}', j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), 'OwnedCollectionBranch'), "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -879,11 +879,11 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_in_projection_using_parameter(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='0'
 
-SELECT j."OwnedCollectionRoot" -> $__prm_0, j."Id", $__prm_0
-FROM "JsonEntitiesBasic" AS j
+SELECT ____ef_json_query("j"."OwnedCollectionRoot", CAST($__prm_0 AS VARCHAR)), "j"."Id", $__prm_0
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -892,9 +892,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_in_projection_using_column(async);
 
         AssertSql(
-            """
-SELECT j."OwnedCollectionRoot" -> j."Id", j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT ____ef_json_query("j"."OwnedCollectionRoot", CAST("j"."Id" AS VARCHAR)), "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -961,11 +961,11 @@ ORDER BY j."Id" NULLS FIRST
         await base.Json_collection_index_in_projection_nested(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='1'
 
-SELECT j."OwnedCollectionRoot" #> ARRAY[0,'OwnedCollectionBranch',$__prm_0]::text[], j."Id", $__prm_0
-FROM "JsonEntitiesBasic" AS j
+SELECT ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(0 AS VARCHAR)), 'OwnedCollectionBranch'), CAST($__prm_0 AS VARCHAR)), "j"."Id", $__prm_0
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -974,11 +974,11 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_in_projection_nested_project_scalar(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='1'
 
-SELECT CAST(j."OwnedCollectionRoot" #>> ARRAY[0,'OwnedCollectionBranch',$__prm_0,'Date']::text[] AS timestamp without time zone)
-FROM "JsonEntitiesBasic" AS j
+SELECT CAST(____ef_json_extract(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(0 AS VARCHAR)), 'OwnedCollectionBranch'), CAST($__prm_0 AS VARCHAR)), 'Date') AS timestamp without time zone)
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -987,11 +987,11 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_in_projection_nested_project_reference(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='1'
 
-SELECT j."OwnedCollectionRoot" #> ARRAY[0,'OwnedCollectionBranch',$__prm_0,'OwnedReferenceLeaf']::text[], j."Id", $__prm_0
-FROM "JsonEntitiesBasic" AS j
+SELECT ____ef_json_query(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(0 AS VARCHAR)), 'OwnedCollectionBranch'), CAST($__prm_0 AS VARCHAR)), 'OwnedReferenceLeaf'), "j"."Id", $__prm_0
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1000,12 +1000,12 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_in_projection_nested_project_collection(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='1'
 
-SELECT j."OwnedCollectionRoot" #> ARRAY[0,'OwnedCollectionBranch',$__prm_0,'OwnedCollectionLeaf']::text[], j."Id", $__prm_0
-FROM "JsonEntitiesBasic" AS j
-ORDER BY j."Id" NULLS FIRST
+SELECT ____ef_json_query(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(0 AS VARCHAR)), 'OwnedCollectionBranch'), CAST($__prm_0 AS VARCHAR)), 'OwnedCollectionLeaf'), "j"."Id", $__prm_0
+FROM "JsonEntitiesBasic" "j"
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -1014,11 +1014,11 @@ ORDER BY j."Id" NULLS FIRST
         await base.Json_collection_index_in_projection_nested_project_collection_anonymous_projection(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='1'
 
-SELECT j."Id", j."OwnedCollectionRoot" #> ARRAY[0,'OwnedCollectionBranch',$__prm_0,'OwnedCollectionLeaf']::text[], $__prm_0
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(0 AS VARCHAR)), 'OwnedCollectionBranch'), CAST($__prm_0 AS VARCHAR)), 'OwnedCollectionLeaf'), $__prm_0
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1027,10 +1027,10 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_in_predicate_using_constant(async);
 
         AssertSql(
-            """
-SELECT j."Id"
-FROM "JsonEntitiesBasic" AS j
-WHERE (j."OwnedCollectionRoot" #>> '{0,Name}') <> 'Foo' OR (j."OwnedCollectionRoot" #>> '{0,Name}') IS NULL
+"""
+SELECT "j"."Id"
+FROM "JsonEntitiesBasic" "j"
+WHERE (____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(0 AS VARCHAR)), 'Name')) <> 'Foo' OR (____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(0 AS VARCHAR)), 'Name')) IS NULL
 """);
     }
 
@@ -1039,12 +1039,12 @@ WHERE (j."OwnedCollectionRoot" #>> '{0,Name}') <> 'Foo' OR (j."OwnedCollectionRo
         await base.Json_collection_index_in_predicate_using_variable(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='1'
 
-SELECT j."Id"
-FROM "JsonEntitiesBasic" AS j
-WHERE (j."OwnedCollectionRoot" #>> ARRAY[$__prm_0,'Name']::text[]) <> 'Foo' OR (j."OwnedCollectionRoot" #>> ARRAY[$__prm_0,'Name']::text[]) IS NULL
+SELECT "j"."Id"
+FROM "JsonEntitiesBasic" "j"
+WHERE (____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST($__prm_0 AS VARCHAR)), 'Name')) <> 'Foo' OR (____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST($__prm_0 AS VARCHAR)), 'Name')) IS NULL
 """);
     }
 
@@ -1053,10 +1053,10 @@ WHERE (j."OwnedCollectionRoot" #>> ARRAY[$__prm_0,'Name']::text[]) <> 'Foo' OR (
         await base.Json_collection_index_in_predicate_using_column(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
-WHERE (j."OwnedCollectionRoot" #>> ARRAY[j."Id",'Name']::text[]) = 'e1_c2'
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
+WHERE (____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST("j"."Id" AS VARCHAR)), 'Name')) = 'e1_c2'
 """);
     }
 
@@ -1065,13 +1065,13 @@ WHERE (j."OwnedCollectionRoot" #>> ARRAY[j."Id",'Name']::text[]) = 'e1_c2'
         await base.Json_collection_index_in_predicate_using_complex_expression1(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
-WHERE (j."OwnedCollectionRoot" #>> ARRAY[CASE
-    WHEN j."Id" = 1 THEN 0
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
+WHERE (____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(CASE
+    WHEN "j"."Id" = 1 THEN 0
     ELSE 1
-END,'Name']::text[]) = 'e1_c1'
+END AS VARCHAR)), 'Name')) = 'e1_c1'
 """);
     }
 
@@ -1080,12 +1080,12 @@ END,'Name']::text[]) = 'e1_c1'
         await base.Json_collection_index_in_predicate_using_complex_expression2(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
-WHERE (j."OwnedCollectionRoot" #>> ARRAY[(
-    SELECT max(j0."Id")
-    FROM "JsonEntitiesBasic" AS j0),'Name']::text[]) = 'e1_c2'
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
+WHERE (____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST((
+    SELECT max("j0"."Id")
+    FROM "JsonEntitiesBasic" "j0") AS VARCHAR)), 'Name')) = 'e1_c2'
 """);
     }
 
@@ -1094,10 +1094,10 @@ WHERE (j."OwnedCollectionRoot" #>> ARRAY[(
         await base.Json_collection_ElementAt_in_predicate(async);
 
         AssertSql(
-            """
-SELECT j."Id"
-FROM "JsonEntitiesBasic" AS j
-WHERE (j."OwnedCollectionRoot" #>> '{1,Name}') <> 'Foo' OR (j."OwnedCollectionRoot" #>> '{1,Name}') IS NULL
+"""
+SELECT "j"."Id"
+FROM "JsonEntitiesBasic" "j"
+WHERE (____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), 'Name')) <> 'Foo' OR (____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), 'Name')) IS NULL
 """);
     }
 
@@ -1106,12 +1106,12 @@ WHERE (j."OwnedCollectionRoot" #>> '{1,Name}') <> 'Foo' OR (j."OwnedCollectionRo
         await base.Json_collection_index_in_predicate_nested_mix(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='0'
 
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
-WHERE (j."OwnedCollectionRoot" #>> ARRAY[1,'OwnedCollectionBranch',$__prm_0,'OwnedCollectionLeaf',j."Id" - 1,'SomethingSomething']::text[]) = 'e1_c2_c1_c1'
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
+WHERE (____ef_json_extract(____ef_json_extract(____ef_json_extract(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), 'OwnedCollectionBranch'), CAST($__prm_0 AS VARCHAR)), 'OwnedCollectionLeaf'), CAST("j"."Id" - 1 AS VARCHAR)), 'SomethingSomething')) = 'e1_c2_c1_c1'
 """);
     }
 
@@ -1120,9 +1120,9 @@ WHERE (j."OwnedCollectionRoot" #>> ARRAY[1,'OwnedCollectionBranch',$__prm_0,'Own
         await base.Json_collection_ElementAt_and_pushdown(async);
 
         AssertSql(
-            """
-SELECT j."Id", CAST(j."OwnedCollectionRoot" #>> '{0,Number}' AS integer) AS "CollectionElement"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", CAST(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(0 AS VARCHAR)), 'Number') AS integer) AS "CollectionElement"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1146,19 +1146,17 @@ WHERE EXISTS (
         await base.Json_collection_Where_ElementAt(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 WHERE (
-    SELECT o."OwnedReferenceLeaf" ->> 'SomethingSomething'
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedReferenceRoot" -> 'OwnedCollectionBranch') AS (
-        "Date" timestamp without time zone,
-        "Enum" integer,
-        "Fraction" numeric(18,2),
-        "Id" integer,
-        "OwnedReferenceLeaf" jsonb
-    )) WITH ORDINALITY AS o
-    WHERE o."Enum" = -3
+    SELECT ____ef_json_extract(____ef_json_extract("o"."value", 'OwnedReferenceLeaf'), 'SomethingSomething')
+    FROM LATERAL ____ef_json_each("j"."OwnedReferenceRoot", '$.OwnedCollectionBranch') AS "o"(
+        "key",
+        "value"
+    )
+    WHERE (CAST(____ef_json_extract("o"."value", 'Enum') AS integer)) = -3
+    ORDER BY "o"."key" NULLS FIRST
     LIMIT 1 OFFSET 0) = 'e1_r_c2_r'
 """);
     }
@@ -1168,16 +1166,21 @@ WHERE (
         await base.Json_collection_Skip(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 WHERE (
-    SELECT o0.c
-    FROM (
-        SELECT o."OwnedReferenceLeaf" ->> 'SomethingSomething' AS c
-        FROM ROWS FROM (jsonb_to_recordset(j."OwnedReferenceRoot" -> 'OwnedCollectionBranch') AS ("OwnedReferenceLeaf" jsonb)) WITH ORDINALITY AS o
+    SELECT "o0"."c"
+    FROM LATERAL (
+        SELECT ____ef_json_extract(____ef_json_extract("o"."value", 'OwnedReferenceLeaf'), 'SomethingSomething') AS "c", "o"."key"
+        FROM LATERAL ____ef_json_each("j"."OwnedReferenceRoot", '$.OwnedCollectionBranch') AS "o"(
+            "key",
+            "value"
+        )
+        ORDER BY "o"."key" NULLS FIRST
         OFFSET 1
-    ) AS o0
+    ) AS "o0"
+    ORDER BY "o0"."key" NULLS FIRST
     LIMIT 1 OFFSET 0) = 'e1_r_c2_r'
 """);
     }
@@ -1269,20 +1272,15 @@ WHERE EXISTS (
         await base.Json_collection_in_projection_with_composition_count(async);
 
         AssertSql(
-            """
+"""
 SELECT (
-    SELECT count(*)::int
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot") AS (
-        "Id" integer,
-        "Name" text,
-        "Names" text[],
-        "Number" integer,
-        "Numbers" integer[],
-        "OwnedCollectionBranch" jsonb,
-        "OwnedReferenceBranch" jsonb
-    )) WITH ORDINALITY AS o)
-FROM "JsonEntitiesBasic" AS j
-ORDER BY j."Id" NULLS FIRST
+    SELECT CAST(count(*) AS integer)
+    FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
+        "key",
+        "value"
+    ))
+FROM "JsonEntitiesBasic" "j"
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -1291,15 +1289,14 @@ ORDER BY j."Id" NULLS FIRST
         await base.Json_collection_in_projection_with_anonymous_projection_of_scalars(async);
 
         AssertSql(
-            """
-SELECT j."Id", o."Name", o."Number", o.ordinality
-FROM "JsonEntitiesBasic" AS j
-LEFT JOIN LATERAL ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot") AS (
-    "Id" integer,
-    "Name" text,
-    "Number" integer
-)) WITH ORDINALITY AS o ON TRUE
-ORDER BY j."Id" NULLS FIRST
+"""
+SELECT "j"."Id", ____ef_json_extract("o"."value", 'Name'), CAST(____ef_json_extract("o"."value", 'Number') AS integer), "o"."key"
+FROM "JsonEntitiesBasic" "j"
+LEFT JOIN LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
+    "key",
+    "value"
+) ON TRUE
+ORDER BY "j"."Id" NULLS FIRST, "o"."key" NULLS FIRST
 """);
     }
 
@@ -1308,19 +1305,18 @@ ORDER BY j."Id" NULLS FIRST
         await base.Json_collection_in_projection_with_composition_where_and_anonymous_projection_of_scalars(async);
 
         AssertSql(
-            """
-SELECT j."Id", o0."Name", o0."Number", o0.ordinality
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "o0"."Name", "o0"."Number", "o0"."key"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT o."Name", o."Number", o.ordinality
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot") AS (
-        "Id" integer,
-        "Name" text,
-        "Number" integer
-    )) WITH ORDINALITY AS o
-    WHERE o."Name" = 'Foo'
-) AS o0 ON TRUE
-ORDER BY j."Id" NULLS FIRST
+    SELECT ____ef_json_extract("o"."value", 'Name') AS "Name", CAST(____ef_json_extract("o"."value", 'Number') AS integer) AS "Number", "o"."key"
+    FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
+        "key",
+        "value"
+    )
+    WHERE (____ef_json_extract("o"."value", 'Name')) = 'Foo'
+) AS "o0" ON TRUE
+ORDER BY "j"."Id" NULLS FIRST, "o0"."key" NULLS FIRST
 """);
     }
 
@@ -1329,21 +1325,18 @@ ORDER BY j."Id" NULLS FIRST
         await base.Json_collection_in_projection_with_composition_where_and_anonymous_projection_of_primitive_arrays(async);
 
         AssertSql(
-            """
-SELECT j."Id", o0."Names", o0."Numbers", o0.ordinality
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "o0"."Names", "o0"."Numbers", "o0"."key"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT o."Names", o."Numbers", o.ordinality
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot") AS (
-        "Id" integer,
-        "Name" text,
-        "Names" text[],
-        "Number" integer,
-        "Numbers" integer[]
-    )) WITH ORDINALITY AS o
-    WHERE o."Name" = 'Foo'
-) AS o0 ON TRUE
-ORDER BY j."Id" NULLS FIRST
+    SELECT (ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Names')) ORDER BY "ordinality")) AS "Names", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Numbers')) ORDER BY "ordinality")) AS "Numbers", "o"."key"
+    FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
+        "key",
+        "value"
+    )
+    WHERE (____ef_json_extract("o"."value", 'Name')) = 'Foo'
+) AS "o0" ON TRUE
+ORDER BY "j"."Id" NULLS FIRST, "o0"."key" NULLS FIRST
 """);
     }
 
@@ -1352,23 +1345,18 @@ ORDER BY j."Id" NULLS FIRST
         await base.Json_collection_filter_in_projection(async);
 
         AssertSql(
-            """
-SELECT j."Id", o0."Id", o0."Id0", o0."Name", o0."Names", o0."Number", o0."Numbers", o0.c, o0.c0, o0.ordinality
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "o0"."c", "o0"."Id", "o0"."key"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT j."Id", o."Id" AS "Id0", o."Name", o."Names", o."Number", o."Numbers", o."OwnedCollectionBranch" AS c, o."OwnedReferenceBranch" AS c0, o.ordinality
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot") AS (
-        "Id" integer,
-        "Name" text,
-        "Names" text[],
-        "Number" integer,
-        "Numbers" integer[],
-        "OwnedCollectionBranch" jsonb,
-        "OwnedReferenceBranch" jsonb
-    )) WITH ORDINALITY AS o
-    WHERE o."Name" <> 'Foo' OR o."Name" IS NULL
-) AS o0 ON TRUE
-ORDER BY j."Id" NULLS FIRST
+    SELECT "o"."value" AS "c", "j"."Id", "o"."key"
+    FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
+        "key",
+        "value"
+    )
+    WHERE (____ef_json_extract("o"."value", 'Name')) <> 'Foo' OR (____ef_json_extract("o"."value", 'Name')) IS NULL
+) AS "o0" ON TRUE
+ORDER BY "j"."Id" NULLS FIRST, "o0"."key" NULLS FIRST
 """);
     }
 
@@ -1377,29 +1365,25 @@ ORDER BY j."Id" NULLS FIRST
         await base.Json_nested_collection_filter_in_projection(async);
 
         AssertSql(
-            """
-SELECT j."Id", s.ordinality, s."Id", s."Date", s."Enum", s."Enums", s."Fraction", s."Id0", s."NullableEnum", s."NullableEnums", s.c, s.c0, s.ordinality0
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "s"."key", "s"."c", "s"."Id", "s"."key0"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT o.ordinality, o1."Id", o1."Date", o1."Enum", o1."Enums", o1."Fraction", o1."Id0", o1."NullableEnum", o1."NullableEnums", o1.c, o1.c0, o1.ordinality AS ordinality0
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot") AS ("OwnedCollectionBranch" jsonb)) WITH ORDINALITY AS o
+    SELECT "o"."key", "o1"."c", "o1"."Id", "o1"."key" AS "key0"
+    FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
+        "key",
+        "value"
+    )
     LEFT JOIN LATERAL (
-        SELECT j."Id", o0."Date", o0."Enum", o0."Enums", o0."Fraction", o0."Id" AS "Id0", o0."NullableEnum", o0."NullableEnums", o0."OwnedCollectionLeaf" AS c, o0."OwnedReferenceLeaf" AS c0, o0.ordinality
-        FROM ROWS FROM (jsonb_to_recordset(o."OwnedCollectionBranch") AS (
-            "Date" timestamp without time zone,
-            "Enum" integer,
-            "Enums" integer[],
-            "Fraction" numeric(18,2),
-            "Id" integer,
-            "NullableEnum" integer,
-            "NullableEnums" integer[],
-            "OwnedCollectionLeaf" jsonb,
-            "OwnedReferenceLeaf" jsonb
-        )) WITH ORDINALITY AS o0
-        WHERE o0."Date" <> TIMESTAMP '2000-01-01T00:00:00'
-    ) AS o1 ON TRUE
-) AS s ON TRUE
-ORDER BY j."Id" NULLS FIRST, s.ordinality NULLS FIRST
+        SELECT "o0"."value" AS "c", "j"."Id", "o0"."key"
+        FROM LATERAL ____ef_json_each("o"."value", '$.OwnedCollectionBranch') AS "o0"(
+            "key",
+            "value"
+        )
+        WHERE (CAST(____ef_json_extract("o0"."value", 'Date') AS timestamp without time zone)) <> TIMESTAMP '2000-01-01 00:00:00' OR (CAST(____ef_json_extract("o0"."value", 'Date') AS timestamp without time zone)) IS NULL
+    ) AS "o1" ON TRUE
+) AS "s" ON TRUE
+ORDER BY "j"."Id" NULLS FIRST, "s"."key" NULLS FIRST, "s"."key0" NULLS FIRST
 """);
     }
 
@@ -1433,24 +1417,19 @@ ORDER BY j."Id" NULLS FIRST, s.ordinality NULLS FIRST
         await base.Json_collection_skip_take_in_projection(async);
 
         AssertSql(
-            """
-SELECT j."Id", o0."Id", o0."Id0", o0."Name", o0."Names", o0."Number", o0."Numbers", o0.c, o0.c0, o0.ordinality
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "o0"."c", "o0"."Id", "o0"."key"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT j."Id", o."Id" AS "Id0", o."Name", o."Names", o."Number", o."Numbers", o."OwnedCollectionBranch" AS c, o."OwnedReferenceBranch" AS c0, o.ordinality, o."Name" AS c1
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot") AS (
-        "Id" integer,
-        "Name" text,
-        "Names" text[],
-        "Number" integer,
-        "Numbers" integer[],
-        "OwnedCollectionBranch" jsonb,
-        "OwnedReferenceBranch" jsonb
-    )) WITH ORDINALITY AS o
-    ORDER BY o."Name" NULLS FIRST
+    SELECT "o"."value" AS "c", "j"."Id", "o"."key", ____ef_json_extract("o"."value", 'Name') AS "c0"
+    FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
+        "key",
+        "value"
+    )
+    ORDER BY ____ef_json_extract("o"."value", 'Name') NULLS FIRST
     LIMIT 5 OFFSET 1
-) AS o0 ON TRUE
-ORDER BY j."Id" NULLS FIRST, o0.c1 NULLS FIRST
+) AS "o0" ON TRUE
+ORDER BY "j"."Id" NULLS FIRST, "o0"."c0" NULLS FIRST
 """);
     }
 
@@ -1539,12 +1518,12 @@ ORDER BY j."Id" NULLS FIRST, o0."Id0" NULLS FIRST, o0."Name" NULLS FIRST, o0."Na
         await base.Json_collection_leaf_filter_in_projection(async);
 
         AssertSql(
-            """
+"""
 SELECT "j"."Id", "o0"."c", "o0"."Id", "o0"."SomethingSomething", "o0"."key"
 FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
     SELECT "o"."value" AS "c", "j"."Id", ____ef_json_extract("o"."value", 'SomethingSomething') AS "SomethingSomething", "o"."key"
-    FROM ____ef_json_each("j"."OwnedReferenceRoot", '$.OwnedReferenceBranch.OwnedCollectionLeaf') AS "o"(
+    FROM LATERAL ____ef_json_each("j"."OwnedReferenceRoot", '$.OwnedReferenceBranch.OwnedCollectionLeaf') AS "o"(
         "key",
         "value"
     )
@@ -1694,10 +1673,10 @@ JOIN LATERAL ROWS FROM (jsonb_to_recordset(j."OwnedReferenceRoot" -> 'OwnedColle
         await base.Json_collection_of_primitives_SelectMany(async);
 
         AssertSql(
-            """
-SELECT n.value
-FROM "JsonEntitiesBasic" AS j
-JOIN LATERAL unnest((ARRAY(SELECT CAST(element AS text) FROM jsonb_array_elements_text(j."OwnedReferenceRoot" -> 'Names') WITH ORDINALITY AS t(element) ORDER BY ordinality))) AS n(value) ON TRUE
+"""
+SELECT "n"."value"
+FROM "JsonEntitiesBasic" "j"
+CROSS JOIN LATERAL UNNEST((ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("j"."OwnedReferenceRoot", 'Names')) ORDER BY "ordinality"))) "n"("value")
 """);
     }
 
@@ -1706,10 +1685,12 @@ JOIN LATERAL unnest((ARRAY(SELECT CAST(element AS text) FROM jsonb_array_element
         await base.Json_collection_of_primitives_index_used_in_predicate(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
-WHERE ((ARRAY(SELECT CAST(element AS text) FROM jsonb_array_elements_text(j."OwnedReferenceRoot" -> 'Names') WITH ORDINALITY AS t(element) ORDER BY ordinality)))[1] = 'e1_r1'
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
+WHERE CASE
+    WHEN CARDINALITY((ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("j"."OwnedReferenceRoot", 'Names')) ORDER BY "ordinality"))) >= 1 THEN ((ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("j"."OwnedReferenceRoot", 'Names')) ORDER BY "ordinality")))[1]
+END = 'e1_r1'
 """);
     }
 
@@ -1718,10 +1699,12 @@ WHERE ((ARRAY(SELECT CAST(element AS text) FROM jsonb_array_elements_text(j."Own
         await base.Json_collection_of_primitives_index_used_in_projection(async);
 
         AssertSql(
-            """
-SELECT ((ARRAY(SELECT CAST(element AS integer) FROM jsonb_array_elements_text(j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,Enums}') WITH ORDINALITY AS t(element) ORDER BY ordinality)))[1]
-FROM "JsonEntitiesBasic" AS j
-ORDER BY j."Id" NULLS FIRST
+"""
+SELECT CASE
+    WHEN CARDINALITY((ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'Enums')) ORDER BY "ordinality"))) >= 1 THEN ((ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'Enums')) ORDER BY "ordinality")))[1]
+END
+FROM "JsonEntitiesBasic" "j"
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -1730,10 +1713,12 @@ ORDER BY j."Id" NULLS FIRST
         await base.Json_collection_of_primitives_index_used_in_orderby(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
-ORDER BY ((ARRAY(SELECT CAST(element AS integer) FROM jsonb_array_elements_text(j."OwnedReferenceRoot" -> 'Numbers') WITH ORDINALITY AS t(element) ORDER BY ordinality)))[1] NULLS FIRST
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
+ORDER BY CASE
+    WHEN CARDINALITY((ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("j"."OwnedReferenceRoot", 'Numbers')) ORDER BY "ordinality"))) >= 1 THEN ((ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("j"."OwnedReferenceRoot", 'Numbers')) ORDER BY "ordinality")))[1]
+END NULLS FIRST
 """);
     }
 
@@ -1742,10 +1727,10 @@ ORDER BY ((ARRAY(SELECT CAST(element AS integer) FROM jsonb_array_elements_text(
         await base.Json_collection_of_primitives_contains_in_predicate(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
-WHERE 'e1_r1' = ANY ((ARRAY(SELECT CAST(element AS text) FROM jsonb_array_elements_text(j."OwnedReferenceRoot" -> 'Names') WITH ORDINALITY AS t(element) ORDER BY ordinality)))
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
+WHERE 'e1_r1' = ANY ((ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("j"."OwnedReferenceRoot", 'Names')) ORDER BY "ordinality")))
 """);
     }
 
@@ -1780,11 +1765,11 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_with_expression_Select_ElementAt(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='0'
 
-SELECT j."OwnedCollectionRoot" #>> ARRAY[$__prm_0 + j."Id",'OwnedCollectionBranch',0,'OwnedReferenceLeaf','SomethingSomething']::text[]
-FROM "JsonEntitiesBasic" AS j
+SELECT ____ef_json_extract(____ef_json_extract(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST($__prm_0 + "j"."Id" AS VARCHAR)), 'OwnedCollectionBranch'), CAST(0 AS VARCHAR)), 'OwnedReferenceLeaf'), 'SomethingSomething')
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1793,9 +1778,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_Select_entity_collection_ElementAt(async);
 
         AssertSql(
-            """
-SELECT j."OwnedCollectionRoot" #> '{0,OwnedCollectionBranch}', j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST(0 AS VARCHAR)), 'OwnedCollectionBranch'), "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1804,9 +1789,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_Select_entity_ElementAt(async);
 
         AssertSql(
-            """
-SELECT j."OwnedCollectionRoot" #> '{0,OwnedReferenceBranch}', j."Id"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST(0 AS VARCHAR)), 'OwnedReferenceBranch'), "j"."Id"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1856,9 +1841,9 @@ LEFT JOIN LATERAL (
         await base.Json_projection_deduplication_with_collection_indexer_in_original(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."OwnedCollectionRoot" #> '{0,OwnedReferenceBranch}', j."OwnedCollectionRoot" -> 0, j."OwnedCollectionRoot" #> '{0,OwnedReferenceBranch,OwnedCollectionLeaf}'
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST(0 AS VARCHAR)), 'OwnedReferenceBranch'), ____ef_json_query("j"."OwnedCollectionRoot", CAST(0 AS VARCHAR)), ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(0 AS VARCHAR)), 'OwnedReferenceBranch'), 'OwnedCollectionLeaf')
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1867,11 +1852,11 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_projection_deduplication_with_collection_indexer_in_target(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='1'
 
-SELECT j."Id", j."OwnedReferenceRoot" #> '{OwnedCollectionBranch,1}', j."OwnedReferenceRoot", j."OwnedReferenceRoot" #> ARRAY['OwnedReferenceBranch','OwnedCollectionLeaf',$__prm_0]::text[], $__prm_0
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST(1 AS VARCHAR)), "j"."OwnedReferenceRoot", ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedCollectionLeaf'), CAST($__prm_0 AS VARCHAR)), $__prm_0
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1880,11 +1865,11 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_projection_deduplication_with_collection_in_original_and_collection_indexer_in_target(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='1'
 
-SELECT j."OwnedReferenceRoot" #> ARRAY['OwnedCollectionBranch',0,'OwnedCollectionLeaf',$__prm_0]::text[], j."Id", $__prm_0, j."OwnedReferenceRoot" #> ARRAY['OwnedCollectionBranch',$__prm_0]::text[], j."OwnedReferenceRoot" -> 'OwnedCollectionBranch', j."OwnedReferenceRoot" #> '{OwnedCollectionBranch,0}'
-FROM "JsonEntitiesBasic" AS j
+SELECT ____ef_json_query(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST(0 AS VARCHAR)), 'OwnedCollectionLeaf'), CAST($__prm_0 AS VARCHAR)), "j"."Id", $__prm_0, ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST($__prm_0 AS VARCHAR)), ____ef_json_query("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST(0 AS VARCHAR))
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1893,9 +1878,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_in_projection_using_constant_when_owner_is_present(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot", j."OwnedCollectionRoot" -> 1
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot", ____ef_json_query("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR))
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1904,9 +1889,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_in_projection_using_constant_when_owner_is_not_present(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."OwnedCollectionRoot" -> 1
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", ____ef_json_query("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR))
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1915,11 +1900,11 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_in_projection_using_parameter_when_owner_is_present(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='1'
 
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot", j."OwnedCollectionRoot" -> $__prm_0, $__prm_0
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot", ____ef_json_query("j"."OwnedCollectionRoot", CAST($__prm_0 AS VARCHAR)), $__prm_0
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1928,11 +1913,11 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_in_projection_using_parameter_when_owner_is_not_present(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='1'
 
-SELECT j."Id", j."OwnedCollectionRoot" -> $__prm_0, $__prm_0
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", ____ef_json_query("j"."OwnedCollectionRoot", CAST($__prm_0 AS VARCHAR)), $__prm_0
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1941,9 +1926,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_after_collection_index_in_projection_using_constant_when_owner_is_present(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot", j."OwnedCollectionRoot" #> '{1,OwnedCollectionBranch}'
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot", ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), 'OwnedCollectionBranch')
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1952,9 +1937,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_after_collection_index_in_projection_using_constant_when_owner_is_not_present(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."OwnedCollectionRoot" #> '{1,OwnedCollectionBranch}'
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), 'OwnedCollectionBranch')
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1963,11 +1948,11 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_after_collection_index_in_projection_using_parameter_when_owner_is_present(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='1'
 
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot", j."OwnedCollectionRoot" #> ARRAY[$__prm_0,'OwnedCollectionBranch']::text[], $__prm_0
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot", ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST($__prm_0 AS VARCHAR)), 'OwnedCollectionBranch'), $__prm_0
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1976,11 +1961,11 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_after_collection_index_in_projection_using_parameter_when_owner_is_not_present(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='1'
 
-SELECT j."Id", j."OwnedCollectionRoot" #> ARRAY[$__prm_0,'OwnedCollectionBranch']::text[], $__prm_0
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST($__prm_0 AS VARCHAR)), 'OwnedCollectionBranch'), $__prm_0
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -1989,11 +1974,11 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_in_projection_when_owner_is_present_misc1(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='1'
 
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot", j."OwnedCollectionRoot" #> ARRAY[1,'OwnedCollectionBranch',$__prm_0]::text[], $__prm_0
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot", ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), 'OwnedCollectionBranch'), CAST($__prm_0 AS VARCHAR)), $__prm_0
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -2002,11 +1987,11 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_in_projection_when_owner_is_not_present_misc1(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='1'
 
-SELECT j."Id", j."OwnedCollectionRoot" #> ARRAY[1,'OwnedCollectionBranch',$__prm_0]::text[], $__prm_0
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), 'OwnedCollectionBranch'), CAST($__prm_0 AS VARCHAR)), $__prm_0
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -2015,9 +2000,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_in_projection_when_owner_is_present_misc2(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot", j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedCollectionLeaf,1}'
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot", ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedCollectionLeaf'), CAST(1 AS VARCHAR))
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -2026,9 +2011,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_in_projection_when_owner_is_not_present_misc2(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedCollectionLeaf,1}'
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedCollectionLeaf'), CAST(1 AS VARCHAR))
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -2037,11 +2022,11 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_in_projection_when_owner_is_present_multiple(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='1'
 
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot", j."OwnedCollectionRoot" #> ARRAY[$__prm_0,'OwnedCollectionBranch',1]::text[], $__prm_0, j."OwnedCollectionRoot" #> '{1,OwnedCollectionBranch,1,OwnedReferenceLeaf}', j."OwnedCollectionRoot" #> '{1,OwnedReferenceBranch}', j."OwnedCollectionRoot" #> ARRAY[$__prm_0,'OwnedReferenceBranch']::text[], j."OwnedCollectionRoot" #> ARRAY[$__prm_0,'OwnedCollectionBranch',j."Id"]::text[], j."OwnedCollectionRoot" #> ARRAY[j."Id",'OwnedCollectionBranch',1,'OwnedReferenceLeaf']::text[], j."OwnedCollectionRoot" #> '{1,OwnedReferenceBranch}', j."OwnedCollectionRoot" #> ARRAY[j."Id",'OwnedReferenceBranch']::text[], j."OwnedCollectionRoot" #> ARRAY[j."Id",'OwnedCollectionBranch',j."Id"]::text[]
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot", ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST($__prm_0 AS VARCHAR)), 'OwnedCollectionBranch'), CAST(1 AS VARCHAR)), $__prm_0, ____ef_json_query(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), 'OwnedCollectionBranch'), CAST(1 AS VARCHAR)), 'OwnedReferenceLeaf'), ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), 'OwnedReferenceBranch'), ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST($__prm_0 AS VARCHAR)), 'OwnedReferenceBranch'), ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST($__prm_0 AS VARCHAR)), 'OwnedCollectionBranch'), CAST("j"."Id" AS VARCHAR)), ____ef_json_query(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST("j"."Id" AS VARCHAR)), 'OwnedCollectionBranch'), CAST(1 AS VARCHAR)), 'OwnedReferenceLeaf'), ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), 'OwnedReferenceBranch'), ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST("j"."Id" AS VARCHAR)), 'OwnedReferenceBranch'), ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST("j"."Id" AS VARCHAR)), 'OwnedCollectionBranch'), CAST("j"."Id" AS VARCHAR))
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -2050,11 +2035,11 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_collection_index_in_projection_when_owner_is_not_present_multiple(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='1'
 
-SELECT j."Id", j."OwnedCollectionRoot" #> ARRAY[$__prm_0,'OwnedCollectionBranch',1]::text[], $__prm_0, j."OwnedCollectionRoot" #> '{1,OwnedCollectionBranch,1,OwnedReferenceLeaf}', j."OwnedCollectionRoot" #> '{1,OwnedReferenceBranch}', j."OwnedCollectionRoot" #> ARRAY[$__prm_0,'OwnedReferenceBranch']::text[], j."OwnedCollectionRoot" #> ARRAY[$__prm_0,'OwnedCollectionBranch',j."Id"]::text[], j."OwnedCollectionRoot" #> ARRAY[j."Id",'OwnedCollectionBranch',1,'OwnedReferenceLeaf']::text[], j."OwnedCollectionRoot" #> '{1,OwnedReferenceBranch}', j."OwnedCollectionRoot" #> ARRAY[j."Id",'OwnedReferenceBranch']::text[], j."OwnedCollectionRoot" #> ARRAY[j."Id",'OwnedCollectionBranch',j."Id"]::text[]
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST($__prm_0 AS VARCHAR)), 'OwnedCollectionBranch'), CAST(1 AS VARCHAR)), $__prm_0, ____ef_json_query(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), 'OwnedCollectionBranch'), CAST(1 AS VARCHAR)), 'OwnedReferenceLeaf'), ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), 'OwnedReferenceBranch'), ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST($__prm_0 AS VARCHAR)), 'OwnedReferenceBranch'), ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST($__prm_0 AS VARCHAR)), 'OwnedCollectionBranch'), CAST("j"."Id" AS VARCHAR)), ____ef_json_query(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST("j"."Id" AS VARCHAR)), 'OwnedCollectionBranch'), CAST(1 AS VARCHAR)), 'OwnedReferenceLeaf'), ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), 'OwnedReferenceBranch'), ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST("j"."Id" AS VARCHAR)), 'OwnedReferenceBranch'), ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST("j"."Id" AS VARCHAR)), 'OwnedCollectionBranch'), CAST("j"."Id" AS VARCHAR))
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -2063,10 +2048,10 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_scalar_required_null_semantics(async);
 
         AssertSql(
-            """
-SELECT j."Name"
-FROM "JsonEntitiesBasic" AS j
-WHERE (CAST(j."OwnedReferenceRoot" ->> 'Number' AS integer)) <> length(j."OwnedReferenceRoot" ->> 'Name')::int OR (j."OwnedReferenceRoot" ->> 'Name') IS NULL
+"""
+SELECT "j"."Name"
+FROM "JsonEntitiesBasic" "j"
+WHERE (CAST(____ef_json_extract("j"."OwnedReferenceRoot", 'Number') AS integer)) <> CAST(length(____ef_json_extract("j"."OwnedReferenceRoot", 'Name')) AS integer) OR (____ef_json_extract("j"."OwnedReferenceRoot", 'Name')) IS NULL
 """);
     }
 
@@ -2075,10 +2060,10 @@ WHERE (CAST(j."OwnedReferenceRoot" ->> 'Number' AS integer)) <> length(j."OwnedR
         await base.Json_scalar_optional_null_semantics(async);
 
         AssertSql(
-            """
-SELECT j."Name"
-FROM "JsonEntitiesBasic" AS j
-WHERE ((j."OwnedReferenceRoot" ->> 'Name') <> (j."OwnedReferenceRoot" #>> '{OwnedReferenceBranch,OwnedReferenceLeaf,SomethingSomething}') OR (j."OwnedReferenceRoot" ->> 'Name') IS NULL OR (j."OwnedReferenceRoot" #>> '{OwnedReferenceBranch,OwnedReferenceLeaf,SomethingSomething}') IS NULL) AND ((j."OwnedReferenceRoot" ->> 'Name') IS NOT NULL OR (j."OwnedReferenceRoot" #>> '{OwnedReferenceBranch,OwnedReferenceLeaf,SomethingSomething}') IS NOT NULL)
+"""
+SELECT "j"."Name"
+FROM "JsonEntitiesBasic" "j"
+WHERE ((____ef_json_extract("j"."OwnedReferenceRoot", 'Name')) <> (____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedReferenceLeaf'), 'SomethingSomething')) OR (____ef_json_extract("j"."OwnedReferenceRoot", 'Name')) IS NULL OR (____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedReferenceLeaf'), 'SomethingSomething')) IS NULL) AND ((____ef_json_extract("j"."OwnedReferenceRoot", 'Name')) IS NOT NULL OR (____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedReferenceLeaf'), 'SomethingSomething')) IS NOT NULL)
 """);
     }
 
@@ -2087,13 +2072,13 @@ WHERE ((j."OwnedReferenceRoot" ->> 'Name') <> (j."OwnedReferenceRoot" #>> '{Owne
         await base.Group_by_on_json_scalar(async);
 
         AssertSql(
-            """
-SELECT j0."Key", count(*)::int AS "Count"
+"""
+SELECT "j0"."Key", CAST(count(*) AS integer) AS "Count"
 FROM (
-    SELECT j."OwnedReferenceRoot" ->> 'Name' AS "Key"
-    FROM "JsonEntitiesBasic" AS j
-) AS j0
-GROUP BY j0."Key"
+    SELECT ____ef_json_extract("j"."OwnedReferenceRoot", 'Name') AS "Key"
+    FROM "JsonEntitiesBasic" "j"
+) AS "j0"
+GROUP BY "j0"."Key"
 """);
     }
 
@@ -2102,13 +2087,13 @@ GROUP BY j0."Key"
         await base.Group_by_on_json_scalar_using_collection_indexer(async);
 
         AssertSql(
-            """
-SELECT j0."Key", count(*)::int AS "Count"
+"""
+SELECT "j0"."Key", CAST(count(*) AS integer) AS "Count"
 FROM (
-    SELECT j."OwnedCollectionRoot" #>> '{0,Name}' AS "Key"
-    FROM "JsonEntitiesBasic" AS j
-) AS j0
-GROUP BY j0."Key"
+    SELECT ____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(0 AS VARCHAR)), 'Name') AS "Key"
+    FROM "JsonEntitiesBasic" "j"
+) AS "j0"
+GROUP BY "j0"."Key"
 """);
     }
 
@@ -2117,27 +2102,27 @@ GROUP BY j0."Key"
         await base.Group_by_First_on_json_scalar(async);
 
         AssertSql(
-            """
-SELECT j5."Id", j5."EntityBasicId", j5."Name", j5.c, j5.c0
+"""
+SELECT "j5"."Id", "j5"."EntityBasicId", "j5"."Name", "j5"."c", "j5"."c0"
 FROM (
-    SELECT j0."Key"
+    SELECT "j0"."Key"
     FROM (
-        SELECT j."OwnedReferenceRoot" ->> 'Name' AS "Key"
-        FROM "JsonEntitiesBasic" AS j
-    ) AS j0
-    GROUP BY j0."Key"
-) AS j3
+        SELECT ____ef_json_extract("j"."OwnedReferenceRoot", 'Name') AS "Key"
+        FROM "JsonEntitiesBasic" "j"
+    ) AS "j0"
+    GROUP BY "j0"."Key"
+) AS "j3"
 LEFT JOIN (
-    SELECT j4."Id", j4."EntityBasicId", j4."Name", j4.c AS c, j4.c0 AS c0, j4."Key"
+    SELECT "j4"."Id", "j4"."EntityBasicId", "j4"."Name", "j4"."c" AS "c", "j4"."c0" AS "c0", "j4"."Key"
     FROM (
-        SELECT j1."Id", j1."EntityBasicId", j1."Name", j1.c AS c, j1.c0 AS c0, j1."Key", ROW_NUMBER() OVER(PARTITION BY j1."Key" ORDER BY j1."Id" NULLS FIRST) AS row
+        SELECT "j1"."Id", "j1"."EntityBasicId", "j1"."Name", "j1"."c" AS "c", "j1"."c0" AS "c0", "j1"."Key", ROW_NUMBER() OVER(PARTITION BY "j1"."Key" ORDER BY "j1"."Id" NULLS FIRST) AS "row"
         FROM (
-            SELECT j2."Id", j2."EntityBasicId", j2."Name", j2."OwnedCollectionRoot" AS c, j2."OwnedReferenceRoot" AS c0, j2."OwnedReferenceRoot" ->> 'Name' AS "Key"
-            FROM "JsonEntitiesBasic" AS j2
-        ) AS j1
-    ) AS j4
-    WHERE j4.row <= 1
-) AS j5 ON j3."Key" = j5."Key"
+            SELECT "j2"."Id", "j2"."EntityBasicId", "j2"."Name", "j2"."OwnedCollectionRoot" AS "c", "j2"."OwnedReferenceRoot" AS "c0", ____ef_json_extract("j2"."OwnedReferenceRoot", 'Name') AS "Key"
+            FROM "JsonEntitiesBasic" "j2"
+        ) AS "j1"
+    ) AS "j4"
+    WHERE "j4"."row" <= 1
+) AS "j5" ON "j3"."Key" = "j5"."Key"
 """);
     }
 
@@ -2146,27 +2131,27 @@ LEFT JOIN (
         await base.Group_by_FirstOrDefault_on_json_scalar(async);
 
         AssertSql(
-            """
-SELECT j5."Id", j5."EntityBasicId", j5."Name", j5.c, j5.c0
+"""
+SELECT "j5"."Id", "j5"."EntityBasicId", "j5"."Name", "j5"."c", "j5"."c0"
 FROM (
-    SELECT j0."Key"
+    SELECT "j0"."Key"
     FROM (
-        SELECT j."OwnedReferenceRoot" ->> 'Name' AS "Key"
-        FROM "JsonEntitiesBasic" AS j
-    ) AS j0
-    GROUP BY j0."Key"
-) AS j3
+        SELECT ____ef_json_extract("j"."OwnedReferenceRoot", 'Name') AS "Key"
+        FROM "JsonEntitiesBasic" "j"
+    ) AS "j0"
+    GROUP BY "j0"."Key"
+) AS "j3"
 LEFT JOIN (
-    SELECT j4."Id", j4."EntityBasicId", j4."Name", j4.c AS c, j4.c0 AS c0, j4."Key"
+    SELECT "j4"."Id", "j4"."EntityBasicId", "j4"."Name", "j4"."c" AS "c", "j4"."c0" AS "c0", "j4"."Key"
     FROM (
-        SELECT j1."Id", j1."EntityBasicId", j1."Name", j1.c AS c, j1.c0 AS c0, j1."Key", ROW_NUMBER() OVER(PARTITION BY j1."Key" ORDER BY j1."Id" NULLS FIRST) AS row
+        SELECT "j1"."Id", "j1"."EntityBasicId", "j1"."Name", "j1"."c" AS "c", "j1"."c0" AS "c0", "j1"."Key", ROW_NUMBER() OVER(PARTITION BY "j1"."Key" ORDER BY "j1"."Id" NULLS FIRST) AS "row"
         FROM (
-            SELECT j2."Id", j2."EntityBasicId", j2."Name", j2."OwnedCollectionRoot" AS c, j2."OwnedReferenceRoot" AS c0, j2."OwnedReferenceRoot" ->> 'Name' AS "Key"
-            FROM "JsonEntitiesBasic" AS j2
-        ) AS j1
-    ) AS j4
-    WHERE j4.row <= 1
-) AS j5 ON j3."Key" = j5."Key"
+            SELECT "j2"."Id", "j2"."EntityBasicId", "j2"."Name", "j2"."OwnedCollectionRoot" AS "c", "j2"."OwnedReferenceRoot" AS "c0", ____ef_json_extract("j2"."OwnedReferenceRoot", 'Name') AS "Key"
+            FROM "JsonEntitiesBasic" "j2"
+        ) AS "j1"
+    ) AS "j4"
+    WHERE "j4"."row" <= 1
+) AS "j5" ON "j3"."Key" = "j5"."Key"
 """);
     }
 
@@ -2175,28 +2160,28 @@ LEFT JOIN (
         await base.Group_by_Skip_Take_on_json_scalar(async);
 
         AssertSql(
-            """
-SELECT j3."Key", j5."Id", j5."EntityBasicId", j5."Name", j5.c, j5.c0
+"""
+SELECT "j3"."Key", "j5"."Id", "j5"."EntityBasicId", "j5"."Name", "j5"."c", "j5"."c0"
 FROM (
-    SELECT j0."Key"
+    SELECT "j0"."Key"
     FROM (
-        SELECT j."OwnedReferenceRoot" ->> 'Name' AS "Key"
-        FROM "JsonEntitiesBasic" AS j
-    ) AS j0
-    GROUP BY j0."Key"
-) AS j3
+        SELECT ____ef_json_extract("j"."OwnedReferenceRoot", 'Name') AS "Key"
+        FROM "JsonEntitiesBasic" "j"
+    ) AS "j0"
+    GROUP BY "j0"."Key"
+) AS "j3"
 LEFT JOIN (
-    SELECT j4."Id", j4."EntityBasicId", j4."Name", j4.c, j4.c0, j4."Key"
+    SELECT "j4"."Id", "j4"."EntityBasicId", "j4"."Name", "j4"."c", "j4"."c0", "j4"."Key"
     FROM (
-        SELECT j1."Id", j1."EntityBasicId", j1."Name", j1.c AS c, j1.c0 AS c0, j1."Key", ROW_NUMBER() OVER(PARTITION BY j1."Key" ORDER BY j1."Id" NULLS FIRST) AS row
+        SELECT "j1"."Id", "j1"."EntityBasicId", "j1"."Name", "j1"."c" AS "c", "j1"."c0" AS "c0", "j1"."Key", ROW_NUMBER() OVER(PARTITION BY "j1"."Key" ORDER BY "j1"."Id" NULLS FIRST) AS "row"
         FROM (
-            SELECT j2."Id", j2."EntityBasicId", j2."Name", j2."OwnedCollectionRoot" AS c, j2."OwnedReferenceRoot" AS c0, j2."OwnedReferenceRoot" ->> 'Name' AS "Key"
-            FROM "JsonEntitiesBasic" AS j2
-        ) AS j1
-    ) AS j4
-    WHERE 1 < j4.row AND j4.row <= 6
-) AS j5 ON j3."Key" = j5."Key"
-ORDER BY j3."Key" NULLS FIRST, j5."Key" NULLS FIRST, j5."Id" NULLS FIRST
+            SELECT "j2"."Id", "j2"."EntityBasicId", "j2"."Name", "j2"."OwnedCollectionRoot" AS "c", "j2"."OwnedReferenceRoot" AS "c0", ____ef_json_extract("j2"."OwnedReferenceRoot", 'Name') AS "Key"
+            FROM "JsonEntitiesBasic" "j2"
+        ) AS "j1"
+    ) AS "j4"
+    WHERE 1 < "j4"."row" AND "j4"."row" <= 6
+) AS "j5" ON "j3"."Key" = "j5"."Key"
+ORDER BY "j3"."Key" NULLS FIRST, "j5"."Key" NULLS FIRST, "j5"."Id" NULLS FIRST
 """);
     }
 
@@ -2213,20 +2198,20 @@ ORDER BY j3."Key" NULLS FIRST, j5."Key" NULLS FIRST, j5."Id" NULLS FIRST
         await base.Group_by_json_scalar_Skip_First_project_json_scalar(async);
 
         AssertSql(
-            """
+"""
 SELECT (
-    SELECT CAST(j1.c0 #>> '{OwnedReferenceBranch,Enum}' AS integer)
+    SELECT CAST(____ef_json_extract(____ef_json_extract("j1"."c0", 'OwnedReferenceBranch'), 'Enum') AS integer)
     FROM (
-        SELECT j2."OwnedReferenceRoot" AS c0, j2."OwnedReferenceRoot" ->> 'Name' AS "Key"
-        FROM "JsonEntitiesBasic" AS j2
-    ) AS j1
-    WHERE j0."Key" = j1."Key" OR (j0."Key" IS NULL AND j1."Key" IS NULL)
+        SELECT "j2"."OwnedReferenceRoot" AS "c0", ____ef_json_extract("j2"."OwnedReferenceRoot", 'Name') AS "Key"
+        FROM "JsonEntitiesBasic" "j2"
+    ) AS "j1"
+    WHERE "j0"."Key" = "j1"."Key" OR ("j0"."Key" IS NULL AND "j1"."Key" IS NULL)
     LIMIT 1)
 FROM (
-    SELECT j."OwnedReferenceRoot" ->> 'Name' AS "Key"
-    FROM "JsonEntitiesBasic" AS j
-) AS j0
-GROUP BY j0."Key"
+    SELECT ____ef_json_extract("j"."OwnedReferenceRoot", 'Name') AS "Key"
+    FROM "JsonEntitiesBasic" "j"
+) AS "j0"
+GROUP BY "j0"."Key"
 """);
     }
 
@@ -2235,9 +2220,9 @@ GROUP BY j0."Key"
         await base.Json_with_include_on_json_entity(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -2246,10 +2231,10 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_with_include_on_entity_reference(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot", j0."Id", j0."Name", j0."ParentId"
-FROM "JsonEntitiesBasic" AS j
-LEFT JOIN "JsonEntitiesBasicForReference" AS j0 ON j."Id" = j0."ParentId"
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot", "j0"."Id", "j0"."Name", "j0"."ParentId"
+FROM "JsonEntitiesBasic" "j"
+LEFT JOIN "JsonEntitiesBasicForReference" "j0" ON "j"."Id" = "j0"."ParentId"
 """);
     }
 
@@ -2258,11 +2243,11 @@ LEFT JOIN "JsonEntitiesBasicForReference" AS j0 ON j."Id" = j0."ParentId"
         await base.Json_with_include_on_entity_collection(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot", j0."Id", j0."Name", j0."ParentId"
-FROM "JsonEntitiesBasic" AS j
-LEFT JOIN "JsonEntitiesBasicForCollection" AS j0 ON j."Id" = j0."ParentId"
-ORDER BY j."Id" NULLS FIRST
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot", "j0"."Id", "j0"."Name", "j0"."ParentId"
+FROM "JsonEntitiesBasic" "j"
+LEFT JOIN "JsonEntitiesBasicForCollection" "j0" ON "j"."Id" = "j0"."ParentId"
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -2271,11 +2256,11 @@ ORDER BY j."Id" NULLS FIRST
         await base.Entity_including_collection_with_json(async);
 
         AssertSql(
-            """
-SELECT e."Id", e."Name", j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "EntitiesBasic" AS e
-LEFT JOIN "JsonEntitiesBasic" AS j ON e."Id" = j."EntityBasicId"
-ORDER BY e."Id" NULLS FIRST
+"""
+SELECT "e"."Id", "e"."Name", "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "EntitiesBasic" "e"
+LEFT JOIN "JsonEntitiesBasic" "j" ON "e"."Id" = "j"."EntityBasicId"
+ORDER BY "e"."Id" NULLS FIRST
 """);
     }
 
@@ -2284,12 +2269,12 @@ ORDER BY e."Id" NULLS FIRST
         await base.Json_with_include_on_entity_collection_and_reference(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot", j0."Id", j0."Name", j0."ParentId", j1."Id", j1."Name", j1."ParentId"
-FROM "JsonEntitiesBasic" AS j
-LEFT JOIN "JsonEntitiesBasicForReference" AS j0 ON j."Id" = j0."ParentId"
-LEFT JOIN "JsonEntitiesBasicForCollection" AS j1 ON j."Id" = j1."ParentId"
-ORDER BY j."Id" NULLS FIRST, j0."Id" NULLS FIRST
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot", "j0"."Id", "j0"."Name", "j0"."ParentId", "j1"."Id", "j1"."Name", "j1"."ParentId"
+FROM "JsonEntitiesBasic" "j"
+LEFT JOIN "JsonEntitiesBasicForReference" "j0" ON "j"."Id" = "j0"."ParentId"
+LEFT JOIN "JsonEntitiesBasicForCollection" "j1" ON "j"."Id" = "j1"."ParentId"
+ORDER BY "j"."Id" NULLS FIRST, "j0"."Id" NULLS FIRST
 """);
     }
 
@@ -2298,11 +2283,11 @@ ORDER BY j."Id" NULLS FIRST, j0."Id" NULLS FIRST
         await base.Json_with_projection_of_json_reference_leaf_and_entity_collection(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedReferenceLeaf}', j."Id", j0."Id", j0."Name", j0."ParentId"
-FROM "JsonEntitiesBasic" AS j
-LEFT JOIN "JsonEntitiesBasicForCollection" AS j0 ON j."Id" = j0."ParentId"
-ORDER BY j."Id" NULLS FIRST
+"""
+SELECT ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedReferenceLeaf'), "j"."Id", "j0"."Id", "j0"."Name", "j0"."ParentId"
+FROM "JsonEntitiesBasic" "j"
+LEFT JOIN "JsonEntitiesBasicForCollection" "j0" ON "j"."Id" = "j0"."ParentId"
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -2311,11 +2296,11 @@ ORDER BY j."Id" NULLS FIRST
         await base.Json_with_projection_of_json_reference_and_entity_collection(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot", j."Id", j0."Id", j0."Name", j0."ParentId"
-FROM "JsonEntitiesBasic" AS j
-LEFT JOIN "JsonEntitiesBasicForCollection" AS j0 ON j."Id" = j0."ParentId"
-ORDER BY j."Id" NULLS FIRST
+"""
+SELECT "j"."OwnedReferenceRoot", "j"."Id", "j0"."Id", "j0"."Name", "j0"."ParentId"
+FROM "JsonEntitiesBasic" "j"
+LEFT JOIN "JsonEntitiesBasicForCollection" "j0" ON "j"."Id" = "j0"."ParentId"
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -2324,11 +2309,11 @@ ORDER BY j."Id" NULLS FIRST
         await base.Json_with_projection_of_multiple_json_references_and_entity_collection(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot", j."Id", j."OwnedCollectionRoot" #> '{0,OwnedReferenceBranch}', j0."Id", j0."Name", j0."ParentId", j."OwnedCollectionRoot" #> '{1,OwnedReferenceBranch,OwnedReferenceLeaf}', j."OwnedCollectionRoot" #> '{0,OwnedCollectionBranch,0,OwnedReferenceLeaf}'
-FROM "JsonEntitiesBasic" AS j
-LEFT JOIN "JsonEntitiesBasicForCollection" AS j0 ON j."Id" = j0."ParentId"
-ORDER BY j."Id" NULLS FIRST
+"""
+SELECT "j"."OwnedReferenceRoot", "j"."Id", ____ef_json_query(____ef_json_extract("j"."OwnedCollectionRoot", CAST(0 AS VARCHAR)), 'OwnedReferenceBranch'), "j0"."Id", "j0"."Name", "j0"."ParentId", ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(1 AS VARCHAR)), 'OwnedReferenceBranch'), 'OwnedReferenceLeaf'), ____ef_json_query(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedCollectionRoot", CAST(0 AS VARCHAR)), 'OwnedCollectionBranch'), CAST(0 AS VARCHAR)), 'OwnedReferenceLeaf')
+FROM "JsonEntitiesBasic" "j"
+LEFT JOIN "JsonEntitiesBasicForCollection" "j0" ON "j"."Id" = "j0"."ParentId"
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -2337,11 +2322,11 @@ ORDER BY j."Id" NULLS FIRST
         await base.Json_with_projection_of_json_collection_leaf_and_entity_collection(async);
 
         AssertSql(
-            """
-SELECT j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedCollectionLeaf}', j."Id", j0."Id", j0."Name", j0."ParentId"
-FROM "JsonEntitiesBasic" AS j
-LEFT JOIN "JsonEntitiesBasicForCollection" AS j0 ON j."Id" = j0."ParentId"
-ORDER BY j."Id" NULLS FIRST
+"""
+SELECT ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedCollectionLeaf'), "j"."Id", "j0"."Id", "j0"."Name", "j0"."ParentId"
+FROM "JsonEntitiesBasic" "j"
+LEFT JOIN "JsonEntitiesBasicForCollection" "j0" ON "j"."Id" = "j0"."ParentId"
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -2350,11 +2335,11 @@ ORDER BY j."Id" NULLS FIRST
         await base.Json_with_projection_of_json_collection_and_entity_collection(async);
 
         AssertSql(
-            """
-SELECT j."OwnedCollectionRoot", j."Id", j0."Id", j0."Name", j0."ParentId"
-FROM "JsonEntitiesBasic" AS j
-LEFT JOIN "JsonEntitiesBasicForCollection" AS j0 ON j."Id" = j0."ParentId"
-ORDER BY j."Id" NULLS FIRST
+"""
+SELECT "j"."OwnedCollectionRoot", "j"."Id", "j0"."Id", "j0"."Name", "j0"."ParentId"
+FROM "JsonEntitiesBasic" "j"
+LEFT JOIN "JsonEntitiesBasicForCollection" "j0" ON "j"."Id" = "j0"."ParentId"
+ORDER BY "j"."Id" NULLS FIRST
 """);
     }
 
@@ -2363,12 +2348,12 @@ ORDER BY j."Id" NULLS FIRST
         await base.Json_with_projection_of_json_collection_element_and_entity_collection(async);
 
         AssertSql(
-            """
-SELECT j."OwnedCollectionRoot" -> 0, j."Id", j0."Id", j0."Name", j0."ParentId", j1."Id", j1."Name", j1."ParentId"
-FROM "JsonEntitiesBasic" AS j
-LEFT JOIN "JsonEntitiesBasicForReference" AS j0 ON j."Id" = j0."ParentId"
-LEFT JOIN "JsonEntitiesBasicForCollection" AS j1 ON j."Id" = j1."ParentId"
-ORDER BY j."Id" NULLS FIRST, j0."Id" NULLS FIRST
+"""
+SELECT ____ef_json_query("j"."OwnedCollectionRoot", CAST(0 AS VARCHAR)), "j"."Id", "j0"."Id", "j0"."Name", "j0"."ParentId", "j1"."Id", "j1"."Name", "j1"."ParentId"
+FROM "JsonEntitiesBasic" "j"
+LEFT JOIN "JsonEntitiesBasicForReference" "j0" ON "j"."Id" = "j0"."ParentId"
+LEFT JOIN "JsonEntitiesBasicForCollection" "j1" ON "j"."Id" = "j1"."ParentId"
+ORDER BY "j"."Id" NULLS FIRST, "j0"."Id" NULLS FIRST
 """);
     }
 
@@ -2400,9 +2385,9 @@ ORDER BY j."Id" NULLS FIRST, j0."Id" NULLS FIRST
         await base.Json_all_types_entity_projection(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
 """);
     }
 
@@ -2411,9 +2396,9 @@ FROM "JsonEntitiesAllTypes" AS j
         await base.Json_all_types_projection_from_owned_entity_reference(async);
 
         AssertSql(
-            """
-SELECT j."Reference", j."Id"
-FROM "JsonEntitiesAllTypes" AS j
+"""
+SELECT "j"."Reference", "j"."Id"
+FROM "JsonEntitiesAllTypes" "j"
 """);
     }
 
@@ -2433,10 +2418,10 @@ FROM "JsonEntitiesAllTypes" AS j
         await base.Json_boolean_predicate(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE CAST(j."Reference" ->> 'TestBoolean' AS boolean)
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE CAST(____ef_json_extract("j"."Reference", 'TestBoolean') AS boolean)
 """);
     }
 
@@ -2445,10 +2430,10 @@ WHERE CAST(j."Reference" ->> 'TestBoolean' AS boolean)
         await base.Json_boolean_predicate_negated(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE NOT (CAST(j."Reference" ->> 'TestBoolean' AS boolean))
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE NOT (CAST(____ef_json_extract("j"."Reference", 'TestBoolean') AS boolean))
 """);
     }
 
@@ -2457,9 +2442,9 @@ WHERE NOT (CAST(j."Reference" ->> 'TestBoolean' AS boolean))
         await base.Json_boolean_projection(async);
 
         AssertSql(
-            """
-SELECT CAST(j."Reference" ->> 'TestBoolean' AS boolean)
-FROM "JsonEntitiesAllTypes" AS j
+"""
+SELECT CAST(____ef_json_extract("j"."Reference", 'TestBoolean') AS boolean)
+FROM "JsonEntitiesAllTypes" "j"
 """);
     }
 
@@ -2468,9 +2453,9 @@ FROM "JsonEntitiesAllTypes" AS j
         await base.Json_boolean_projection_negated(async);
 
         AssertSql(
-            """
-SELECT NOT (CAST(j."Reference" ->> 'TestBoolean' AS boolean))
-FROM "JsonEntitiesAllTypes" AS j
+"""
+SELECT NOT (CAST(____ef_json_extract("j"."Reference", 'TestBoolean') AS boolean))
+FROM "JsonEntitiesAllTypes" "j"
 """);
     }
 
@@ -2479,10 +2464,10 @@ FROM "JsonEntitiesAllTypes" AS j
         await base.Json_predicate_on_default_string(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (j."Reference" ->> 'TestDefaultString') <> 'MyDefaultStringInReference1' OR (j."Reference" ->> 'TestDefaultString') IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (____ef_json_extract("j"."Reference", 'TestDefaultString')) <> 'MyDefaultStringInReference1' OR (____ef_json_extract("j"."Reference", 'TestDefaultString')) IS NULL
 """);
     }
 
@@ -2491,10 +2476,10 @@ WHERE (j."Reference" ->> 'TestDefaultString') <> 'MyDefaultStringInReference1' O
         await base.Json_predicate_on_max_length_string(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (j."Reference" ->> 'TestMaxLengthString') <> 'Foo' OR (j."Reference" ->> 'TestMaxLengthString') IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (____ef_json_extract("j"."Reference", 'TestMaxLengthString')) <> 'Foo' OR (____ef_json_extract("j"."Reference", 'TestMaxLengthString')) IS NULL
 """);
     }
 
@@ -2503,12 +2488,12 @@ WHERE (j."Reference" ->> 'TestMaxLengthString') <> 'Foo' OR (j."Reference" ->> '
         await base.Json_predicate_on_string_condition(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
 WHERE CASE
-    WHEN NOT (CAST(j."Reference" ->> 'TestBoolean' AS boolean)) THEN j."Reference" ->> 'TestMaxLengthString'
-    ELSE j."Reference" ->> 'TestDefaultString'
+    WHEN NOT (CAST(____ef_json_extract("j"."Reference", 'TestBoolean') AS boolean)) THEN ____ef_json_extract("j"."Reference", 'TestMaxLengthString')
+    ELSE ____ef_json_extract("j"."Reference", 'TestDefaultString')
 END = 'MyDefaultStringInReference1'
 """);
     }
@@ -2518,10 +2503,10 @@ END = 'MyDefaultStringInReference1'
         await base.Json_predicate_on_byte(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestByte' AS smallint)) <> 3 OR (CAST(j."Reference" ->> 'TestByte' AS smallint)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestByte') AS smallint)) <> 3 OR (CAST(____ef_json_extract("j"."Reference", 'TestByte') AS smallint)) IS NULL
 """);
     }
 
@@ -2542,10 +2527,10 @@ WHERE (decode(j."Reference" ->> 'TestByteArray', 'base64')) <> BYTEA E'\\x010203
         await base.Json_predicate_on_character(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestCharacter' AS character(1))) <> 'z' OR (CAST(j."Reference" ->> 'TestCharacter' AS character(1))) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestCharacter') AS character(1))) <> 'z' OR (CAST(____ef_json_extract("j"."Reference", 'TestCharacter') AS character(1))) IS NULL
 """);
     }
 
@@ -2554,10 +2539,10 @@ WHERE (CAST(j."Reference" ->> 'TestCharacter' AS character(1))) <> 'z' OR (CAST(
         await base.Json_predicate_on_datetime(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestDateTime' AS timestamp without time zone)) <> TIMESTAMP '2000-01-03T00:00:00' OR (CAST(j."Reference" ->> 'TestDateTime' AS timestamp without time zone)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestDateTime') AS timestamp without time zone)) <> TIMESTAMP '2000-01-03 00:00:00' OR (CAST(____ef_json_extract("j"."Reference", 'TestDateTime') AS timestamp without time zone)) IS NULL
 """);
     }
 
@@ -2566,10 +2551,10 @@ WHERE (CAST(j."Reference" ->> 'TestDateTime' AS timestamp without time zone)) <>
         await base.Json_predicate_on_datetimeoffset(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestDateTimeOffset' AS timestamp with time zone)) <> TIMESTAMPTZ '2000-01-04T00:00:00+03:02' OR (CAST(j."Reference" ->> 'TestDateTimeOffset' AS timestamp with time zone)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestDateTimeOffset') AS timestamp with time zone)) <> TIMESTAMP WITH TIME ZONE '2000-01-04 00:00:00+03:02' OR (CAST(____ef_json_extract("j"."Reference", 'TestDateTimeOffset') AS timestamp with time zone)) IS NULL
 """);
     }
 
@@ -2578,10 +2563,10 @@ WHERE (CAST(j."Reference" ->> 'TestDateTimeOffset' AS timestamp with time zone))
         await base.Json_predicate_on_decimal(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestDecimal' AS numeric(18,3))) <> 1.35 OR (CAST(j."Reference" ->> 'TestDecimal' AS numeric(18,3))) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestDecimal') AS numeric(18,3))) <> 1.35 OR (CAST(____ef_json_extract("j"."Reference", 'TestDecimal') AS numeric(18,3))) IS NULL
 """);
     }
 
@@ -2590,10 +2575,10 @@ WHERE (CAST(j."Reference" ->> 'TestDecimal' AS numeric(18,3))) <> 1.35 OR (CAST(
         await base.Json_predicate_on_double(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestDouble' AS double precision)) <> 33.25 OR (CAST(j."Reference" ->> 'TestDouble' AS double precision)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestDouble') AS double precision)) <> CAST(33.25 AS DOUBLE PRECISION) OR (CAST(____ef_json_extract("j"."Reference", 'TestDouble') AS double precision)) IS NULL
 """);
     }
 
@@ -2602,10 +2587,10 @@ WHERE (CAST(j."Reference" ->> 'TestDouble' AS double precision)) <> 33.25 OR (CA
         await base.Json_predicate_on_enum(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestEnum' AS integer)) <> 2 OR (CAST(j."Reference" ->> 'TestEnum' AS integer)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestEnum') AS integer)) <> 2 OR (CAST(____ef_json_extract("j"."Reference", 'TestEnum') AS integer)) IS NULL
 """);
     }
 
@@ -2614,10 +2599,10 @@ WHERE (CAST(j."Reference" ->> 'TestEnum' AS integer)) <> 2 OR (CAST(j."Reference
         await base.Json_predicate_on_enumwithintconverter(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestEnumWithIntConverter' AS integer)) <> -3 OR (CAST(j."Reference" ->> 'TestEnumWithIntConverter' AS integer)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestEnumWithIntConverter') AS integer)) <> -3 OR (CAST(____ef_json_extract("j"."Reference", 'TestEnumWithIntConverter') AS integer)) IS NULL
 """);
     }
 
@@ -2626,10 +2611,10 @@ WHERE (CAST(j."Reference" ->> 'TestEnumWithIntConverter' AS integer)) <> -3 OR (
         await base.Json_predicate_on_guid(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestGuid' AS uuid)) <> '00000000-0000-0000-0000-000000000000' OR (CAST(j."Reference" ->> 'TestGuid' AS uuid)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestGuid') AS uuid)) <> '00000000-0000-0000-0000-000000000000' OR (CAST(____ef_json_extract("j"."Reference", 'TestGuid') AS uuid)) IS NULL
 """);
     }
 
@@ -2638,10 +2623,10 @@ WHERE (CAST(j."Reference" ->> 'TestGuid' AS uuid)) <> '00000000-0000-0000-0000-0
         await base.Json_predicate_on_int16(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestInt16' AS smallint)) <> 3 OR (CAST(j."Reference" ->> 'TestInt16' AS smallint)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestInt16') AS smallint)) <> 3 OR (CAST(____ef_json_extract("j"."Reference", 'TestInt16') AS smallint)) IS NULL
 """);
     }
 
@@ -2650,10 +2635,10 @@ WHERE (CAST(j."Reference" ->> 'TestInt16' AS smallint)) <> 3 OR (CAST(j."Referen
         await base.Json_predicate_on_int32(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestInt32' AS integer)) <> 33 OR (CAST(j."Reference" ->> 'TestInt32' AS integer)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestInt32') AS integer)) <> 33 OR (CAST(____ef_json_extract("j"."Reference", 'TestInt32') AS integer)) IS NULL
 """);
     }
 
@@ -2662,10 +2647,10 @@ WHERE (CAST(j."Reference" ->> 'TestInt32' AS integer)) <> 33 OR (CAST(j."Referen
         await base.Json_predicate_on_int64(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestInt64' AS bigint)) <> 333 OR (CAST(j."Reference" ->> 'TestInt64' AS bigint)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestInt64') AS bigint)) <> 333 OR (CAST(____ef_json_extract("j"."Reference", 'TestInt64') AS bigint)) IS NULL
 """);
     }
 
@@ -2722,10 +2707,10 @@ WHERE (CAST(j."Reference" ->> 'TestNullableEnumWithIntConverter' AS integer)) IS
         await base.Json_predicate_on_nullableenumwithconverterthathandlesnulls1(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (j."Reference" ->> 'TestNullableEnumWithConverterThatHandlesNulls') <> 'One' OR (j."Reference" ->> 'TestNullableEnumWithConverterThatHandlesNulls') IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (____ef_json_extract("j"."Reference", 'TestNullableEnumWithConverterThatHandlesNulls')) <> 'One' OR (____ef_json_extract("j"."Reference", 'TestNullableEnumWithConverterThatHandlesNulls')) IS NULL
 """);
     }
 
@@ -2768,10 +2753,10 @@ WHERE (CAST(j."Reference" ->> 'TestNullableInt32' AS integer)) IS NOT NULL
         await base.Json_predicate_on_signedbyte(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestSignedByte' AS smallint)) <> 100 OR (CAST(j."Reference" ->> 'TestSignedByte' AS smallint)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestSignedByte') AS tinyint)) <> 100 OR (CAST(____ef_json_extract("j"."Reference", 'TestSignedByte') AS tinyint)) IS NULL
 """);
     }
 
@@ -2780,10 +2765,10 @@ WHERE (CAST(j."Reference" ->> 'TestSignedByte' AS smallint)) <> 100 OR (CAST(j."
         await base.Json_predicate_on_single(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestSingle' AS real)) <> 10.4 OR (CAST(j."Reference" ->> 'TestSingle' AS real)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestSingle') AS real)) <> CAST(10.4 AS REAL) OR (CAST(____ef_json_extract("j"."Reference", 'TestSingle') AS real)) IS NULL
 """);
     }
 
@@ -2792,10 +2777,10 @@ WHERE (CAST(j."Reference" ->> 'TestSingle' AS real)) <> 10.4 OR (CAST(j."Referen
         await base.Json_predicate_on_timespan(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestTimeSpan' AS interval)) <> INTERVAL '03:02:00' OR (CAST(j."Reference" ->> 'TestTimeSpan' AS interval)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestTimeSpan') AS interval day to second)) <> INTERVAL '0 03:02:00' DAY TO SECOND OR (CAST(____ef_json_extract("j"."Reference", 'TestTimeSpan') AS interval day to second)) IS NULL
 """);
     }
 
@@ -2804,10 +2789,10 @@ WHERE (CAST(j."Reference" ->> 'TestTimeSpan' AS interval)) <> INTERVAL '03:02:00
         await base.Json_predicate_on_dateonly(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestDateOnly' AS date)) <> DATE '0003-02-01' OR (CAST(j."Reference" ->> 'TestDateOnly' AS date)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestDateOnly') AS date)) <> DATE '0003-02-01' OR (CAST(____ef_json_extract("j"."Reference", 'TestDateOnly') AS date)) IS NULL
 """);
     }
 
@@ -2816,10 +2801,10 @@ WHERE (CAST(j."Reference" ->> 'TestDateOnly' AS date)) <> DATE '0003-02-01' OR (
         await base.Json_predicate_on_timeonly(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestTimeOnly' AS time without time zone)) <> TIME '03:02:00' OR (CAST(j."Reference" ->> 'TestTimeOnly' AS time without time zone)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestTimeOnly') AS time(7) without time zone)) <> TIME '03:02:00' OR (CAST(____ef_json_extract("j"."Reference", 'TestTimeOnly') AS time(7) without time zone)) IS NULL
 """);
     }
 
@@ -2828,10 +2813,10 @@ WHERE (CAST(j."Reference" ->> 'TestTimeOnly' AS time without time zone)) <> TIME
         await base.Json_predicate_on_unisgnedint16(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestUnsignedInt16' AS integer)) <> 100 OR (CAST(j."Reference" ->> 'TestUnsignedInt16' AS integer)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestUnsignedInt16') AS integer)) <> 100 OR (CAST(____ef_json_extract("j"."Reference", 'TestUnsignedInt16') AS integer)) IS NULL
 """);
     }
 
@@ -2840,10 +2825,10 @@ WHERE (CAST(j."Reference" ->> 'TestUnsignedInt16' AS integer)) <> 100 OR (CAST(j
         await base.Json_predicate_on_unsignedint32(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestUnsignedInt32' AS bigint)) <> 1000 OR (CAST(j."Reference" ->> 'TestUnsignedInt32' AS bigint)) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestUnsignedInt32') AS bigint)) <> 1000 OR (CAST(____ef_json_extract("j"."Reference", 'TestUnsignedInt32') AS bigint)) IS NULL
 """);
     }
 
@@ -2852,10 +2837,10 @@ WHERE (CAST(j."Reference" ->> 'TestUnsignedInt32' AS bigint)) <> 1000 OR (CAST(j
         await base.Json_predicate_on_unsignedint64(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."TestDateTimeCollection", j."TestDecimalCollection", j."TestDefaultStringCollection", j."TestEnumWithIntConverterCollection", j."TestInt32Collection", j."TestMaxLengthStringCollection", j."TestSignedByteCollection", j."TestSingleCollection", j."TestTimeSpanCollection", j."TestUnsignedInt32Collection", j."Collection", j."Reference"
-FROM "JsonEntitiesAllTypes" AS j
-WHERE (CAST(j."Reference" ->> 'TestUnsignedInt64' AS numeric(20,0))) <> 10000.0 OR (CAST(j."Reference" ->> 'TestUnsignedInt64' AS numeric(20,0))) IS NULL
+"""
+SELECT "j"."Id", "j"."TestDateTimeCollection", "j"."TestDecimalCollection", "j"."TestDefaultStringCollection", "j"."TestEnumWithIntConverterCollection", "j"."TestInt32Collection", "j"."TestMaxLengthStringCollection", "j"."TestSignedByteCollection", "j"."TestSingleCollection", "j"."TestTimeSpanCollection", "j"."TestUnsignedInt32Collection", "j"."Collection", "j"."Reference"
+FROM "JsonEntitiesAllTypes" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'TestUnsignedInt64') AS numeric(20,0))) <> 10000.0 OR (CAST(____ef_json_extract("j"."Reference", 'TestUnsignedInt64') AS numeric(20,0))) IS NULL
 """);
     }
 
@@ -2864,10 +2849,10 @@ WHERE (CAST(j."Reference" ->> 'TestUnsignedInt64' AS numeric(20,0))) <> 10000.0 
         await base.Json_predicate_on_bool_converted_to_int_zero_one(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Reference"
-FROM "JsonEntitiesConverters" AS j
-WHERE (CAST(j."Reference" ->> 'BoolConvertedToIntZeroOne' AS integer)) = 1
+"""
+SELECT "j"."Id", "j"."Reference"
+FROM "JsonEntitiesConverters" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'BoolConvertedToIntZeroOne') AS integer)) = 1
 """);
     }
 
@@ -2876,10 +2861,10 @@ WHERE (CAST(j."Reference" ->> 'BoolConvertedToIntZeroOne' AS integer)) = 1
         await base.Json_predicate_on_bool_converted_to_int_zero_one_with_explicit_comparison(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Reference"
-FROM "JsonEntitiesConverters" AS j
-WHERE (CAST(j."Reference" ->> 'BoolConvertedToIntZeroOne' AS integer)) = 0
+"""
+SELECT "j"."Id", "j"."Reference"
+FROM "JsonEntitiesConverters" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'BoolConvertedToIntZeroOne') AS integer)) = 0
 """);
     }
 
@@ -2888,10 +2873,10 @@ WHERE (CAST(j."Reference" ->> 'BoolConvertedToIntZeroOne' AS integer)) = 0
         await base.Json_predicate_on_bool_converted_to_string_True_False(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Reference"
-FROM "JsonEntitiesConverters" AS j
-WHERE (j."Reference" ->> 'BoolConvertedToStringTrueFalse') = 'True'
+"""
+SELECT "j"."Id", "j"."Reference"
+FROM "JsonEntitiesConverters" "j"
+WHERE (____ef_json_extract("j"."Reference", 'BoolConvertedToStringTrueFalse')) = 'True'
 """);
     }
 
@@ -2900,10 +2885,10 @@ WHERE (j."Reference" ->> 'BoolConvertedToStringTrueFalse') = 'True'
         await base.Json_predicate_on_bool_converted_to_string_True_False_with_explicit_comparison(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Reference"
-FROM "JsonEntitiesConverters" AS j
-WHERE (j."Reference" ->> 'BoolConvertedToStringTrueFalse') = 'True'
+"""
+SELECT "j"."Id", "j"."Reference"
+FROM "JsonEntitiesConverters" "j"
+WHERE (____ef_json_extract("j"."Reference", 'BoolConvertedToStringTrueFalse')) = 'True'
 """);
     }
 
@@ -2912,10 +2897,10 @@ WHERE (j."Reference" ->> 'BoolConvertedToStringTrueFalse') = 'True'
         await base.Json_predicate_on_bool_converted_to_string_Y_N(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Reference"
-FROM "JsonEntitiesConverters" AS j
-WHERE (j."Reference" ->> 'BoolConvertedToStringYN') = 'Y'
+"""
+SELECT "j"."Id", "j"."Reference"
+FROM "JsonEntitiesConverters" "j"
+WHERE (____ef_json_extract("j"."Reference", 'BoolConvertedToStringYN')) = 'Y'
 """);
     }
 
@@ -2924,10 +2909,10 @@ WHERE (j."Reference" ->> 'BoolConvertedToStringYN') = 'Y'
         await base.Json_predicate_on_bool_converted_to_string_Y_N_with_explicit_comparison(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Reference"
-FROM "JsonEntitiesConverters" AS j
-WHERE (j."Reference" ->> 'BoolConvertedToStringYN') = 'N'
+"""
+SELECT "j"."Id", "j"."Reference"
+FROM "JsonEntitiesConverters" "j"
+WHERE (____ef_json_extract("j"."Reference", 'BoolConvertedToStringYN')) = 'N'
 """);
     }
 
@@ -2936,10 +2921,10 @@ WHERE (j."Reference" ->> 'BoolConvertedToStringYN') = 'N'
         await base.Json_predicate_on_int_zero_one_converted_to_bool(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Reference"
-FROM "JsonEntitiesConverters" AS j
-WHERE (CAST(j."Reference" ->> 'IntZeroOneConvertedToBool' AS boolean)) = TRUE
+"""
+SELECT "j"."Id", "j"."Reference"
+FROM "JsonEntitiesConverters" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'IntZeroOneConvertedToBool') AS boolean)) = TRUE
 """);
     }
 
@@ -2948,10 +2933,10 @@ WHERE (CAST(j."Reference" ->> 'IntZeroOneConvertedToBool' AS boolean)) = TRUE
         await base.Json_predicate_on_string_True_False_converted_to_bool(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Reference"
-FROM "JsonEntitiesConverters" AS j
-WHERE (CAST(j."Reference" ->> 'StringTrueFalseConvertedToBool' AS boolean)) = FALSE
+"""
+SELECT "j"."Id", "j"."Reference"
+FROM "JsonEntitiesConverters" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'StringTrueFalseConvertedToBool') AS boolean)) = FALSE
 """);
     }
 
@@ -2960,10 +2945,10 @@ WHERE (CAST(j."Reference" ->> 'StringTrueFalseConvertedToBool' AS boolean)) = FA
         await base.Json_predicate_on_string_Y_N_converted_to_bool(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Reference"
-FROM "JsonEntitiesConverters" AS j
-WHERE (CAST(j."Reference" ->> 'StringYNConvertedToBool' AS boolean)) = FALSE
+"""
+SELECT "j"."Id", "j"."Reference"
+FROM "JsonEntitiesConverters" "j"
+WHERE (CAST(____ef_json_extract("j"."Reference", 'StringYNConvertedToBool') AS boolean)) = FALSE
 """);
     }
 
@@ -2972,11 +2957,11 @@ WHERE (CAST(j."Reference" ->> 'StringYNConvertedToBool' AS boolean)) = FALSE
         await base.FromSql_on_entity_with_json_basic(async);
 
         AssertSql(
-            """
-SELECT m."Id", m."EntityBasicId", m."Name", m."OwnedCollectionRoot", m."OwnedReferenceRoot"
+"""
+SELECT "m"."Id", "m"."EntityBasicId", "m"."Name", "m"."OwnedCollectionRoot", "m"."OwnedReferenceRoot"
 FROM (
     SELECT * FROM "JsonEntitiesBasic" AS j
-) AS m
+) AS "m"
 """);
     }
 
@@ -2985,11 +2970,11 @@ FROM (
         await base.FromSql_on_entity_with_json_project_json_reference(async);
 
         AssertSql(
-            """
-SELECT m."OwnedReferenceRoot" -> 'OwnedReferenceBranch', m."Id"
+"""
+SELECT ____ef_json_query("m"."OwnedReferenceRoot", 'OwnedReferenceBranch'), "m"."Id"
 FROM (
     SELECT * FROM "JsonEntitiesBasic" AS j
-) AS m
+) AS "m"
 """);
     }
 
@@ -2998,11 +2983,11 @@ FROM (
         await base.FromSql_on_entity_with_json_project_json_collection(async);
 
         AssertSql(
-            """
-SELECT m."OwnedReferenceRoot" -> 'OwnedCollectionBranch', m."Id"
+"""
+SELECT ____ef_json_query("m"."OwnedReferenceRoot", 'OwnedCollectionBranch'), "m"."Id"
 FROM (
     SELECT * FROM "JsonEntitiesBasic" AS j
-) AS m
+) AS "m"
 """);
     }
 
@@ -3011,11 +2996,11 @@ FROM (
         await base.FromSql_on_entity_with_json_inheritance_on_base(async);
 
         AssertSql(
-            """
-SELECT m."Id", m."Discriminator", m."Name", m."Fraction", m."CollectionOnBase", m."ReferenceOnBase", m."CollectionOnDerived", m."ReferenceOnDerived"
+"""
+SELECT "m"."Id", "m"."Discriminator", "m"."Name", "m"."Fraction", "m"."CollectionOnBase", "m"."ReferenceOnBase", "m"."CollectionOnDerived", "m"."ReferenceOnDerived"
 FROM (
     SELECT * FROM "JsonEntitiesInheritance" AS j
-) AS m
+) AS "m"
 """);
     }
 
@@ -3024,12 +3009,12 @@ FROM (
         await base.FromSql_on_entity_with_json_inheritance_on_derived(async);
 
         AssertSql(
-            """
-SELECT m."Id", m."Discriminator", m."Name", m."Fraction", m."CollectionOnBase", m."ReferenceOnBase", m."CollectionOnDerived", m."ReferenceOnDerived"
+"""
+SELECT "m"."Id", "m"."Discriminator", "m"."Name", "m"."Fraction", "m"."CollectionOnBase", "m"."ReferenceOnBase", "m"."CollectionOnDerived", "m"."ReferenceOnDerived"
 FROM (
     SELECT * FROM "JsonEntitiesInheritance" AS j
-) AS m
-WHERE m."Discriminator" = 'JsonEntityInheritanceDerived'
+) AS "m"
+WHERE "m"."Discriminator" = 'JsonEntityInheritanceDerived'
 """);
     }
 
@@ -3038,12 +3023,12 @@ WHERE m."Discriminator" = 'JsonEntityInheritanceDerived'
         await base.FromSql_on_entity_with_json_inheritance_project_reference_on_base(async);
 
         AssertSql(
-            """
-SELECT m."ReferenceOnBase", m."Id"
+"""
+SELECT "m"."ReferenceOnBase", "m"."Id"
 FROM (
     SELECT * FROM "JsonEntitiesInheritance" AS j
-) AS m
-ORDER BY m."Id" NULLS FIRST
+) AS "m"
+ORDER BY "m"."Id" NULLS FIRST
 """);
     }
 
@@ -3052,13 +3037,13 @@ ORDER BY m."Id" NULLS FIRST
         await base.FromSql_on_entity_with_json_inheritance_project_reference_on_derived(async);
 
         AssertSql(
-            """
-SELECT m."CollectionOnDerived", m."Id"
+"""
+SELECT "m"."CollectionOnDerived", "m"."Id"
 FROM (
     SELECT * FROM "JsonEntitiesInheritance" AS j
-) AS m
-WHERE m."Discriminator" = 'JsonEntityInheritanceDerived'
-ORDER BY m."Id" NULLS FIRST
+) AS "m"
+WHERE "m"."Discriminator" = 'JsonEntityInheritanceDerived'
+ORDER BY "m"."Id" NULLS FIRST
 """);
     }
 
@@ -3216,9 +3201,9 @@ ORDER BY m."Id" NULLS FIRST
         await base.Json_projection_collection_element_and_reference_AsNoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."OwnedReferenceRoot" #> '{OwnedCollectionBranch,1}', j."OwnedReferenceRoot" -> 'OwnedReferenceBranch'
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST(1 AS VARCHAR)), ____ef_json_query("j"."OwnedReferenceRoot", 'OwnedReferenceBranch')
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -3227,9 +3212,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_projection_nothing_interesting_AsNoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."Name"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "j"."Name"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -3238,9 +3223,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_projection_owner_entity_AsNoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -3249,21 +3234,21 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_nested_collection_anonymous_projection_of_primitives_in_projection_NoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."Id", s.ordinality, s.c, s.c0, s.c1, s.c2, s.ordinality0
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", "s"."key", "s"."c", "s"."c0", "s"."c1", "s"."c2", "s"."key0"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT o.ordinality, o0."Date" AS c, o0."Enum" AS c0, o0."Enums" AS c1, o0."Fraction" AS c2, o0.ordinality AS ordinality0
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedCollectionRoot") AS ("OwnedCollectionBranch" jsonb)) WITH ORDINALITY AS o
-    LEFT JOIN LATERAL ROWS FROM (jsonb_to_recordset(o."OwnedCollectionBranch") AS (
-        "Date" timestamp without time zone,
-        "Enum" integer,
-        "Enums" integer[],
-        "Fraction" numeric(18,2),
-        "Id" integer
-    )) WITH ORDINALITY AS o0 ON TRUE
-) AS s ON TRUE
-ORDER BY j."Id" NULLS FIRST, s.ordinality NULLS FIRST
+    SELECT "o"."key", CAST(____ef_json_extract("o0"."value", 'Date') AS timestamp without time zone) AS "c", CAST(____ef_json_extract("o0"."value", 'Enum') AS integer) AS "c0", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o0"."value", 'Enums')) ORDER BY "ordinality")) AS "c1", CAST(____ef_json_extract("o0"."value", 'Fraction') AS numeric(18,2)) AS "c2", "o0"."key" AS "key0"
+    FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
+        "key",
+        "value"
+    )
+    LEFT JOIN LATERAL ____ef_json_each("o"."value", '$.OwnedCollectionBranch') AS "o0"(
+        "key",
+        "value"
+    ) ON TRUE
+) AS "s" ON TRUE
+ORDER BY "j"."Id" NULLS FIRST, "s"."key" NULLS FIRST, "s"."key0" NULLS FIRST
 """);
     }
 
@@ -3272,9 +3257,9 @@ ORDER BY j."Id" NULLS FIRST, s.ordinality NULLS FIRST
         await base.Json_projection_second_element_through_collection_element_constant_projected_after_owner_nested_AsNoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."OwnedReferenceRoot" #> '{OwnedCollectionBranch,0,OwnedCollectionLeaf}', j."OwnedReferenceRoot" #> '{OwnedCollectionBranch,0,OwnedCollectionLeaf,1}'
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST(0 AS VARCHAR)), 'OwnedCollectionLeaf'), ____ef_json_query(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST(0 AS VARCHAR)), 'OwnedCollectionLeaf'), CAST(1 AS VARCHAR))
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -3283,9 +3268,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_projection_reference_collection_and_collection_element_nested_AsNoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."OwnedReferenceRoot" #> '{OwnedCollectionBranch,0,OwnedReferenceLeaf}', j."OwnedReferenceRoot" #> '{OwnedCollectionBranch,0,OwnedCollectionLeaf}', j."OwnedReferenceRoot" #> '{OwnedCollectionBranch,0,OwnedCollectionLeaf,1}'
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST(0 AS VARCHAR)), 'OwnedReferenceLeaf'), ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST(0 AS VARCHAR)), 'OwnedCollectionLeaf'), ____ef_json_query(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST(0 AS VARCHAR)), 'OwnedCollectionLeaf'), CAST(1 AS VARCHAR))
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -3298,11 +3283,11 @@ FROM "JsonEntitiesBasic" AS j
                 async);
 
         AssertSql(
-            """
+"""
 $__prm_0='1'
 
-SELECT j."Id", j."OwnedReferenceRoot" #> '{OwnedCollectionBranch,0,OwnedCollectionLeaf}', j."OwnedReferenceRoot" #> ARRAY['OwnedCollectionBranch',0,'OwnedCollectionLeaf',$__prm_0]::text[], $__prm_0
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST(0 AS VARCHAR)), 'OwnedCollectionLeaf'), ____ef_json_query(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST(0 AS VARCHAR)), 'OwnedCollectionLeaf'), CAST($__prm_0 AS VARCHAR)), $__prm_0
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -3315,9 +3300,9 @@ FROM "JsonEntitiesBasic" AS j
                 async);
 
         AssertSql(
-            """
-SELECT j."Id", j."OwnedReferenceRoot" #> '{OwnedCollectionBranch,0,OwnedCollectionLeaf,1}'
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST(0 AS VARCHAR)), 'OwnedCollectionLeaf'), CAST(1 AS VARCHAR))
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -3326,12 +3311,12 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_projection_only_second_element_through_collection_element_parameter_projected_nested_AsNoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
+"""
 $__prm1_0='0'
 $__prm2_1='1'
 
-SELECT j."Id", j."OwnedReferenceRoot" #> ARRAY['OwnedCollectionBranch',$__prm1_0,'OwnedCollectionLeaf',$__prm2_1]::text[], $__prm1_0, $__prm2_1
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST($__prm1_0 AS VARCHAR)), 'OwnedCollectionLeaf'), CAST($__prm2_1 AS VARCHAR)), $__prm1_0, $__prm2_1
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -3340,9 +3325,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_projection_second_element_through_collection_element_constant_different_values_projected_before_owner_nested_AsNoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."OwnedReferenceRoot" #> '{OwnedCollectionBranch,0,OwnedCollectionLeaf,1}', j."OwnedReferenceRoot" #> '{OwnedCollectionBranch,1,OwnedCollectionLeaf}'
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST(0 AS VARCHAR)), 'OwnedCollectionLeaf'), CAST(1 AS VARCHAR)), ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST(1 AS VARCHAR)), 'OwnedCollectionLeaf')
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -3351,9 +3336,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_projection_nested_collection_and_element_correct_order_AsNoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."OwnedReferenceRoot" #> '{OwnedCollectionBranch,0,OwnedCollectionLeaf}', j."OwnedReferenceRoot" #> '{OwnedCollectionBranch,0,OwnedCollectionLeaf,1}'
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST(0 AS VARCHAR)), 'OwnedCollectionLeaf'), ____ef_json_query(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST(0 AS VARCHAR)), 'OwnedCollectionLeaf'), CAST(1 AS VARCHAR))
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -3362,11 +3347,11 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_projection_nested_collection_element_using_parameter_and_the_owner_in_correct_order_AsNoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
+"""
 $__prm_0='0'
 
-SELECT j."Id", j."OwnedReferenceRoot", j."OwnedReferenceRoot" #> ARRAY['OwnedCollectionBranch',$__prm_0,'OwnedCollectionLeaf',1]::text[], $__prm_0
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "j"."OwnedReferenceRoot", ____ef_json_query(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST($__prm_0 AS VARCHAR)), 'OwnedCollectionLeaf'), CAST(1 AS VARCHAR)), $__prm_0
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -3375,9 +3360,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_projection_second_element_projected_before_owner_as_well_as_root_AsNoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."OwnedReferenceRoot" #> '{OwnedCollectionBranch,1}', j."OwnedReferenceRoot", j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedCollectionBranch'), CAST(1 AS VARCHAR)), "j"."OwnedReferenceRoot", "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 
@@ -3386,9 +3371,9 @@ FROM "JsonEntitiesBasic" AS j
         await base.Json_projection_second_element_projected_before_owner_nested_as_well_as_root_AsNoTrackingWithIdentityResolution(async);
 
         AssertSql(
-            """
-SELECT j."Id", j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedCollectionLeaf,1}', j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedCollectionLeaf}', j."OwnedReferenceRoot" -> 'OwnedReferenceBranch', j."EntityBasicId", j."Name", j."OwnedCollectionRoot", j."OwnedReferenceRoot"
-FROM "JsonEntitiesBasic" AS j
+"""
+SELECT "j"."Id", ____ef_json_query(____ef_json_extract(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedCollectionLeaf'), CAST(1 AS VARCHAR)), ____ef_json_query(____ef_json_extract("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), 'OwnedCollectionLeaf'), ____ef_json_query("j"."OwnedReferenceRoot", 'OwnedReferenceBranch'), "j"."EntityBasicId", "j"."Name", "j"."OwnedCollectionRoot", "j"."OwnedReferenceRoot"
+FROM "JsonEntitiesBasic" "j"
 """);
     }
 

@@ -1,4 +1,4 @@
-using H2Sharp.EntityFrameworkCore.Infrastructure;
+﻿using H2Sharp.EntityFrameworkCore.Infrastructure;
 using H2Sharp.EntityFrameworkCore.TestUtilities;
 
 using Xunit;
@@ -22,12 +22,12 @@ public class PrecompiledQueryH2Test(
         await base.BinaryExpression();
 
         AssertSql(
-            """
+"""
 $__id_0='3'
 
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" > $__id_0
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" > $__id_0
 """);
     }
 
@@ -36,12 +36,12 @@ WHERE b."Id" > $__id_0
         await base.Conditional_no_evaluatable();
 
         AssertSql(
-            """
+"""
 SELECT CASE
-    WHEN b."Id" = 2 THEN 'yes'
+    WHEN "b"."Id" = 2 THEN 'yes'
     ELSE 'no'
 END
-FROM "Blogs" AS b
+FROM "Blogs" "b"
 """);
     }
 
@@ -50,14 +50,14 @@ FROM "Blogs" AS b
         await base.Conditional_contains_captured_variable();
 
         AssertSql(
-            """
+"""
 $__yes_0='yes'
 
 SELECT CASE
-    WHEN b."Id" = 2 THEN $__yes_0
+    WHEN "b"."Id" = 2 THEN $__yes_0
     ELSE 'no'
 END
-FROM "Blogs" AS b
+FROM "Blogs" "b"
 """);
     }
 
@@ -73,9 +73,9 @@ FROM "Blogs" AS b
          await base.ListInit_no_evaluatability();
 
          AssertSql(
-             """
-SELECT b."Id", b."Id" + 1
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Id" + 1
+FROM "Blogs" "b"
 """);
      }
 
@@ -84,9 +84,9 @@ FROM "Blogs" AS b
          await base.ListInit_with_evaluatable_with_captured_variable();
 
          AssertSql(
-             """
-SELECT b."Id"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id"
+FROM "Blogs" "b"
 """);
      }
 
@@ -95,9 +95,9 @@ FROM "Blogs" AS b
         await base.ListInit_with_evaluatable_without_captured_variable();
 
         AssertSql(
-            """
-SELECT b."Id"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id"
+FROM "Blogs" "b"
 """);
     }
 
@@ -106,10 +106,10 @@ FROM "Blogs" AS b
         await base.ListInit_fully_evaluatable();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" IN (7, 8)
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" IN (7, 8)
 LIMIT 2
 """);
     }
@@ -119,10 +119,10 @@ LIMIT 2
          await base.MethodCallExpression_no_evaluatability();
 
          AssertSql(
-             """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Name" IS NOT NULL AND left(b."Name", length(b."Name")) = b."Name"
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Name" IS NOT NULL AND CAST(left("b"."Name", length("b"."Name")) AS varchar) = "b"."Name"
 """);
      }
 
@@ -131,12 +131,12 @@ WHERE b."Name" IS NOT NULL AND left(b."Name", length(b."Name")) = b."Name"
         await base.MethodCallExpression_with_evaluatable_with_captured_variable();
 
         AssertSql(
-            """
+"""
 $__pattern_0_startswith='foo%'
 
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Name" LIKE $__pattern_0_startswith
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Name" LIKE $__pattern_0_startswith
 """);
     }
 
@@ -145,10 +145,10 @@ WHERE b."Name" LIKE $__pattern_0_startswith
         await base.MethodCallExpression_with_evaluatable_without_captured_variable();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Name" LIKE 'foo%'
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Name" LIKE 'foo%'
 """);
     }
 
@@ -157,9 +157,9 @@ WHERE b."Name" LIKE 'foo%'
         await base.MethodCallExpression_fully_evaluatable();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
@@ -168,10 +168,10 @@ FROM "Blogs" AS b
         await base.New_with_no_arguments();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 0
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 0
 """);
     }
 
@@ -187,9 +187,9 @@ WHERE b."Id" = 0
         await base.Select_New_with_captured_variable();
 
         AssertSql(
-            """
-SELECT b."Name"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Name"
+FROM "Blogs" "b"
 """);
     }
 
@@ -198,9 +198,9 @@ FROM "Blogs" AS b
         await base.MemberInit_no_evaluatable();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name"
+FROM "Blogs" "b"
 """);
     }
 
@@ -209,11 +209,11 @@ FROM "Blogs" AS b
         await base.MemberInit_contains_captured_variable();
 
         AssertSql(
-            """
+"""
 $__id_0='8'
 
-SELECT $__id_0 AS "Id", b."Name"
-FROM "Blogs" AS b
+SELECT $__id_0 AS "Id", "b"."Name"
+FROM "Blogs" "b"
 """);
     }
 
@@ -222,9 +222,9 @@ FROM "Blogs" AS b
         await base.MemberInit_evaluatable_as_constant();
 
         AssertSql(
-            """
+"""
 SELECT 1 AS "Id", 'foo' AS "Name"
-FROM "Blogs" AS b
+FROM "Blogs" "b"
 """);
     }
 
@@ -233,9 +233,9 @@ FROM "Blogs" AS b
         await base.MemberInit_evaluatable_as_parameter();
 
         AssertSql(
-            """
+"""
 SELECT 1
-FROM "Blogs" AS b
+FROM "Blogs" "b"
 """);
     }
 
@@ -244,11 +244,11 @@ FROM "Blogs" AS b
         await base.NewArray();
 
         AssertSql(
-            """
+"""
 $__i_0='8'
 
-SELECT ARRAY[b."Id",b."Id" + $__i_0]::integer[]
-FROM "Blogs" AS b
+SELECT ARRAY["b"."Id","b"."Id" + $__i_0]
+FROM "Blogs" "b"
 """);
     }
 
@@ -257,10 +257,10 @@ FROM "Blogs" AS b
         await base.Unary();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id"::smallint = 8
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE CAST("b"."Id" AS smallint) = 8
 """);
     }
 
@@ -280,9 +280,9 @@ WHERE b."Id"::smallint = 8
         await base.Terminating_AsEnumerable();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
@@ -291,9 +291,9 @@ FROM "Blogs" AS b
         await base.Terminating_AsAsyncEnumerable_on_DbSet();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
@@ -302,10 +302,10 @@ FROM "Blogs" AS b
         await base.Terminating_AsAsyncEnumerable_on_IQueryable();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" > 8
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" > 8
 """);
     }
 
@@ -314,10 +314,10 @@ WHERE b."Id" > 8
         await base.Foreach_sync_over_operator();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" > 8
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" > 8
 """);
     }
 
@@ -326,9 +326,9 @@ WHERE b."Id" > 8
         await base.Terminating_ToArray();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
@@ -337,9 +337,9 @@ FROM "Blogs" AS b
         await base.Terminating_ToArrayAsync();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
@@ -348,9 +348,9 @@ FROM "Blogs" AS b
         await base.Terminating_ToDictionary();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
@@ -359,9 +359,9 @@ FROM "Blogs" AS b
         await base.Terminating_ToDictionaryAsync();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
@@ -370,9 +370,9 @@ FROM "Blogs" AS b
         await base.ToDictionary_over_anonymous_type();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name"
+FROM "Blogs" "b"
 """);
     }
 
@@ -381,9 +381,9 @@ FROM "Blogs" AS b
         await base.ToDictionaryAsync_over_anonymous_type();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name"
+FROM "Blogs" "b"
 """);
     }
 
@@ -392,9 +392,9 @@ FROM "Blogs" AS b
         await base.Terminating_ToHashSet();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
@@ -403,9 +403,9 @@ FROM "Blogs" AS b
         await base.Terminating_ToHashSetAsync();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
@@ -414,9 +414,9 @@ FROM "Blogs" AS b
         await base.Terminating_ToLookup();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
@@ -425,9 +425,9 @@ FROM "Blogs" AS b
         await base.Terminating_ToList();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
@@ -436,9 +436,9 @@ FROM "Blogs" AS b
         await base.Terminating_ToListAsync();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
@@ -465,18 +465,18 @@ FROM "Blogs" AS b
         await base.Terminating_All();
 
         AssertSql(
-            """
+"""
 SELECT NOT EXISTS (
     SELECT 1
-    FROM "Blogs" AS b
-    WHERE b."Id" <= 7)
+    FROM "Blogs" "b"
+    WHERE "b"."Id" <= 7)
 """,
-            //
-            """
+                //
+                """
 SELECT NOT EXISTS (
     SELECT 1
-    FROM "Blogs" AS b
-    WHERE b."Id" <= 8)
+    FROM "Blogs" "b"
+    WHERE "b"."Id" <= 8)
 """);
     }
 
@@ -484,18 +484,18 @@ SELECT NOT EXISTS (
     {
         await base.Terminating_AllAsync();
 AssertSql(
-    """
+"""
 SELECT NOT EXISTS (
     SELECT 1
-    FROM "Blogs" AS b
-    WHERE b."Id" <= 7)
+    FROM "Blogs" "b"
+    WHERE "b"."Id" <= 7)
 """,
-    //
-    """
+                //
+                """
 SELECT NOT EXISTS (
     SELECT 1
-    FROM "Blogs" AS b
-    WHERE b."Id" <= 8)
+    FROM "Blogs" "b"
+    WHERE "b"."Id" <= 8)
 """);
     }
 
@@ -503,32 +503,32 @@ SELECT NOT EXISTS (
     {
         await base.Terminating_Any();
 AssertSql(
-    """
+"""
 SELECT EXISTS (
     SELECT 1
-    FROM "Blogs" AS b
-    WHERE b."Id" > 7)
+    FROM "Blogs" "b"
+    WHERE "b"."Id" > 7)
 """,
-    //
-    """
+                //
+                """
 SELECT EXISTS (
     SELECT 1
-    FROM "Blogs" AS b
-    WHERE b."Id" < 7)
+    FROM "Blogs" "b"
+    WHERE "b"."Id" < 7)
 """,
-    //
-    """
+                //
+                """
 SELECT EXISTS (
     SELECT 1
-    FROM "Blogs" AS b
-    WHERE b."Id" > 7)
+    FROM "Blogs" "b"
+    WHERE "b"."Id" > 7)
 """,
-    //
-    """
+                //
+                """
 SELECT EXISTS (
     SELECT 1
-    FROM "Blogs" AS b
-    WHERE b."Id" < 7)
+    FROM "Blogs" "b"
+    WHERE "b"."Id" < 7)
 """);
     }
 
@@ -537,32 +537,32 @@ SELECT EXISTS (
         await base.Terminating_AnyAsync();
 
         AssertSql(
-            """
+"""
 SELECT EXISTS (
     SELECT 1
-    FROM "Blogs" AS b
-    WHERE b."Id" > 7)
+    FROM "Blogs" "b"
+    WHERE "b"."Id" > 7)
 """,
-            //
-            """
+                //
+                """
 SELECT EXISTS (
     SELECT 1
-    FROM "Blogs" AS b
-    WHERE b."Id" < 7)
+    FROM "Blogs" "b"
+    WHERE "b"."Id" < 7)
 """,
-            //
-            """
+                //
+                """
 SELECT EXISTS (
     SELECT 1
-    FROM "Blogs" AS b
-    WHERE b."Id" > 7)
+    FROM "Blogs" "b"
+    WHERE "b"."Id" > 7)
 """,
-            //
-            """
+                //
+                """
 SELECT EXISTS (
     SELECT 1
-    FROM "Blogs" AS b
-    WHERE b."Id" < 7)
+    FROM "Blogs" "b"
+    WHERE "b"."Id" < 7)
 """);
     }
 
@@ -571,14 +571,14 @@ SELECT EXISTS (
         await base.Terminating_Average();
 
         AssertSql(
-            """
-SELECT avg(b."Id"::double precision)
-FROM "Blogs" AS b
+"""
+SELECT avg(CAST("b"."Id" AS double precision))
+FROM "Blogs" "b"
 """,
-            //
-            """
-SELECT avg(b."Id"::double precision)
-FROM "Blogs" AS b
+                //
+                """
+SELECT avg(CAST("b"."Id" AS double precision))
+FROM "Blogs" "b"
 """);
     }
 
@@ -587,14 +587,14 @@ FROM "Blogs" AS b
         await base.Terminating_AverageAsync();
 
         AssertSql(
-            """
-SELECT avg(b."Id"::double precision)
-FROM "Blogs" AS b
+"""
+SELECT avg(CAST("b"."Id" AS double precision))
+FROM "Blogs" "b"
 """,
-            //
-            """
-SELECT avg(b."Id"::double precision)
-FROM "Blogs" AS b
+                //
+                """
+SELECT avg(CAST("b"."Id" AS double precision))
+FROM "Blogs" "b"
 """);
     }
 
@@ -603,21 +603,21 @@ FROM "Blogs" AS b
         await base.Terminating_Contains();
 
         AssertSql(
-            """
+"""
 $__p_0='8'
 
 SELECT $__p_0 IN (
-    SELECT b."Id"
-    FROM "Blogs" AS b
+    SELECT "b"."Id"
+    FROM "Blogs" "b"
 )
 """,
-            //
-            """
+                //
+                """
 $__p_0='7'
 
 SELECT $__p_0 IN (
-    SELECT b."Id"
-    FROM "Blogs" AS b
+    SELECT "b"."Id"
+    FROM "Blogs" "b"
 )
 """);
     }
@@ -627,21 +627,21 @@ SELECT $__p_0 IN (
         await base.Terminating_ContainsAsync();
 
         AssertSql(
-            """
+"""
 $__p_0='8'
 
 SELECT $__p_0 IN (
-    SELECT b."Id"
-    FROM "Blogs" AS b
+    SELECT "b"."Id"
+    FROM "Blogs" "b"
 )
 """,
-            //
-            """
+                //
+                """
 $__p_0='7'
 
 SELECT $__p_0 IN (
-    SELECT b."Id"
-    FROM "Blogs" AS b
+    SELECT "b"."Id"
+    FROM "Blogs" "b"
 )
 """);
     }
@@ -651,15 +651,15 @@ SELECT $__p_0 IN (
         await base.Terminating_Count();
 
         AssertSql(
-            """
-SELECT count(*)::int
-FROM "Blogs" AS b
+"""
+SELECT CAST(count(*) AS integer)
+FROM "Blogs" "b"
 """,
-            //
-            """
-SELECT count(*)::int
-FROM "Blogs" AS b
-WHERE b."Id" > 8
+                //
+                """
+SELECT CAST(count(*) AS integer)
+FROM "Blogs" "b"
+WHERE "b"."Id" > 8
 """);
     }
 
@@ -668,15 +668,15 @@ WHERE b."Id" > 8
         await base.Terminating_CountAsync();
 
         AssertSql(
-            """
-SELECT count(*)::int
-FROM "Blogs" AS b
+"""
+SELECT CAST(count(*) AS integer)
+FROM "Blogs" "b"
 """,
-            //
-            """
-SELECT count(*)::int
-FROM "Blogs" AS b
-WHERE b."Id" > 8
+                //
+                """
+SELECT CAST(count(*) AS integer)
+FROM "Blogs" "b"
+WHERE "b"."Id" > 8
 """);
     }
 
@@ -685,21 +685,21 @@ WHERE b."Id" > 8
         await base.Terminating_ElementAt();
 
         AssertSql(
-            """
+"""
 $__p_0='1'
 
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-ORDER BY b."Id" NULLS FIRST
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+ORDER BY "b"."Id" NULLS FIRST
 LIMIT 1 OFFSET $__p_0
 """,
-            //
-            """
+                //
+                """
 $__p_0='3'
 
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-ORDER BY b."Id" NULLS FIRST
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+ORDER BY "b"."Id" NULLS FIRST
 LIMIT 1 OFFSET $__p_0
 """);
     }
@@ -709,21 +709,21 @@ LIMIT 1 OFFSET $__p_0
         await base.Terminating_ElementAtAsync();
 
         AssertSql(
-            """
+"""
 $__p_0='1'
 
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-ORDER BY b."Id" NULLS FIRST
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+ORDER BY "b"."Id" NULLS FIRST
 LIMIT 1 OFFSET $__p_0
 """,
-            //
-            """
+                //
+                """
 $__p_0='3'
 
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-ORDER BY b."Id" NULLS FIRST
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+ORDER BY "b"."Id" NULLS FIRST
 LIMIT 1 OFFSET $__p_0
 """);
     }
@@ -733,21 +733,21 @@ LIMIT 1 OFFSET $__p_0
         await base.Terminating_ElementAtOrDefault();
 
         AssertSql(
-            """
+"""
 $__p_0='1'
 
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-ORDER BY b."Id" NULLS FIRST
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+ORDER BY "b"."Id" NULLS FIRST
 LIMIT 1 OFFSET $__p_0
 """,
-            //
-            """
+                //
+                """
 $__p_0='3'
 
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-ORDER BY b."Id" NULLS FIRST
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+ORDER BY "b"."Id" NULLS FIRST
 LIMIT 1 OFFSET $__p_0
 """);
     }
@@ -757,21 +757,21 @@ LIMIT 1 OFFSET $__p_0
         await base.Terminating_ElementAtOrDefaultAsync();
 
         AssertSql(
-            """
+"""
 $__p_0='1'
 
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-ORDER BY b."Id" NULLS FIRST
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+ORDER BY "b"."Id" NULLS FIRST
 LIMIT 1 OFFSET $__p_0
 """,
-            //
-            """
+                //
+                """
 $__p_0='3'
 
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-ORDER BY b."Id" NULLS FIRST
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+ORDER BY "b"."Id" NULLS FIRST
 LIMIT 1 OFFSET $__p_0
 """);
     }
@@ -781,31 +781,31 @@ LIMIT 1 OFFSET $__p_0
         await base.Terminating_First();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
 LIMIT 1
 """);
     }
@@ -815,31 +815,31 @@ LIMIT 1
         await base.Terminating_FirstAsync();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
 LIMIT 1
 """);
     }
@@ -849,31 +849,31 @@ LIMIT 1
         await base.Terminating_FirstOrDefault();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
 LIMIT 1
 """);
     }
@@ -883,31 +883,31 @@ LIMIT 1
         await base.Terminating_FirstOrDefaultAsync();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
 LIMIT 1
 """);
     }
@@ -917,10 +917,10 @@ LIMIT 1
         await base.Terminating_GetEnumerator();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 """);
     }
 
@@ -929,34 +929,34 @@ WHERE b."Id" = 8
         await base.Terminating_Last();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-ORDER BY b."Id" DESC NULLS LAST
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+ORDER BY "b"."Id" DESC NULLS LAST
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
-ORDER BY b."Id" DESC NULLS LAST
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
+ORDER BY "b"."Id" DESC NULLS LAST
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
-ORDER BY b."Id" DESC NULLS LAST
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
+ORDER BY "b"."Id" DESC NULLS LAST
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
-ORDER BY b."Id" DESC NULLS LAST
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
+ORDER BY "b"."Id" DESC NULLS LAST
 LIMIT 1
 """);
     }
@@ -966,34 +966,34 @@ LIMIT 1
         await base.Terminating_LastAsync();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-ORDER BY b."Id" DESC NULLS LAST
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+ORDER BY "b"."Id" DESC NULLS LAST
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
-ORDER BY b."Id" DESC NULLS LAST
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
+ORDER BY "b"."Id" DESC NULLS LAST
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
-ORDER BY b."Id" DESC NULLS LAST
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
+ORDER BY "b"."Id" DESC NULLS LAST
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
-ORDER BY b."Id" DESC NULLS LAST
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
+ORDER BY "b"."Id" DESC NULLS LAST
 LIMIT 1
 """);
     }
@@ -1003,34 +1003,34 @@ LIMIT 1
         await base.Terminating_LastOrDefault();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-ORDER BY b."Id" DESC NULLS LAST
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+ORDER BY "b"."Id" DESC NULLS LAST
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
-ORDER BY b."Id" DESC NULLS LAST
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
+ORDER BY "b"."Id" DESC NULLS LAST
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
-ORDER BY b."Id" DESC NULLS LAST
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
+ORDER BY "b"."Id" DESC NULLS LAST
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
-ORDER BY b."Id" DESC NULLS LAST
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
+ORDER BY "b"."Id" DESC NULLS LAST
 LIMIT 1
 """);
     }
@@ -1040,34 +1040,34 @@ LIMIT 1
         await base.Terminating_LastOrDefaultAsync();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-ORDER BY b."Id" DESC NULLS LAST
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+ORDER BY "b"."Id" DESC NULLS LAST
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
-ORDER BY b."Id" DESC NULLS LAST
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
+ORDER BY "b"."Id" DESC NULLS LAST
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
-ORDER BY b."Id" DESC NULLS LAST
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
+ORDER BY "b"."Id" DESC NULLS LAST
 LIMIT 1
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
-ORDER BY b."Id" DESC NULLS LAST
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
+ORDER BY "b"."Id" DESC NULLS LAST
 LIMIT 1
 """);
     }
@@ -1077,15 +1077,15 @@ LIMIT 1
         await base.Terminating_LongCount();
 
         AssertSql(
-            """
+"""
 SELECT count(*)
-FROM "Blogs" AS b
+FROM "Blogs" "b"
 """,
-            //
-            """
+                //
+                """
 SELECT count(*)
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 """);
     }
 
@@ -1094,15 +1094,15 @@ WHERE b."Id" = 8
         await base.Terminating_LongCountAsync();
 
         AssertSql(
-            """
+"""
 SELECT count(*)
-FROM "Blogs" AS b
+FROM "Blogs" "b"
 """,
-            //
-            """
+                //
+                """
 SELECT count(*)
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 """);
     }
 
@@ -1110,14 +1110,14 @@ WHERE b."Id" = 8
     {
         await base.Terminating_Max();
 AssertSql(
-    """
-SELECT max(b."Id")
-FROM "Blogs" AS b
+"""
+SELECT max("b"."Id")
+FROM "Blogs" "b"
 """,
-    //
-    """
-SELECT max(b."Id")
-FROM "Blogs" AS b
+                //
+                """
+SELECT max("b"."Id")
+FROM "Blogs" "b"
 """);
     }
 
@@ -1126,14 +1126,14 @@ FROM "Blogs" AS b
         await base.Terminating_MaxAsync();
 
         AssertSql(
-            """
-SELECT max(b."Id")
-FROM "Blogs" AS b
+"""
+SELECT max("b"."Id")
+FROM "Blogs" "b"
 """,
-            //
-            """
-SELECT max(b."Id")
-FROM "Blogs" AS b
+                //
+                """
+SELECT max("b"."Id")
+FROM "Blogs" "b"
 """);
     }
 
@@ -1142,14 +1142,14 @@ FROM "Blogs" AS b
         await base.Terminating_Min();
 
         AssertSql(
-            """
-SELECT min(b."Id")
-FROM "Blogs" AS b
+"""
+SELECT min("b"."Id")
+FROM "Blogs" "b"
 """,
-            //
-            """
-SELECT min(b."Id")
-FROM "Blogs" AS b
+                //
+                """
+SELECT min("b"."Id")
+FROM "Blogs" "b"
 """);
     }
 
@@ -1158,14 +1158,14 @@ FROM "Blogs" AS b
         await base.Terminating_MinAsync();
 
         AssertSql(
-            """
-SELECT min(b."Id")
-FROM "Blogs" AS b
+"""
+SELECT min("b"."Id")
+FROM "Blogs" "b"
 """,
-            //
-            """
-SELECT min(b."Id")
-FROM "Blogs" AS b
+                //
+                """
+SELECT min("b"."Id")
+FROM "Blogs" "b"
 """);
     }
 
@@ -1174,31 +1174,31 @@ FROM "Blogs" AS b
         await base.Terminating_Single();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 LIMIT 2
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
 LIMIT 2
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 LIMIT 2
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
 LIMIT 2
 """);
     }
@@ -1208,31 +1208,31 @@ LIMIT 2
         await base.Terminating_SingleAsync();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 LIMIT 2
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
 LIMIT 2
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 LIMIT 2
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
 LIMIT 2
 """);
     }
@@ -1242,31 +1242,31 @@ LIMIT 2
         await base.Terminating_SingleOrDefault();
 
         AssertSql(
-    """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 LIMIT 2
 """,
-    //
-    """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
 LIMIT 2
 """,
-    //
-    """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 LIMIT 2
 """,
-    //
-    """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
 LIMIT 2
 """);
     }
@@ -1276,31 +1276,31 @@ LIMIT 2
         await base.Terminating_SingleOrDefaultAsync();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 LIMIT 2
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
 LIMIT 2
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 8
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 8
 LIMIT 2
 """,
-            //
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = 7
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = 7
 LIMIT 2
 """);
     }
@@ -1310,14 +1310,14 @@ LIMIT 2
         await base.Terminating_Sum();
 
         AssertSql(
-    """
-SELECT COALESCE(sum(b."Id"), 0)::int
-FROM "Blogs" AS b
+"""
+SELECT CAST(COALESCE(sum("b"."Id"), 0) AS integer)
+FROM "Blogs" "b"
 """,
-    //
-    """
-SELECT COALESCE(sum(b."Id"), 0)::int
-FROM "Blogs" AS b
+                //
+                """
+SELECT CAST(COALESCE(sum("b"."Id"), 0) AS integer)
+FROM "Blogs" "b"
 """);
     }
 
@@ -1326,14 +1326,14 @@ FROM "Blogs" AS b
         await base.Terminating_SumAsync();
 
         AssertSql(
-            """
-SELECT COALESCE(sum(b."Id"), 0)::int
-FROM "Blogs" AS b
+"""
+SELECT CAST(COALESCE(sum("b"."Id"), 0) AS integer)
+FROM "Blogs" "b"
 """,
-            //
-            """
-SELECT COALESCE(sum(b."Id"), 0)::int
-FROM "Blogs" AS b
+                //
+                """
+SELECT CAST(COALESCE(sum("b"."Id"), 0) AS integer)
+FROM "Blogs" "b"
 """);
     }
 
@@ -1342,14 +1342,14 @@ FROM "Blogs" AS b
         await base.Terminating_ExecuteDelete();
 
         AssertSql(
-            """
-DELETE FROM "Blogs" AS b
-WHERE b."Id" > 8
+"""
+DELETE FROM "Blogs" "b"
+WHERE "b"."Id" > 8
 """,
-            //
-            """
-SELECT count(*)::int
-FROM "Blogs" AS b
+                //
+                """
+SELECT CAST(count(*) AS integer)
+FROM "Blogs" "b"
 """);
     }
 
@@ -1358,14 +1358,14 @@ FROM "Blogs" AS b
         await base.Terminating_ExecuteDeleteAsync();
 
         AssertSql(
-            """
-DELETE FROM "Blogs" AS b
-WHERE b."Id" > 8
+"""
+DELETE FROM "Blogs" "b"
+WHERE "b"."Id" > 8
 """,
-            //
-            """
-SELECT count(*)::int
-FROM "Blogs" AS b
+                //
+                """
+SELECT CAST(count(*) AS integer)
+FROM "Blogs" "b"
 """);
     }
 
@@ -1418,18 +1418,18 @@ WHERE b."Id" = 9 AND b."Name" = 'Blog2Suffix'
         await base.Union();
 
         AssertSql(
-            """
-SELECT u."Id", u."BlogId", u."Title"
+"""
+SELECT "u"."Id", "u"."BlogId", "u"."Title"
 FROM (
-    SELECT p."Id", p."BlogId", p."Title"
-    FROM "Posts" AS p
-    WHERE p."Id" > 11
+    SELECT "p"."Id", "p"."BlogId", "p"."Title"
+    FROM "Posts" "p"
+    WHERE "p"."Id" > 11
     UNION
-    SELECT p0."Id", p0."BlogId", p0."Title"
-    FROM "Posts" AS p0
-    WHERE p0."Id" < 21
-) AS u
-ORDER BY u."Id" NULLS FIRST
+    SELECT "p0"."Id", "p0"."BlogId", "p0"."Title"
+    FROM "Posts" "p0"
+    WHERE "p0"."Id" < 21
+) AS "u"
+ORDER BY "u"."Id" NULLS FIRST
 """);
     }
 
@@ -1458,18 +1458,18 @@ ORDER BY [u].[Id]
         await base.Concat();
 
         AssertSql(
-            """
-SELECT u."Id", u."BlogId", u."Title"
+"""
+SELECT "u"."Id", "u"."BlogId", "u"."Title"
 FROM (
-    SELECT p."Id", p."BlogId", p."Title"
-    FROM "Posts" AS p
-    WHERE p."Id" > 11
+    SELECT "p"."Id", "p"."BlogId", "p"."Title"
+    FROM "Posts" "p"
+    WHERE "p"."Id" > 11
     UNION ALL
-    SELECT p0."Id", p0."BlogId", p0."Title"
-    FROM "Posts" AS p0
-    WHERE p0."Id" < 21
-) AS u
-ORDER BY u."Id" NULLS FIRST
+    SELECT "p0"."Id", "p0"."BlogId", "p0"."Title"
+    FROM "Posts" "p0"
+    WHERE "p0"."Id" < 21
+) AS "u"
+ORDER BY "u"."Id" NULLS FIRST
 """);
     }
 
@@ -1498,18 +1498,18 @@ ORDER BY [u].[Id]
         await base.Intersect();
 
         AssertSql(
-            """
-SELECT i."Id", i."BlogId", i."Title"
+"""
+SELECT "i"."Id", "i"."BlogId", "i"."Title"
 FROM (
-    SELECT p."Id", p."BlogId", p."Title"
-    FROM "Posts" AS p
-    WHERE p."Id" > 11
+    SELECT "p"."Id", "p"."BlogId", "p"."Title"
+    FROM "Posts" "p"
+    WHERE "p"."Id" > 11
     INTERSECT
-    SELECT p0."Id", p0."BlogId", p0."Title"
-    FROM "Posts" AS p0
-    WHERE p0."Id" < 22
-) AS i
-ORDER BY i."Id" NULLS FIRST
+    SELECT "p0"."Id", "p0"."BlogId", "p0"."Title"
+    FROM "Posts" "p0"
+    WHERE "p0"."Id" < 22
+) AS "i"
+ORDER BY "i"."Id" NULLS FIRST
 """);
     }
 
@@ -1538,18 +1538,18 @@ ORDER BY [i].[Id]
         await base.Except();
 
         AssertSql(
-            """
-SELECT e."Id", e."BlogId", e."Title"
+"""
+SELECT "e"."Id", "e"."BlogId", "e"."Title"
 FROM (
-    SELECT p."Id", p."BlogId", p."Title"
-    FROM "Posts" AS p
-    WHERE p."Id" > 11
+    SELECT "p"."Id", "p"."BlogId", "p"."Title"
+    FROM "Posts" "p"
+    WHERE "p"."Id" > 11
     EXCEPT
-    SELECT p0."Id", p0."BlogId", p0."Title"
-    FROM "Posts" AS p0
-    WHERE p0."Id" > 21
-) AS e
-ORDER BY e."Id" NULLS FIRST
+    SELECT "p0"."Id", "p0"."BlogId", "p0"."Title"
+    FROM "Posts" "p0"
+    WHERE "p0"."Id" > 21
+) AS "e"
+ORDER BY "e"."Id" NULLS FIRST
 """);
     }
 
@@ -1593,12 +1593,12 @@ WHERE (
         await base.Contains_with_parameterized_collection();
 
         AssertSql(
-            """
-$__ids_0={ '1', '2', '3' } (DbType = Object)
+"""
+$__ids_0={ '1', '2', '3' } (DbType = Int32)
 
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = ANY ($__ids_0)
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = ANY ($__ids_0)
 """);
     }
 
@@ -1607,12 +1607,12 @@ WHERE b."Id" = ANY ($__ids_0)
         await base.FromSqlRaw();
 
 AssertSql(
-    """
-SELECT m."Id", m."Name", m."Json"
+"""
+SELECT "m"."Id", "m"."Name", "m"."Json"
 FROM (
     SELECT * FROM "Blogs" WHERE "Id" > 8
-) AS m
-ORDER BY m."Id" NULLS FIRST
+) AS "m"
+ORDER BY "m"."Id" NULLS FIRST
 """);
     }
 
@@ -1621,15 +1621,15 @@ ORDER BY m."Id" NULLS FIRST
         await base.FromSql_with_FormattableString_parameters();
 
         AssertSql(
-            """
+"""
 p0='8'
 p1='9'
 
-SELECT m."Id", m."Name", m."Json"
+SELECT "m"."Id", "m"."Name", "m"."Json"
 FROM (
     SELECT * FROM "Blogs" WHERE "Id" > $p0 AND "Id" < $p1
-) AS m
-ORDER BY m."Id" NULLS FIRST
+) AS "m"
+ORDER BY "m"."Id" NULLS FIRST
 """);
     }
 
@@ -1642,9 +1642,9 @@ ORDER BY m."Id" NULLS FIRST
         await base.DbContext_as_local_variable();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
@@ -1653,9 +1653,9 @@ FROM "Blogs" AS b
         await base.DbContext_as_field();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
@@ -1664,9 +1664,9 @@ FROM "Blogs" AS b
         await base.DbContext_as_property();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
@@ -1675,9 +1675,9 @@ FROM "Blogs" AS b
         await base.DbContext_as_captured_variable();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
@@ -1686,9 +1686,9 @@ FROM "Blogs" AS b
         await base.DbContext_as_method_invocation_result();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
@@ -1728,10 +1728,10 @@ FROM "Blogs" AS b
     {
         await base.NotParameterizedAttribute_with_constant();
 AssertSql(
-    """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Name" = 'Blog2'
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Name" = 'Blog2'
 LIMIT 2
 """);
     }
@@ -1757,9 +1757,9 @@ LIMIT 2
         await base.Select_changes_type();
 
         AssertSql(
-            """
-SELECT b."Name"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Name"
+FROM "Blogs" "b"
 """);
     }
 
@@ -1768,10 +1768,10 @@ FROM "Blogs" AS b
         await base.OrderBy();
 
 AssertSql(
-    """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-ORDER BY b."Name" NULLS FIRST
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+ORDER BY "b"."Name" NULLS FIRST
 """);
     }
 
@@ -1780,12 +1780,12 @@ ORDER BY b."Name" NULLS FIRST
         await base.Skip();
 
         AssertSql(
-            """
+"""
 $__p_0='1'
 
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-ORDER BY b."Name" NULLS FIRST
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+ORDER BY "b"."Name" NULLS FIRST
 OFFSET $__p_0
 """);
     }
@@ -1795,12 +1795,12 @@ OFFSET $__p_0
         await base.Take();
 
         AssertSql(
-            """
+"""
 $__p_0='1'
 
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-ORDER BY b."Name" NULLS FIRST
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+ORDER BY "b"."Name" NULLS FIRST
 LIMIT $__p_0
 """);
     }
@@ -1810,9 +1810,9 @@ LIMIT $__p_0
         await base.Project_anonymous_object();
 
         AssertSql(
-            """
-SELECT COALESCE(b."Name", '') || 'Foo' AS "Foo"
-FROM "Blogs" AS b
+"""
+SELECT CONCAT(COALESCE("b"."Name", ''), 'Foo') AS "Foo"
+FROM "Blogs" "b"
 """);
     }
 
@@ -1821,15 +1821,15 @@ FROM "Blogs" AS b
         await base.Two_captured_variables_in_same_lambda();
 
         AssertSql(
-            """
+"""
 $__yes_0='yes'
 $__no_1='no'
 
 SELECT CASE
-    WHEN b."Id" = 3 THEN $__yes_0
+    WHEN "b"."Id" = 3 THEN $__yes_0
     ELSE $__no_1
 END
-FROM "Blogs" AS b
+FROM "Blogs" "b"
 """);
     }
 
@@ -1856,13 +1856,13 @@ FROM "Blogs" AS b
         await base.Same_captured_variable_twice_in_same_lambda();
 
         AssertSql(
-            """
+"""
 $__foo_0_startswith='X%'
 $__foo_0_endswith='%X'
 
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Name" LIKE $__foo_0_startswith AND b."Name" LIKE $__foo_0_endswith
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Name" LIKE $__foo_0_startswith AND "b"."Name" LIKE $__foo_0_endswith
 """);
     }
 
@@ -1871,13 +1871,13 @@ WHERE b."Name" LIKE $__foo_0_startswith AND b."Name" LIKE $__foo_0_endswith
         await base.Same_captured_variable_twice_in_different_lambdas();
 
         AssertSql(
-            """
+"""
 $__foo_0_startswith='X%'
 $__foo_0_endswith='%X'
 
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Name" LIKE $__foo_0_startswith AND b."Name" LIKE $__foo_0_endswith
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Name" LIKE $__foo_0_startswith AND "b"."Name" LIKE $__foo_0_endswith
 """);
     }
 
@@ -1886,12 +1886,12 @@ WHERE b."Name" LIKE $__foo_0_startswith AND b."Name" LIKE $__foo_0_endswith
         await base.Include_single();
 
         AssertSql(
-            """
-SELECT b."Id", b."Name", b."Json", p."Id", p."BlogId", p."Title"
-FROM "Blogs" AS b
-LEFT JOIN "Posts" AS p ON b."Id" = p."BlogId"
-WHERE b."Id" > 8
-ORDER BY b."Id" NULLS FIRST
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json", "p"."Id", "p"."BlogId", "p"."Title"
+FROM "Blogs" "b"
+LEFT JOIN "Posts" "p" ON "b"."Id" = "p"."BlogId"
+WHERE "b"."Id" > 8
+ORDER BY "b"."Id" NULLS FIRST
 """);
     }
 
@@ -1900,17 +1900,17 @@ ORDER BY b."Id" NULLS FIRST
         await base.Include_split();
 
         AssertSql(
-    """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-ORDER BY b."Id" NULLS FIRST
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+ORDER BY "b"."Id" NULLS FIRST
 """,
-    //
-    """
-SELECT p."Id", p."BlogId", p."Title", b."Id"
-FROM "Blogs" AS b
-INNER JOIN "Posts" AS p ON b."Id" = p."BlogId"
-ORDER BY b."Id" NULLS FIRST
+                //
+                """
+SELECT "p"."Id", "p"."BlogId", "p"."Title", "b"."Id"
+FROM "Blogs" "b"
+INNER JOIN "Posts" "p" ON "b"."Id" = "p"."BlogId"
+ORDER BY "b"."Id" NULLS FIRST
 """);
     }
 
@@ -1919,10 +1919,10 @@ ORDER BY b."Id" NULLS FIRST
         await base.Final_GroupBy();
 
         AssertSql(
-            """
-SELECT b."Name", b."Id", b."Json"
-FROM "Blogs" AS b
-ORDER BY b."Name" NULLS FIRST
+"""
+SELECT "b"."Name", "b"."Id", "b"."Json"
+FROM "Blogs" "b"
+ORDER BY "b"."Name" NULLS FIRST
 """);
     }
 
@@ -1931,21 +1931,21 @@ ORDER BY b."Name" NULLS FIRST
         await base.Multiple_queries_with_captured_variables();
 
         AssertSql(
-            """
+"""
 $__id1_0='8'
 $__id2_1='9'
 
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = $__id1_0 OR b."Id" = $__id2_1
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = $__id1_0 OR "b"."Id" = $__id2_1
 """,
-            //
-            """
+                //
+                """
 $__id1_0='8'
 
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
-WHERE b."Id" = $__id1_0
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
+WHERE "b"."Id" = $__id1_0
 LIMIT 2
 """);
     }
@@ -1955,14 +1955,14 @@ LIMIT 2
         await base.Unsafe_accessor_gets_generated_once_for_multiple_queries();
 
         AssertSql(
-    """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+"""
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """,
-    //
-    """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+                //
+                """
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 """);
     }
 
