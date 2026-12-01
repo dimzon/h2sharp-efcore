@@ -749,15 +749,7 @@ public class H2SqlTranslatingExpressionVisitor : RelationalSqlTranslatingExpress
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
     public override SqlExpression GenerateGreatest(IReadOnlyList<SqlExpression> expressions, Type resultType)
-    {
-        // Docs: https://www.h2database.com/html/functions.html
-        var resultTypeMapping = ExpressionExtensions.InferTypeMapping(expressions);
-
-        // If one or more arguments aren't NULL, then NULL arguments are ignored during comparison.
-        // If all arguments are NULL, then GREATEST returns NULL.
-        return _sqlExpressionFactory.Function(
-            "GREATEST", expressions, nullable: true, Enumerable.Repeat(false, expressions.Count), resultType, resultTypeMapping);
-    }
+        => GenerateLeastOrGreatest("GREATEST", expressions, resultType);
 
     /// <summary>
     ///     This is an internal API that supports the Entity Framework Core infrastructure and not subject to
@@ -766,14 +758,48 @@ public class H2SqlTranslatingExpressionVisitor : RelationalSqlTranslatingExpress
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
     public override SqlExpression GenerateLeast(IReadOnlyList<SqlExpression> expressions, Type resultType)
+        => GenerateLeastOrGreatest("LEAST", expressions, resultType);
+
+    private SqlExpression GenerateLeastOrGreatest(
+        string function,
+        IReadOnlyList<SqlExpression> expressions,
+        Type resultType)
     {
-        // Docs: https://www.h2database.com/html/functions.html
         var resultTypeMapping = ExpressionExtensions.InferTypeMapping(expressions);
 
-        // If one or more arguments aren't NULL, then NULL arguments are ignored during comparison.
-        // If all arguments are NULL, then LEAST returns NULL.
-        return _sqlExpressionFactory.Function(
-            "LEAST", expressions, nullable: true, Enumerable.Repeat(false, expressions.Count), resultType, resultTypeMapping);
+        // H2 defaults to RESPECT NULLS; EF Core's scalar Min/Max contract ignores NULL
+        // arguments unless all of them are NULL. H2 2.5 spells that as IGNORE NULLS.
+        bool ignoreNulls = expressions.Any(
+            e => e is SqlConstantExpression { Value: null } or ColumnExpression { IsNullable: true });
+
+        if (ignoreNulls)
+        {
+            expressions = expressions
+                .Select(e => _sqlExpressionFactory.ApplyTypeMapping(e, resultTypeMapping))
+                .ToList();
+        }
+
+        return ignoreNulls
+            ? new H2FunctionExpression(
+                function,
+                expressions,
+                argumentNames: null,
+                argumentSeparators: null,
+                aggregateDistinct: false,
+                aggregatePredicate: null,
+                aggregateOrderings: [],
+                nullable: true,
+                argumentsPropagateNullability: Enumerable.Repeat(false, expressions.Count),
+                type: resultType,
+                typeMapping: resultTypeMapping,
+                suffix: "IGNORE NULLS")
+            : _sqlExpressionFactory.Function(
+                function,
+                expressions,
+                nullable: true,
+                Enumerable.Repeat(false, expressions.Count),
+                resultType,
+                resultTypeMapping);
     }
 
     #endregion GREATEST/LEAST

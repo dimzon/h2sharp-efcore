@@ -45,6 +45,11 @@ public class H2FunctionExpression : SqlFunctionExpression, IEquatable<H2Function
     public virtual IReadOnlyList<string?> ArgumentSeparators { get; }
 
     /// <summary>
+    ///     Optional SQL text after the closing parenthesis, for example <c>IGNORE NULLS</c>.
+    /// </summary>
+    public virtual string? Suffix { get; }
+
+    /// <summary>
     ///     Creates an instance of <see cref="H2FunctionExpression" /> with named arguments.
     /// </summary>
     public static H2FunctionExpression CreateWithNamedArguments(
@@ -102,7 +107,8 @@ public class H2FunctionExpression : SqlFunctionExpression, IEquatable<H2Function
         bool nullable,
         IEnumerable<bool> argumentsPropagateNullability,
         Type type,
-        RelationalTypeMapping? typeMapping)
+        RelationalTypeMapping? typeMapping,
+        string? suffix = null)
         : base(name, arguments, nullable, argumentsPropagateNullability, type, typeMapping)
     {
         Check.NotEmpty(name, nameof(name));
@@ -110,6 +116,7 @@ public class H2FunctionExpression : SqlFunctionExpression, IEquatable<H2Function
 
         ArgumentNames = (argumentNames ?? []).ToList();
         ArgumentSeparators = (argumentSeparators ?? []).ToList();
+        Suffix = suffix;
 
         if (ArgumentNames.SkipWhile(a => a is null).Contains(null))
         {
@@ -187,7 +194,7 @@ public class H2FunctionExpression : SqlFunctionExpression, IEquatable<H2Function
                 IsAggregateDistinct,
                 visitedAggregatePredicate ?? AggregatePredicate,
                 visitedAggregateOrderings ?? AggregateOrderings,
-                IsNullable, ArgumentsPropagateNullability!, Type, TypeMapping)
+                IsNullable, ArgumentsPropagateNullability!, Type, TypeMapping, Suffix)
             : this;
     }
 
@@ -202,7 +209,7 @@ public class H2FunctionExpression : SqlFunctionExpression, IEquatable<H2Function
             AggregatePredicate,
             AggregateOrderings,
             IsNullable,
-            ArgumentsPropagateNullability, Type, typeMapping ?? TypeMapping);
+            ArgumentsPropagateNullability, Type, typeMapping ?? TypeMapping, Suffix);
 
     /// <inheritdoc />
     public override SqlFunctionExpression Update(SqlExpression? instance, IReadOnlyList<SqlExpression>? arguments)
@@ -220,7 +227,7 @@ public class H2FunctionExpression : SqlFunctionExpression, IEquatable<H2Function
                 IsAggregateDistinct,
                 AggregatePredicate,
                 AggregateOrderings,
-                IsNullable, ArgumentsPropagateNullability, Type, TypeMapping)
+                IsNullable, ArgumentsPropagateNullability, Type, TypeMapping, Suffix)
             : this;
     }
 
@@ -237,7 +244,7 @@ public class H2FunctionExpression : SqlFunctionExpression, IEquatable<H2Function
                 IsAggregateDistinct,
                 predicate,
                 orderings,
-                IsNullable, ArgumentsPropagateNullability, Type, TypeMapping)
+                IsNullable, ArgumentsPropagateNullability, Type, TypeMapping, Suffix)
             : this;
 
     /// <inheritdoc />
@@ -273,6 +280,11 @@ public class H2FunctionExpression : SqlFunctionExpression, IEquatable<H2Function
 
             expressionPrinter.Append(")");
 
+            if (!string.IsNullOrEmpty(Suffix))
+            {
+                expressionPrinter.Append(" ").Append(Suffix);
+            }
+
             if (AggregatePredicate is not null)
             {
                 expressionPrinter.Append(" FILTER (WHERE ");
@@ -293,6 +305,7 @@ public class H2FunctionExpression : SqlFunctionExpression, IEquatable<H2Function
             && base.Equals(other)
             && ArgumentNames.SequenceEqual(other.ArgumentNames)
             && ArgumentSeparators.SequenceEqual(other.ArgumentSeparators)
+            && Suffix == other.Suffix
             && AggregateOrderings.SequenceEqual(other.AggregateOrderings)
             && (AggregatePredicate is null && other.AggregatePredicate is null
                 || AggregatePredicate != null && AggregatePredicate.Equals(other.AggregatePredicate));
@@ -313,6 +326,8 @@ public class H2FunctionExpression : SqlFunctionExpression, IEquatable<H2Function
         {
             hash.Add(argumentSeparator);
         }
+
+        hash.Add(Suffix);
 
         foreach (var aggregateOrdering in AggregateOrderings)
         {

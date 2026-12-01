@@ -9,9 +9,14 @@ namespace H2Sharp.EntityFrameworkCore.Storage.Internal;
 ///     PostgreSQL suite write plain string literals, which H2 stores as JSON string scalars;
 ///     EF's JSON reader expects the document the string contains.
 /// </summary>
-internal static class H2JsonStreamUnwrapper
+public static class H2JsonStreamUnwrapper
 {
-    internal static MemoryStream Unwrap(Stream stream)
+    /// <summary>
+    ///     Normalizes a JSON value read from the reader. Public because EF's precompiled query
+    ///     generator emits this call into the generated query class, which is compiled outside
+    ///     this assembly.
+    /// </summary>
+    public static MemoryStream Unwrap(Stream stream)
     {
         using var buffer = new MemoryStream();
         stream.CopyTo(buffer);

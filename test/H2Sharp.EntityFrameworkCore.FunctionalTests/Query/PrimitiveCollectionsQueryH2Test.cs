@@ -364,7 +364,6 @@ WHERE GREATEST(30, "p"."Int", $__i_0) = 35
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Inline_collection_of_nullable_value_type_with_null_Min(bool async)
     {
         await base.Inline_collection_of_nullable_value_type_with_null_Min(async);
@@ -373,11 +372,10 @@ WHERE GREATEST(30, "p"."Int", $__i_0) = 35
             """
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
-WHERE LEAST(30, "p"."NullableInt", NULL) = 30
+WHERE LEAST(30, "p"."NullableInt", NULL) IGNORE NULLS = 30
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Inline_collection_of_nullable_value_type_with_null_Max(bool async)
     {
         await base.Inline_collection_of_nullable_value_type_with_null_Max(async);
@@ -386,7 +384,7 @@ WHERE LEAST(30, "p"."NullableInt", NULL) = 30
             """
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
-WHERE GREATEST(30, "p"."NullableInt", NULL) = 30
+WHERE GREATEST(30, "p"."NullableInt", NULL) IGNORE NULLS = 30
 """);
     }
 

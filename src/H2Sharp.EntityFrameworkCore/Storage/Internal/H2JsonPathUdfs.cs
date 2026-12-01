@@ -11,23 +11,23 @@ namespace H2Sharp.EntityFrameworkCore.Storage.Internal;
 /// </summary>
 internal static class H2JsonPathUdfs
 {
-    internal const string Extract = "____ef_json_extract";
-    internal const string Query = "____ef_json_query";
+    internal const string ExtractName = "____ef_json_extract";
+    internal const string QueryName = "____ef_json_query";
     internal const string ArrayElementsText = "____ef_json_array_elements_text";
     internal const string JsonEach = "____ef_json_each";
 
     internal static void Register(IH2Extensions extensions)
     {
         extensions.RegisterUdf<byte[]?, string?, string?>(
-            Extract, (document, segment) => JsonPath.ExtractText(document, segment), deterministic: true);
-        extensions.RegisterUdf<byte[]?, string?, string?>(
-            Query, (document, segment) => JsonPath.QueryJson(document, segment), deterministic: true);
+            ExtractName, (document, segment) => JsonPath.ExtractText(document, segment), deterministic: true);
+        extensions.RegisterUdf<byte[]?, string?, byte[]?>(
+            QueryName, (document, segment) => JsonPath.QueryJson(document, segment), deterministic: true);
         extensions.RegisterTableUdf<byte[]?>(ArrayElementsText, JsonPath.ArrayElementsText, deterministic: true);
         extensions.RegisterTableUdf<byte[]?, string?>(
             JsonEach, (document, path) => JsonPath.JsonEach(document, path), deterministic: true);
     }
 
-    private static class JsonPath
+    internal static class JsonPath
     {
         internal static string? ExtractText(byte[]? document, string? segment)
         {
@@ -43,7 +43,7 @@ internal static class H2JsonPathUdfs
                 : value.GetRawText();
         }
 
-        internal static string? QueryJson(byte[]? document, string? segment)
+        internal static byte[]? QueryJson(byte[]? document, string? segment)
         {
             if (document is null || segment is null)
             {
@@ -51,7 +51,7 @@ internal static class H2JsonPathUdfs
             }
 
             using JsonDocument json = ParseDocument(document);
-            return Select(json.RootElement, segment).GetRawText();
+            return System.Text.Encoding.UTF8.GetBytes(Select(json.RootElement, segment).GetRawText());
         }
 
         internal static H2TableUdfResult JsonEach(byte[]? document, string? path)
@@ -59,7 +59,9 @@ internal static class H2JsonPathUdfs
             H2TableUdfColumn[] columns =
             [
                 new("key", typeof(int)),
-                new("value", typeof(string))
+                // The element is a JSON document, not the text it was printed as: EF's JSON
+                // mapping materializes it through DbDataReader.GetStream.
+                new("value", typeof(JsonElement))
             ];
             if (document is null)
             {
@@ -72,7 +74,7 @@ internal static class H2JsonPathUdfs
                 .Select((element, index) => new object?[]
                 {
                     index,
-                    element.ValueKind == JsonValueKind.String ? element.GetString() : element.GetRawText()
+                    element.Clone()
                 })
                 .ToArray();
             return new H2TableUdfResult(columns, rows);
@@ -160,8 +162,17 @@ internal static class H2JsonPathUdfs
         }
 
         private static JsonElement Select(JsonElement element, string segment)
-            => segment.Length >= 2 && segment[0] == '[' && segment[^1] == ']'
-                ? element[int.Parse(segment[1..^1])]
+        {
+            if (segment.Length >= 2 && segment[0] == '[' && segment[^1] == ']')
+            {
+                return element[int.Parse(segment[1..^1])];
+            }
+
+            // EF Core passes an array index as a bare decimal segment when the index comes from a
+            // variable or a captured closure member (CAST($1 AS VARCHAR) on the SQL side).
+            return element.ValueKind == JsonValueKind.Array && int.TryParse(segment, out int index)
+                ? element[index]
                 : element.GetProperty(segment);
+        }
     }
 }

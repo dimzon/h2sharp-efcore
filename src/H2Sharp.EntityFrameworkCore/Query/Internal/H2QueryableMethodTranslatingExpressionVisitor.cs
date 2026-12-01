@@ -198,7 +198,19 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
 
         var jsonColumn = selectExpression.CreateColumnExpression(
             jsonEach, "value", typeof(string), textMapping, columnNullable: true);
-        var projections = new Dictionary<ProjectionMember, Expression>();
+        var projections = new Dictionary<ProjectionMember, Expression>
+        {
+            // EF's property binding resolves a structural reference through the root
+            // (EmptyProjectionMember) projection. Keep it as JsonQueryExpression over the
+            // parsed element so BindProperty follows the JSON path instead of expecting a
+            // StructuralTypeProjectionExpression, which json_each cannot produce.
+            [new ProjectionMember()] = new JsonQueryExpression(
+                entityType,
+                jsonColumn,
+                jsonQueryExpression.KeyPropertyMap,
+                entityType.ClrType,
+                collection: false)
+        };
 
         foreach (IProperty property in entityType.GetPropertiesInHierarchy())
         {

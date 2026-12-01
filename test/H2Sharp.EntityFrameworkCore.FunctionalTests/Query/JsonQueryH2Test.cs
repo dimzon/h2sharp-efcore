@@ -1540,14 +1540,17 @@ ORDER BY j."Id" NULLS FIRST, o0."Id0" NULLS FIRST, o0."Name" NULLS FIRST, o0."Na
 
         AssertSql(
             """
-SELECT j."Id", o0."Id", o0."SomethingSomething", o0.ordinality
-FROM "JsonEntitiesBasic" AS j
+SELECT "j"."Id", "o0"."c", "o0"."Id", "o0"."SomethingSomething", "o0"."key"
+FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT j."Id", o."SomethingSomething", o.ordinality
-    FROM ROWS FROM (jsonb_to_recordset(j."OwnedReferenceRoot" #> '{OwnedReferenceBranch,OwnedCollectionLeaf}') AS ("SomethingSomething" text)) WITH ORDINALITY AS o
-    WHERE o."SomethingSomething" <> 'Baz' OR o."SomethingSomething" IS NULL
-) AS o0 ON TRUE
-ORDER BY j."Id" NULLS FIRST
+    SELECT "o"."value" AS "c", "j"."Id", ____ef_json_extract("o"."value", 'SomethingSomething') AS "SomethingSomething", "o"."key"
+    FROM ____ef_json_each("j"."OwnedReferenceRoot", '$.OwnedReferenceBranch.OwnedCollectionLeaf') AS "o"(
+        "key",
+        "value"
+    )
+    WHERE (____ef_json_extract("o"."value", 'SomethingSomething')) <> 'Baz' OR (____ef_json_extract("o"."value", 'SomethingSomething')) IS NULL
+) AS "o0" ON TRUE
+ORDER BY "j"."Id" NULLS FIRST, "o0"."key" NULLS FIRST
 """);
     }
 

@@ -31,6 +31,15 @@
 `____ef_json_each` оставлен зарегистрированным, но `TransformJsonQueryToTable`
 больше не строит ручной pushdown/outer select: он возвращает один `SelectExpression`
 над table function, а корреляцию выпускает `CROSS JOIN LATERAL`.
+Его колонка `value` объявлена как `JsonElement`, то есть SQL JSON, а не текст:
+EF материализует JSON через `DbDataReader.GetStream`, и документ должен быть
+бинарным для reader. Корневой projection JSON-to-table остаётся
+`JsonQueryExpression`, чтобы `EmptyProjectionMember` связывался с путём JSON,
+а не искал `StructuralTypeProjectionExpression`, которого `json_each` не даёт.
+`H2JsonStreamUnwrapper` теперь public: EF генерирует вызов этого метода в
+precompiled-класс запроса, который компилируется вне сборки провайдера. До
+этого 61 precompiled-тест падал на `CS0122`; после — 0 ошибок компиляции,
+остались SQL baselines.
 
 ## Что пересмотрено после D-057
 
@@ -891,6 +900,17 @@ Identity не откатывается назад. Legacy-аннотация `Se
 `Parser.parseGeometryType` и живому эталону: SRID в типе и в EWKT есть. Оракул теперь
 разделяет SQL командами H2 `ScriptReader`, а не строковым `split(";")`, которое разрывало
 литерал `SRID=4326;POINT (...)` внутри кавычек.
+
+### LEAST/GREATEST и NULL (2026-11-30)
+
+H2 2.5 по умолчанию использует `RESPECT NULLS`: `LEAST(30, 20, NULL)` возвращает
+`NULL`. EF Core для scalar `Min`/`Max` ожидает NULL-ignoring семантику, поэтому
+провайдер теперь добавляет документированный H2 суффикс `IGNORE NULLS`, когда
+аргумент — nullable column или NULL-константа. Четыре метода
+`Inline_collection_of_nullable_value_type_with_null_Min/Max` сняты с
+`BlockedByPort`; их SQL baselines обновлены. `PrimitiveCollections` после правки:
+**242 passed / 61 failed / 2 skipped**; оставшиеся 61 — другие blocked-причины
+(LATERAL UNNEST, parameter/baseline formatting и т.д.).
 
 **Что осталось в наборе.** 204 теста: 180 зелёных, 20 красных и 4 пропущенных. Приведение
 `List<T>` починено (конвертер в `H2ArrayTypeMapping`), поэтому `H2DataReader.GetFieldValue<List<T>>`

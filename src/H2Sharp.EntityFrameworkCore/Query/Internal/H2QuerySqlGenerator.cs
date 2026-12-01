@@ -188,6 +188,8 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
 
             if ((tables[i] is H2UnnestExpression unnest
                     && UnnestCorrelationFinder.IsCorrelated(unnest.Array))
+                || (tables[i] is H2TableValuedFunctionExpression function
+                    && UnnestCorrelationFinder.IsCorrelated(function))
                 || (tables[i] is SelectExpression subquery
                     && UnnestCorrelationFinder.IsCorrelated(subquery)))
             {
@@ -1083,9 +1085,9 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
             // order of the JSON array, which matters for ordered query results.
             case H2ArrayTypeMapping arrayMapping:
                 Sql.Append("(ARRAY(SELECT CAST(\"value\" AS ").Append(arrayMapping.ElementTypeMapping.StoreType)
-                    .Append(") FROM ").Append(H2JsonPathUdfs.ArrayElementsText).Append("(");
+                    .Append(") FROM LATERAL ").Append(H2JsonPathUdfs.ArrayElementsText).Append("(");
                 GenerateJsonPath(returnsText: false);
-                Sql.Append(") ORDER BY ordinality))");
+                Sql.Append(") ORDER BY \"ordinality\"))");
                 break;
 
             default:
@@ -1144,8 +1146,8 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
         // The last segment decides whether the caller needs a JSON fragment (nested entity)
         // or a scalar text value. Earlier segments always navigate within the document.
         var function = index == path.Count - 1 && !returnsText
-            ? H2JsonPathUdfs.Query
-            : H2JsonPathUdfs.Extract;
+            ? H2JsonPathUdfs.QueryName
+            : H2JsonPathUdfs.ExtractName;
         Sql.Append(function).Append("(");
         WritePath(expression, returnsText, path, index - 1);
         Sql.Append(", ");
@@ -1437,6 +1439,11 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
         }
 
         Sql.Append(")");
+
+        if (!string.IsNullOrEmpty(e.Suffix))
+        {
+            Sql.Append(" ").Append(e.Suffix);
+        }
 
         if (e.AggregateOrderings.Count > 0 && !TakesOrderInsideParentheses(e.Name))
         {
