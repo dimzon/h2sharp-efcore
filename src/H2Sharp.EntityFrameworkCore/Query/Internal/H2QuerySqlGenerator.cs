@@ -200,6 +200,8 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
                 && UnnestCorrelationFinder.IsCorrelated(unnest.Array))
             || (table is H2TableValuedFunctionExpression function
                 && UnnestCorrelationFinder.IsCorrelated(function))
+            || (table is ValuesExpression values
+                && UnnestCorrelationFinder.IsCorrelated(values))
             || (table is SelectExpression subquery
                 && UnnestCorrelationFinder.IsCorrelated(subquery));
 

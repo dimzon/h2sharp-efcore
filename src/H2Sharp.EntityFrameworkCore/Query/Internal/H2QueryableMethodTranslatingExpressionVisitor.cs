@@ -1143,7 +1143,12 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
     private (ColumnExpression, ValueComparer) GenerateOrdinalityIdentifier(string tableAlias)
     {
         _ordinalityTypeMapping ??= _typeMappingSource.FindMapping("int")!;
-        return (new ColumnExpression("ordinality", tableAlias, typeof(int), _ordinalityTypeMapping, nullable: false),
+
+        // The identifier is nullable: when the unnest is outer-joined, the null row of the
+        // join has no ordinality, and EF recognizes that row as "no element" only when the
+        // identifier it reads is null. Marking it non-nullable makes the materializer count
+        // the outer null row as one null element for an empty collection.
+        return (new ColumnExpression("ordinality", tableAlias, typeof(int), _ordinalityTypeMapping, nullable: true),
             _ordinalityTypeMapping.Comparer);
     }
 

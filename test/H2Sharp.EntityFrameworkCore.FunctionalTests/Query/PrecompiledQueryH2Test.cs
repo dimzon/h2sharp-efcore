@@ -1572,21 +1572,18 @@ ORDER BY [e].[Id]
 """);
     }
 
-    // H2 2.5 cannot bind the outer column of a VALUES table constructor in a scalar subquery;
-    // the reference rejects the same shape (the port has no LATERAL VALUES yet, D-057).
-    [Trait("Category", "BlockedByPort")]
     public override async Task ValuesExpression()
     {
         await base.ValuesExpression();
 
         AssertSql(
             """
-SELECT b."Id", b."Name", b."Json"
-FROM "Blogs" AS b
+SELECT "b"."Id", "b"."Name", "b"."Json"
+FROM "Blogs" "b"
 WHERE (
-    SELECT count(*)::int
-    FROM (VALUES (7::int), (b."Id")) AS v("Value")
-    WHERE v."Value" > 8) = 2
+    SELECT CAST(count(*) AS integer)
+    FROM LATERAL (VALUES (CAST(7 AS integer)), ("b"."Id")) AS "v"("Value")
+    WHERE "v"."Value" > 8) = 2
 """);
     }
 

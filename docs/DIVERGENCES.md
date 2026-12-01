@@ -141,11 +141,29 @@ index-condition (`VirtualConstructedTableCursor`). Сняты с `BlockedByPort`
 `Parameter_collection_in_subquery_Union_column_collection_as_compiled_query`,
 `Parameter_collection_in_subquery_Union_another_parameter_collection_as_compiled_query`,
 `Project_inline_collection_with_Union`; `Check_all_tests_overridden`
-зелёный. Остаются method-level `BlockedByPort`:
-`Parameter_collection_in_subquery_Union_column_collection_nested`
-(вложенные ORDER BY/OFFSET в ветке UNION дают 0 строк вместо 2) и
-`Project_empty_collection_of_nullables_and_collection_only_containing_nulls`
-(пустая коллекция после LEFT JOIN LATERAL материализуется как один NULL).
+зелёный.
+
+Второй проход (2026-12-01) закрыл и остальные primitive-collection блокеры:
+* `Parameter_collection_in_subquery_Union_column_collection_nested` —
+  движок распространяет `NeedsOuterMapping` вверх по цепочке вложенных
+  derived tables и обновляет NULL-тип колонки после связывания LATERAL;
+  провайдер добавляет `LATERAL` к вложенным derived tables и `VALUES`,
+  читающим внешнюю колонку.
+* `Project_empty_collection_of_nullables_and_collection_only_containing_nulls` —
+  ordinality-идентификатор UNNEST помечен nullable: строка LEFT JOIN LATERAL
+  без совпадений имеет NULL-ordinality, и EF только по null-идентификатору
+  понимает, что элемента нет. H2-базлайн обновлён.
+* `PrecompiledQueryH2Test.ValuesExpression` — коррелированный `VALUES`
+  выпускается как `FROM LATERAL (VALUES ...)`.
+* `SqlQueryH2Test.Bad_data_error_handling_invalid_cast_*` и
+  `FromSqlQueryH2Test...` — ADO-геттер на нечисловом тексте бросает
+  `InvalidCastException`, и EF выдаёт сообщение с ожидаемым/фактическим типом.
+* `NorthwindKeylessEntitiesQueryH2Test.KeylessEntity_with_nav_defining_query` —
+  как в SQL Server-тесте, фиксируется отказ `Table ... not found` (EF #21627:
+  провайдер получает имя сущности вместо defining query).
+
+После этого в `PrimitiveCollectionsQueryH2Test` остаётся только негативный
+`Multidimensional_array_is_not_supported`.
 
 ## Реестр пересмотра: что трогать, когда порт закрывает issue
 

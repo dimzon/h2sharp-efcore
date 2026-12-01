@@ -1688,39 +1688,38 @@ WHERE (
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Parameter_collection_in_subquery_Union_column_collection_nested(bool async)
     {
         await base.Parameter_collection_in_subquery_Union_column_collection_nested(async);
 
         AssertSql(
             """
-$__Skip_0={ '111' } (DbType = Object)
+$__Skip_0={ '111' } (DbType = Int32)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
 WHERE (
-    SELECT count(*)::int
+    SELECT CAST(count(*) AS integer)
     FROM (
-        SELECT s.value
-        FROM unnest($__Skip_0) AS s(value)
+        SELECT "s"."value"
+        FROM UNNEST($__Skip_0) "s"("value")
         UNION
-        SELECT i2.value
-        FROM (
-            SELECT i1.value
-            FROM (
-                SELECT DISTINCT i0.value
-                FROM (
-                    SELECT i.value
-                    FROM unnest("p"."Ints") AS i(value)
-                    ORDER BY i.value NULLS FIRST
+        SELECT "i2"."value"
+        FROM LATERAL (
+            SELECT "i1"."value"
+            FROM LATERAL (
+                SELECT DISTINCT "i0"."value"
+                FROM LATERAL (
+                    SELECT "i"."value"
+                    FROM LATERAL UNNEST("p"."Ints") "i"("value")
+                    ORDER BY "i"."value" NULLS FIRST
                     OFFSET 1
-                ) AS i0
-            ) AS i1
-            ORDER BY i1.value DESC NULLS LAST
+                ) AS "i0"
+            ) AS "i1"
+            ORDER BY "i1"."value" DESC NULLS LAST
             LIMIT 20
-        ) AS i2
-    ) AS u) = 3
+        ) AS "i2"
+    ) AS "u") = 3
 """);
     }
 
@@ -1929,26 +1928,25 @@ ORDER BY "p0"."Id" NULLS FIRST, "i"."ordinality" NULLS FIRST
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Project_empty_collection_of_nullables_and_collection_only_containing_nulls(bool async)
     {
         await base.Project_empty_collection_of_nullables_and_collection_only_containing_nulls(async);
 
         AssertSql(
             """
-SELECT "p"."Id", n1.value, n1.ordinality, n2.value, n2.ordinality
+SELECT "p"."Id", "n1"."value", "n1"."ordinality", "n2"."value", "n2"."ordinality"
 FROM "PrimitiveCollectionsEntity" "p"
 LEFT JOIN LATERAL (
-    SELECT n.value, n.ordinality
-    FROM unnest("p"."NullableInts") WITH ORDINALITY AS n(value)
+    SELECT "n"."value", "n"."ordinality"
+    FROM LATERAL UNNEST("p"."NullableInts") WITH ORDINALITY "n"("value", "ordinality")
     WHERE FALSE
-) AS n1 ON TRUE
+) AS "n1" ON TRUE
 LEFT JOIN LATERAL (
-    SELECT n0.value, n0.ordinality
-    FROM unnest("p"."NullableInts") WITH ORDINALITY AS n0(value)
-    WHERE n0.value IS NULL
-) AS n2 ON TRUE
-ORDER BY "p"."Id" NULLS FIRST, n1.ordinality NULLS FIRST, n2.ordinality NULLS FIRST
+    SELECT "n0"."value", "n0"."ordinality"
+    FROM LATERAL UNNEST("p"."NullableInts") WITH ORDINALITY "n0"("value", "ordinality")
+    WHERE "n0"."value" IS NULL
+) AS "n2" ON TRUE
+ORDER BY "p"."Id" NULLS FIRST, "n1"."ordinality" NULLS FIRST, "n2"."ordinality" NULLS FIRST
 """);
     }
 
@@ -2034,7 +2032,7 @@ SELECT "p"."Id", "u"."Value"
 FROM "PrimitiveCollectionsEntity" "p"
 LEFT JOIN LATERAL (
     SELECT "v"."Value"
-    FROM (VALUES ("p"."String")) AS "v"("Value")
+    FROM LATERAL (VALUES ("p"."String")) AS "v"("Value")
     UNION
     SELECT "p0"."String" AS "Value"
     FROM "PrimitiveCollectionsEntity" "p0"

@@ -1,5 +1,6 @@
 ﻿using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.TestModels.Northwind;
 using H2Sharp;
 using H2Sharp.Data;
@@ -31,8 +32,9 @@ public class FromSqlQueryH2Test(NorthwindQueryH2Fixture<NoopModelCustomizer> fix
         var error = async
             ? await Assert.ThrowsAsync<InvalidOperationException>(() => query.ToListAsync())
             : Assert.Throws<InvalidOperationException>(() => query.ToList());
-        Assert.Contains("Product.ProductID", error.Message, StringComparison.Ordinal);
-        Assert.Contains("See the inner exception", error.Message, StringComparison.Ordinal);
+        Assert.Equal(
+            CoreStrings.ErrorMaterializingPropertyInvalidCast("Product", "ProductID", typeof(int), typeof(string)),
+            error.Message);
     }
 
     public override async Task Bad_data_error_handling_invalid_cast_no_tracking(bool async)
@@ -47,8 +49,9 @@ public class FromSqlQueryH2Test(NorthwindQueryH2Fixture<NoopModelCustomizer> fix
         var error = async
             ? await Assert.ThrowsAsync<InvalidOperationException>(() => query.ToListAsync())
             : Assert.Throws<InvalidOperationException>(() => query.ToList());
-        Assert.Contains("Product.ProductID", error.Message, StringComparison.Ordinal);
-        Assert.Contains("See the inner exception", error.Message, StringComparison.Ordinal);
+        Assert.Equal(
+            CoreStrings.ErrorMaterializingPropertyInvalidCast("Product", "ProductID", typeof(int), typeof(string)),
+            error.Message);
     }
 
     public override async Task Bad_data_error_handling_invalid_cast_projection(bool async)

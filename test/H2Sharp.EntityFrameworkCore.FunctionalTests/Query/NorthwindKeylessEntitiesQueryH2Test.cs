@@ -1,3 +1,5 @@
+using H2Sharp;
+
 using Xunit;
 
 namespace H2Sharp.EntityFrameworkCore.Query;
@@ -5,12 +7,21 @@ namespace H2Sharp.EntityFrameworkCore.Query;
 public class NorthwindKeylessEntitiesQueryH2Test : NorthwindKeylessEntitiesQueryRelationalTestBase<
     NorthwindQueryH2Fixture<NoopModelCustomizer>>
 {
-    // The fixture's Northwind store has no CustomerQueryWithQueryFilter object for this query.
+    // EF emits the entity's name instead of its defining query for this shape (issue #21627),
+    // and the store has no such object. SQL Server asserts the same failure.
     [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
-    [Trait("Category", "BlockedByPort")]
-    public override Task KeylessEntity_with_nav_defining_query(bool async)
-        => base.KeylessEntity_with_nav_defining_query(async);
+    public override async Task KeylessEntity_with_nav_defining_query(bool async)
+    {
+        await Assert.ThrowsAsync<H2SharpException>(() => base.KeylessEntity_with_nav_defining_query(async));
+
+        AssertSql(
+            """
+SELECT "c"."CompanyName", "c"."OrderCount", "c"."SearchTerm"
+FROM "CustomerQueryWithQueryFilter" "c"
+WHERE "c"."OrderCount" > 0
+""");
+    }
 
     // ReSharper disable once UnusedParameter.Local
     public NorthwindKeylessEntitiesQueryH2Test(

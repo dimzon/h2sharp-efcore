@@ -701,16 +701,15 @@ WHERE "m"."ContactName" LIKE '%z%'
         => Task.CompletedTask;
 #pragma warning restore xUnit1026
 
-    // The PG guards assert provider-specific exceptions and messages that H2 does not produce.
+    // H2 reads the string as a number through the typed getter and answers an InvalidCastException,
+    // which is the contract the base test asserts.
     [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
-    [Trait("Category", "BlockedByPort")]
     public override Task Bad_data_error_handling_invalid_cast_key(bool async)
         => base.Bad_data_error_handling_invalid_cast_key(async);
 
     [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
-    [Trait("Category", "BlockedByPort")]
     public override Task Bad_data_error_handling_invalid_cast_no_tracking(bool async)
         => base.Bad_data_error_handling_invalid_cast_no_tracking(async);
 
