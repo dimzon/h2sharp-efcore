@@ -34,6 +34,18 @@ public sealed class H2JsonPathUdfsTests
     }
 
     [Fact]
+    public void ExtractTreatsJsonNullAndMissingPropertyAsSqlNull()
+    {
+        byte[] jsonNull = Encoding.UTF8.GetBytes("""{"A":null}""");
+        byte[] missing = Encoding.UTF8.GetBytes("""{"B":1}""");
+
+        Assert.Null(H2JsonPathUdfs.JsonPath.ExtractText(jsonNull, "A"));
+        Assert.Null(H2JsonPathUdfs.JsonPath.ExtractText(missing, "A"));
+        Assert.Null(H2JsonPathUdfs.JsonPath.QueryJson(jsonNull, "A"));
+        Assert.Null(H2JsonPathUdfs.JsonPath.QueryJson(missing, "A"));
+    }
+
+    [Fact]
     public void SetReplacesAPropertyInACollectionElement()
     {
         using JsonDocument document = JsonDocument.Parse("""[{"A":1},{"A":2}]""");

@@ -91,10 +91,10 @@ WHERE ("e"."Json") IS NOT NULL
         await base.Filter_nested_optional_dependent_with_all_optional_compared_to_null(async);
 
         AssertSql(
-            """
-SELECT e."Id", e."Name", e."Json"
-FROM "EntitiesAllOptional" AS e
-WHERE (e."Json" ->> 'OpNav1') IS NULL
+"""
+SELECT "e"."Id", "e"."Name", "e"."Json"
+FROM "EntitiesAllOptional" "e"
+WHERE (____ef_json_extract("e"."Json", 'OpNav1')) IS NULL
 """);
     }
 
@@ -103,10 +103,10 @@ WHERE (e."Json" ->> 'OpNav1') IS NULL
         await base.Filter_nested_optional_dependent_with_all_optional_compared_to_not_null(async);
 
         AssertSql(
-            """
-SELECT e."Id", e."Name", e."Json"
-FROM "EntitiesAllOptional" AS e
-WHERE (e."Json" ->> 'OpNav2') IS NOT NULL
+"""
+SELECT "e"."Id", "e"."Name", "e"."Json"
+FROM "EntitiesAllOptional" "e"
+WHERE (____ef_json_extract("e"."Json", 'OpNav2')) IS NOT NULL
 """);
     }
 

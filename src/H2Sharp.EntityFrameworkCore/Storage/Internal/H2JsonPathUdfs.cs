@@ -84,9 +84,12 @@ internal static class H2JsonPathUdfs
 
             using JsonDocument json = ParseDocument(document);
             JsonElement value = Select(json.RootElement, segment);
-            return value.ValueKind == JsonValueKind.String
-                ? value.GetString()
-                : value.GetRawText();
+            return value.ValueKind switch
+            {
+                JsonValueKind.Undefined or JsonValueKind.Null => null,
+                JsonValueKind.String => value.GetString(),
+                _ => value.GetRawText()
+            };
         }
 
         internal static byte[]? QueryJson(byte[]? document, string? segment)
@@ -97,7 +100,10 @@ internal static class H2JsonPathUdfs
             }
 
             using JsonDocument json = ParseDocument(document);
-            return System.Text.Encoding.UTF8.GetBytes(Select(json.RootElement, segment).GetRawText());
+            JsonElement value = Select(json.RootElement, segment);
+            return value.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null
+                ? null
+                : System.Text.Encoding.UTF8.GetBytes(value.GetRawText());
         }
 
         internal static H2TableUdfResult JsonEach(byte[]? document, string? path)
@@ -384,9 +390,14 @@ internal static class H2JsonPathUdfs
 
             // EF Core passes an array index as a bare decimal segment when the index comes from a
             // variable or a captured closure member (CAST($1 AS VARCHAR) on the SQL side).
-            return element.ValueKind == JsonValueKind.Array && int.TryParse(segment, out int index)
-                ? element[index]
-                : element.GetProperty(segment);
+            if (element.ValueKind == JsonValueKind.Array && int.TryParse(segment, out int index))
+            {
+                return element[index];
+            }
+
+            return element.TryGetProperty(segment, out JsonElement property)
+                ? property
+                : default;
         }
     }
 }

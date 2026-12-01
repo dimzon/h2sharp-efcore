@@ -28,7 +28,10 @@
 проверяет реальные результаты на порту; только форма `Any(f => f != 2)`
 остаётся refuse-тестом, потому что EF её не транслирует.
 
-`____ef_json_each` оставлен зарегистрированным, но `TransformJsonQueryToTable`
+   `____ef_json_extract` и `____ef_json_query` возвращают SQL NULL и для
+   JSON-`null`, и для отсутствующего свойства — это семантика PostgreSQL
+   `jsonb ->`/`->>`, на которую рассчитаны тесты optional dependent JSON.
+   `____ef_json_each` оставлен зарегистрированным, но `TransformJsonQueryToTable`
 больше не строит ручной pushdown/outer select: он возвращает один `SelectExpression`
 над table function, а корреляцию выпускает `CROSS JOIN LATERAL`.
 Его колонка `value` объявлена как `JsonElement`, то есть SQL JSON, а не текст:
@@ -49,9 +52,10 @@ Baselines обновлены с фактического H2-вывода: 309 м
 305 / 1668 / 38; после частичного JSON update — 218 / 1755 / 38; после
 переписывания `UPDATE ... FROM` — 210 / 1763 / 38, после setter-from-source
 subquery — 208 / 1765 / 38, после MERGE для одного source — 206 / 1767 / 38,
-после MERGE для joined source и TPT target — 196 / 1777 / 38.
-Оставшиеся `Strings differ` в основном inherited baselines без output helper.
-Non-blocked gate остался зелёным: 19367 passed / 0 failed / 195 skipped.
+после MERGE для joined source и TPT target — 196 / 1777 / 38, после JSON
+null/missing semantics — 188 / 1785 / 38. Оставшиеся `Strings differ` в
+основном inherited baselines без output helper. Non-blocked gate остался
+зелёным: 19367 passed / 0 failed / 195 skipped.
 
 ## Что пересмотрено после D-057
 
