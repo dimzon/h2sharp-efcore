@@ -1012,7 +1012,6 @@ END IS NULL AND "p"."NullableString" IS NULL))
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Inline_collection_index_Column(bool async)
     {
         await base.Inline_collection_index_Column(async);
@@ -1021,15 +1020,12 @@ END IS NULL AND "p"."NullableString" IS NULL))
             """
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
-WHERE (
-    SELECT "v"."Value"
-    FROM (VALUES (0, 1::int), (1, 2), (2, 3)) AS v(_ord, "Value")
-    ORDER BY v._ord NULLS FIRST
-    LIMIT 1 OFFSET "p"."Int") = 1
+WHERE CASE
+    WHEN CARDINALITY(ARRAY[1,2,3]) >= "p"."Int" + 1 THEN ARRAY[1,2,3]["p"."Int" + 1]
+END = 1
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Inline_collection_value_index_Column(bool async)
     {
         await base.Inline_collection_value_index_Column(async);
@@ -1038,15 +1034,12 @@ WHERE (
             """
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
-WHERE (
-    SELECT "v"."Value"
-    FROM (VALUES (0, 1::int), (1, "p"."Int"), (2, 3)) AS v(_ord, "Value")
-    ORDER BY v._ord NULLS FIRST
-    LIMIT 1 OFFSET "p"."Int") = 1
+WHERE CASE
+    WHEN CARDINALITY(ARRAY[1,"p"."Int",3]) >= "p"."Int" + 1 THEN ARRAY[1,"p"."Int",3]["p"."Int" + 1]
+END = 1
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Inline_collection_List_value_index_Column(bool async)
     {
         await base.Inline_collection_List_value_index_Column(async);
@@ -1055,11 +1048,9 @@ WHERE (
             """
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
-WHERE (
-    SELECT "v"."Value"
-    FROM (VALUES (0, 1::int), (1, "p"."Int"), (2, 3)) AS v(_ord, "Value")
-    ORDER BY v._ord NULLS FIRST
-    LIMIT 1 OFFSET "p"."Int") = 1
+WHERE CASE
+    WHEN CARDINALITY(ARRAY[1,"p"."Int",3]) >= "p"."Int" + 1 THEN ARRAY[1,"p"."Int",3]["p"."Int" + 1]
+END = 1
 """);
     }
 
@@ -1070,11 +1061,13 @@ WHERE (
 
         AssertSql(
             """
-$__ints_0={ '0', '2', '3' } (DbType = Object)
+$__ints_0={ '0', '2', '3' } (DbType = Int32)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
-WHERE $__ints_0["p"."Int" + 1] = "p"."Int"
+WHERE CASE
+    WHEN CARDINALITY(CAST($__ints_0 AS integer ARRAY)) >= "p"."Int" + 1 THEN CAST($__ints_0 AS integer ARRAY)["p"."Int" + 1]
+END = "p"."Int"
 """);
     }
 
@@ -1085,11 +1078,13 @@ WHERE $__ints_0["p"."Int" + 1] = "p"."Int"
 
         AssertSql(
             """
-$__ints_0={ '1', '2', '3' } (DbType = Object)
+$__ints_0={ '1', '2', '3' } (DbType = Int32)
 
 SELECT "p"."Id", "p"."Bool", "p"."Bools", "p"."DateTime", "p"."DateTimes", "p"."Enum", "p"."Enums", "p"."Int", "p"."Ints", "p"."NullableInt", "p"."NullableInts", "p"."NullableString", "p"."NullableStrings", "p"."String", "p"."Strings"
 FROM "PrimitiveCollectionsEntity" "p"
-WHERE $__ints_0["p"."Int" + 1] = 1
+WHERE CASE
+    WHEN CARDINALITY(CAST($__ints_0 AS integer ARRAY)) >= "p"."Int" + 1 THEN CAST($__ints_0 AS integer ARRAY)["p"."Int" + 1]
+END = 1
 """);
     }
 
@@ -1443,10 +1438,12 @@ WHERE cardinality(ARRAY_CAT($__p_0, "p"."Ints")) = 2
 
         AssertSql(
             """
-$__values_0={ 'one', 'two' } (DbType = Object)
+$__values_0={ 'one', 'two' } (DbType = String)
 
 SELECT CASE
-    WHEN "p"."Id" <> 0 THEN $__values_0["p"."Int" % 2 + 1]
+    WHEN "p"."Id" <> 0 THEN CASE
+        WHEN CARDINALITY(CAST($__values_0 AS varchar ARRAY)) >= "p"."Int" % 2 + 1 THEN CAST($__values_0 AS varchar ARRAY)["p"."Int" % 2 + 1]
+    END
     ELSE 'foo'
 END
 FROM "PrimitiveCollectionsEntity" "p"

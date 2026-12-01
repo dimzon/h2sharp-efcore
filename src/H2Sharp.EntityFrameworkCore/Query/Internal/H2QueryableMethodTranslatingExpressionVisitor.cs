@@ -792,6 +792,41 @@ public class H2QueryableMethodTranslatingExpressionVisitor : RelationalQueryable
 #pragma warning restore EF1001
         }
 
+        if (source.TryConvertValuesToArray(out var inlineArray, ignoreOrderings: true)
+            && inlineArray is H2NewArrayExpression newArray
+            && TranslateExpression(index) is { } inlineIndex)
+        {
+            // An inline collection with a column index is an array subscript with the same
+            // 1-based guard; H2 cannot correlate a LIMIT/OFFSET subquery with the outer row.
+            Type elementType = newArray.Type.GetElementType()!;
+            var oneBasedIndex = GenerateOneBasedIndexExpression(inlineIndex);
+            var element = _sqlExpressionFactory.ArrayIndex(
+                newArray, oneBasedIndex, elementType.IsNullableType());
+            var cardinality = _sqlExpressionFactory.Function(
+                "CARDINALITY",
+                [newArray],
+                nullable: false,
+                TrueArrays[1],
+                typeof(int));
+            var guarded = _sqlExpressionFactory.Case(
+                [
+                    new CaseWhenClause(
+                        _sqlExpressionFactory.GreaterThanOrEqual(cardinality, oneBasedIndex),
+                        element)
+                ],
+                _sqlExpressionFactory.Constant(
+                    returnDefault && elementType.IsValueType && Nullable.GetUnderlyingType(elementType) is null
+                        ? Activator.CreateInstance(elementType)
+                        : null,
+                    elementType,
+                    newArray.Expressions.Count > 0 ? newArray.Expressions[0].TypeMapping : null));
+
+#pragma warning disable EF1001 // SelectExpression constructors are currently internal
+            return source.UpdateQueryExpression(
+                new SelectExpression(guarded, _queryCompilationContext.SqlAliasManager));
+#pragma warning restore EF1001
+        }
+
         return base.TranslateElementAtOrDefault(source, index, returnDefault);
     }
 

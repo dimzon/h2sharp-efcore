@@ -186,18 +186,70 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
                 Sql.AppendLine();
             }
 
-            if ((tables[i] is H2UnnestExpression unnest
-                    && UnnestCorrelationFinder.IsCorrelated(unnest.Array))
-                || (tables[i] is H2TableValuedFunctionExpression function
-                    && UnnestCorrelationFinder.IsCorrelated(function))
-                || (tables[i] is SelectExpression subquery
-                    && UnnestCorrelationFinder.IsCorrelated(subquery)))
+            if (IsCorrelatedTable(tables[i]))
             {
                 Sql.Append(i == 0 ? "LATERAL " : "CROSS JOIN LATERAL ");
             }
 
             Visit(tables[i]);
         }
+    }
+
+    private static bool IsCorrelatedTable(TableExpressionBase table)
+        => (table is H2UnnestExpression unnest
+                && UnnestCorrelationFinder.IsCorrelated(unnest.Array))
+            || (table is H2TableValuedFunctionExpression function
+                && UnnestCorrelationFinder.IsCorrelated(function))
+            || (table is SelectExpression subquery
+                && UnnestCorrelationFinder.IsCorrelated(subquery));
+
+    /// <summary>
+    ///     Generates SQL for an inner join, marking a correlated right side as LATERAL (D-057).
+    /// </summary>
+    protected override Expression VisitInnerJoin(InnerJoinExpression innerJoinExpression)
+    {
+        if (!IsCorrelatedTable(innerJoinExpression.Table))
+        {
+            return base.VisitInnerJoin(innerJoinExpression);
+        }
+
+        Sql.Append("INNER JOIN LATERAL ");
+        Visit(innerJoinExpression.Table);
+        Sql.Append(" ON ");
+        Visit(innerJoinExpression.JoinPredicate);
+        return innerJoinExpression;
+    }
+
+    /// <summary>
+    ///     Generates SQL for a left join, marking a correlated right side as LATERAL (D-057).
+    /// </summary>
+    protected override Expression VisitLeftJoin(LeftJoinExpression leftJoinExpression)
+    {
+        if (!IsCorrelatedTable(leftJoinExpression.Table))
+        {
+            return base.VisitLeftJoin(leftJoinExpression);
+        }
+
+        Sql.Append("LEFT JOIN LATERAL ");
+        Visit(leftJoinExpression.Table);
+        Sql.Append(" ON ");
+        Visit(leftJoinExpression.JoinPredicate);
+        return leftJoinExpression;
+    }
+
+    /// <summary>
+    ///     Generates SQL for a cross join, marking a correlated right side as LATERAL (D-057).
+    /// </summary>
+    protected override Expression VisitCrossJoin(CrossJoinExpression crossJoinExpression)
+    {
+        if (!IsCorrelatedTable(crossJoinExpression.Table))
+        {
+            return base.VisitCrossJoin(crossJoinExpression);
+        }
+
+        Sql.Append("CROSS JOIN LATERAL ");
+        Visit(crossJoinExpression.Table);
+        return crossJoinExpression;
     }
 
     /// <summary>
