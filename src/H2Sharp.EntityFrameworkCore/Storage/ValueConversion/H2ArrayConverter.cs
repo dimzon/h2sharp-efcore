@@ -33,9 +33,9 @@ public class H2ArrayConverter<TModelCollection, TConcreteModelCollection, TProvi
         : base(
             // We assume that TProviderCollection is always a concrete, instantiable type (in fact it's always an array over the element)
             ArrayConversionExpression<TModelCollection, TProviderCollection, TProviderCollection>(
-                elementConverter?.ConvertToProviderExpression),
+                elementConverter?.ConvertToProviderExpression, elementConverter?.ConvertsNulls == true),
             ArrayConversionExpression<TProviderCollection, TModelCollection, TConcreteModelCollection>(
-                elementConverter?.ConvertFromProviderExpression))
+                elementConverter?.ConvertFromProviderExpression, elementConverter?.ConvertsNulls == true))
     {
         var modelElementType = typeof(TModelCollection).TryGetElementType(typeof(IEnumerable<>));
         var providerElementType = typeof(TProviderCollection).TryGetElementType(typeof(IEnumerable<>));
@@ -67,7 +67,8 @@ public class H2ArrayConverter<TModelCollection, TConcreteModelCollection, TProvi
     ///     a conversion lambda to each of its elements.
     /// </summary>
     private static Expression<Func<TInput, TOutput>> ArrayConversionExpression<TInput, TOutput, TConcreteOutput>(
-        LambdaExpression? elementConversionExpression)
+        LambdaExpression? elementConversionExpression,
+        bool convertsNulls)
     {
         var inputElementType = typeof(TInput).IsArray
             ? typeof(TInput).GetElementType()
@@ -83,8 +84,9 @@ public class H2ArrayConverter<TModelCollection, TConcreteModelCollection, TProvi
         }
 
         // elementConversionExpression is always over non-nullable value types. If the array is over nullable types,
-        // we need to sanitize via an external null check.
-        if (elementConversionExpression is not null && inputElementType.IsNullableType() && outputElementType.IsNullableType())
+        // we need to sanitize via an external null check -- unless the converter itself handles nulls.
+        if (elementConversionExpression is not null && inputElementType.IsNullableType() && outputElementType.IsNullableType()
+            && !convertsNulls)
         {
             // p => p is null ? null : elementConversionExpression(p)
             var p = Parameter(inputElementType, "foo");
@@ -107,7 +109,13 @@ public class H2ArrayConverter<TModelCollection, TConcreteModelCollection, TProvi
 
         var input = Parameter(typeof(TInput), "input");
         var convertedInput = input;
-        var output = Parameter(typeof(TConcreteOutput), "result");
+        var isReadOnlyCollection = typeof(TConcreteOutput).IsGenericType
+            && typeof(TConcreteOutput).GetGenericTypeDefinition()
+            == typeof(System.Collections.ObjectModel.ReadOnlyCollection<>);
+        var mutableOutputType = isReadOnlyCollection
+            ? typeof(List<>).MakeGenericType(outputElementType)
+            : typeof(TConcreteOutput);
+        var output = Parameter(mutableOutputType, "result");
         var lengthVariable = Variable(typeof(int), "length");
 
         var expressions = new List<Expression>();
@@ -186,11 +194,11 @@ public class H2ArrayConverter<TModelCollection, TConcreteModelCollection, TProvi
             // var result = new int[length];
             Assign(
                 output,
-                typeof(TConcreteOutput) switch
+                mutableOutputType switch
                 {
                     var t when t.IsArray => NewArrayBounds(outputElementType, lengthVariable),
-                    var t when typeof(TConcreteOutput).GetConstructor([typeof(int)]) is ConstructorInfo ctorWithLength => New(ctorWithLength, lengthVariable),
-                    _ => New(typeof(TConcreteOutput))
+                    var t when t.GetConstructor([typeof(int)]) is ConstructorInfo ctorWithLength => New(ctorWithLength, lengthVariable),
+                    _ => New(mutableOutputType)
                 })
         ]);
 
@@ -211,7 +219,7 @@ public class H2ArrayConverter<TModelCollection, TConcreteModelCollection, TProvi
                     condition: LessThan(counter, lengthVariable),
                     increment: AddAssign(counter, Constant(1)),
                     loopContent:
-                    typeof(TConcreteOutput).IsArray
+                    mutableOutputType.IsArray
                         ? Assign(
                             ArrayAccess(output, counter),
                             elementConversionExpression is null
@@ -219,7 +227,7 @@ public class H2ArrayConverter<TModelCollection, TConcreteModelCollection, TProvi
                                 : Invoke(elementConversionExpression, indexer(counter)))
                         : Call(
                             output,
-                            typeof(TConcreteOutput).GetMethod("Add", [outputElementType])!,
+                            mutableOutputType.GetMethod("Add", [outputElementType])!,
                             elementConversionExpression is null
                                 ? indexer(counter)
                                 : Invoke(elementConversionExpression, indexer(counter)))));
@@ -258,7 +266,7 @@ public class H2ArrayConverter<TModelCollection, TConcreteModelCollection, TProvi
                     IfThenElse(
                         Equal(Call(enumeratorVariable, typeof(IEnumerator).GetMethod(nameof(IEnumerator.MoveNext))!), Constant(true)),
                         Block(
-                            typeof(TConcreteOutput).IsArray
+                            mutableOutputType.IsArray
                                 // output[counter] = enumerator.Current;
                                 ? Assign(
                                     ArrayAccess(output, counterVariable),
@@ -268,7 +276,7 @@ public class H2ArrayConverter<TModelCollection, TConcreteModelCollection, TProvi
                                 // output.Add(enumerator.Current);
                                 : Call(
                                     output,
-                                    typeof(TConcreteOutput).GetMethod("Add", [outputElementType])!,
+                                    mutableOutputType.GetMethod("Add", [outputElementType])!,
                                     elementConversionExpression is null
                                         ? Property(enumeratorVariable, "Current")
                                         : Invoke(elementConversionExpression, Property(enumeratorVariable, "Current"))),
@@ -285,7 +293,7 @@ public class H2ArrayConverter<TModelCollection, TConcreteModelCollection, TProvi
         }
 
         // return output;
-        expressions.Add(output);
+        expressions.Add(WrapOutput<TOutput>(output, outputElementType));
 
         Expression body = Block(typeof(TOutput), variables, expressions);
 
@@ -302,6 +310,27 @@ public class H2ArrayConverter<TModelCollection, TConcreteModelCollection, TProvi
         }
 
         return Lambda<Func<TInput, TOutput>>(body, input);
+    }
+
+    private static Expression WrapOutput<TOutput>(Expression output, Type outputElementType)
+    {
+        if (typeof(TOutput).IsAssignableFrom(output.Type))
+        {
+            return output;
+        }
+
+        // Read-only concrete collections (ReadOnlyCollection<T>) have no parameterless
+        // constructor: build a List<T> above and hand it to the IList<T> constructor.
+        var constructor = typeof(TOutput).GetConstructor([typeof(IList<>).MakeGenericType(outputElementType)])
+            ?? typeof(TOutput).GetConstructor([typeof(IEnumerable<>).MakeGenericType(outputElementType)]);
+
+        if (constructor is null)
+        {
+            throw new InvalidOperationException(
+                $"Cannot construct {typeof(TOutput)} from {output.Type}");
+        }
+
+        return New(constructor, output);
     }
 
     private static Expression ForLoop(

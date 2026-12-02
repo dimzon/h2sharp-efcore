@@ -3,6 +3,7 @@ using H2Sharp.EntityFrameworkCore.Storage.ValueConversion;
 using H2Sharp.EntityFrameworkCore.TestUtilities;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using System.Collections.ObjectModel;
 
 #nullable enable
 
@@ -41,6 +42,43 @@ public class H2CollectionConversionTests
         var listArrays = new H2ArrayConverter<List<int>, List<int>, int[]>();
         Assert.Equal(new[] { 1, 2, 1 }, listArrays.ConvertToProvider(new List<int> { 1, 2, 1 }));
         Assert.Equal(new[] { 1, 2, 1 }, (List<int>)listArrays.ConvertFromProvider(new[] { 1, 2, 1 })!);
+    }
+
+    [Fact]
+    public void Read_only_collections_and_null_handling_converters_keep_their_shape()
+    {
+        using var connection = new H2Connection("Data Source=collection_read_only;Storage=Memory");
+        using var context = new DbContext(new DbContextOptionsBuilder().UseH2(connection).Options);
+        var source = context.GetService<IRelationalTypeMappingSource>();
+        var intMapping = source.FindMapping(typeof(int))!;
+        var converter = new ValueConverter<UserRole, int>(role => (int)role, value => (UserRole)value);
+        var roleMapping = (RelationalTypeMapping)intMapping.WithComposedConverter(converter);
+        var mapping = new H2ArrayTypeMapping<ReadOnlyCollection<UserRole>, ReadOnlyCollection<UserRole>, UserRole>(
+            roleMapping);
+        var roles = new ReadOnlyCollection<UserRole>(new List<UserRole> { UserRole.Member, UserRole.Administrator });
+
+        using var command = context.Database.GetDbConnection().CreateCommand();
+        Assert.Equal(
+            new[] { (int)UserRole.Member, (int)UserRole.Administrator },
+            (int[])mapping.CreateParameter(command, "roles", roles).Value!);
+        var restored = (ReadOnlyCollection<UserRole>)mapping.Converter!.ConvertFromProvider(
+            new[] { (int)UserRole.Member, (int)UserRole.Administrator })!;
+        Assert.Equal(roles, restored);
+        var snapshot = (ReadOnlyCollection<UserRole>)mapping.Comparer.Snapshot(roles)!;
+        Assert.IsType<ReadOnlyCollection<UserRole>>(snapshot);
+        Assert.True(mapping.Comparer.Equals(roles, snapshot));
+
+        var nullConverter = new ValueConverter<UserRole?, int?>(
+            role => role == null ? -1 : (int)role,
+            value => !value.HasValue || value.Value == -1 ? null : (UserRole)value.Value,
+            convertsNulls: true);
+        var nullAware = new H2ArrayConverter<UserRole?[], UserRole?[], int?[]>(nullConverter);
+        Assert.Equal(
+            new int?[] { -1, (int)UserRole.Member },
+            nullAware.ConvertToProvider(new UserRole?[] { null, UserRole.Member }));
+        Assert.Equal(
+            new UserRole?[] { null, UserRole.Member },
+            nullAware.ConvertFromProvider(new int?[] { -1, (int)UserRole.Member }));
     }
 
     [Fact]

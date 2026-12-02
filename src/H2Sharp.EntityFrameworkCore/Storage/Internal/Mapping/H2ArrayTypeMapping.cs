@@ -182,7 +182,10 @@ public class H2ArrayTypeMapping<TCollection, TConcreteCollection, TElement> : H2
         // enumerable and carries a converter of its own -- keeps no converter, as before: the
         // converter below only knows arrays and IList<T>.
         else if (typeof(TCollection) != typeof(TConcreteCollection)
-                 || typeof(TCollection).IsArrayOrGenericList() && !typeof(TCollection).IsArray)
+                 || typeof(TCollection).IsArrayOrGenericList() && !typeof(TCollection).IsArray
+                 || !typeof(TCollection).IsArray
+                 && typeof(TCollection).GetInterfaces().Any(
+                     i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IList<>)))
         {
             converter = (ValueConverter)Activator.CreateInstance(
                 typeof(H2ArrayConverter<,,>).MakeGenericType(
@@ -190,15 +193,22 @@ public class H2ArrayTypeMapping<TCollection, TConcreteCollection, TElement> : H2
         }
 
 #pragma warning disable EF1001
+        // The comparer snapshots the model collection. For an interface model type (IList<T>,
+        // IReadOnlyList<T>) the instantiable concrete type is used; a concrete read-only type
+        // (ReadOnlyCollection<T>) must be used itself, otherwise the snapshot comes back as
+        // List<T> and cannot be stored for the property.
+        Type comparerCollectionType = typeof(TCollection).IsInterface || typeof(TCollection).IsAbstract
+            ? typeof(TConcreteCollection)
+            : typeof(TCollection);
         var comparer = typeof(TCollection).IsArray && typeof(TCollection).GetArrayRank() > 1
             ? null // TODO: Value comparer for multidimensional arrays
             : (ValueComparer?)Activator.CreateInstance(
                 elementType.IsNullableValueType()
                     ? typeof(ListOfNullableValueTypesComparer<,>)
-                        .MakeGenericType(typeof(TConcreteCollection), elementType.UnwrapNullableType())
+                        .MakeGenericType(comparerCollectionType, elementType.UnwrapNullableType())
                     : elementType.IsValueType
-                        ? typeof(ListOfValueTypesComparer<,>).MakeGenericType(typeof(TConcreteCollection), elementType)
-                        : typeof(ListOfReferenceTypesComparer<,>).MakeGenericType(typeof(TConcreteCollection), elementType),
+                        ? typeof(ListOfValueTypesComparer<,>).MakeGenericType(comparerCollectionType, elementType)
+                        : typeof(ListOfReferenceTypesComparer<,>).MakeGenericType(comparerCollectionType, elementType),
                 elementMapping.Comparer.ToNullableComparer(elementType)!);
 #pragma warning restore EF1001
 

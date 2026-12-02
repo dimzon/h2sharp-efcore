@@ -1806,3 +1806,24 @@ qualified ORDER BY-колонку в отдельных derived-формах. Э
 
 Полный functional: **21473 passed / 0 failed / 166 skipped** на `net9.0` и `net10.0`
 (было 21340 / 0 / 233).
+
+### Конкретные IList-коллекции в array mapping (2 декабря 2026)
+
+Раньше JsonUpdate-тесты с реляционными коллекциями были помечены ожидаемым падением:
+`OnModelCreating` игнорировал `ObservableCollection<T>`, `ReadOnlyCollection<T>` и другие
+конкретные реализации, потому что array mapping умел только `T[]`/`List<T>`.
+
+Теперь mapping принимает любую реализацию `IList<T>`:
+
+* `H2ArrayTypeMapping` создаёт конвертер и для конкретной коллекции, а comparer
+  snapshot'ит её модельный тип (для `ReadOnlyCollection<T>` это сам read-only тип,
+  для интерфейсов — `List<T>`).
+* `H2ArrayConverter` для read-only коллекций собирает `List<T>` и заворачивает его
+  через конструктор `IList<T>`/`IEnumerable<T>`; NULL-элементы передаются элементному
+  конвертеру, если тот объявлен с `convertsNulls: true`.
+
+В `JsonUpdateH2Test` сняты `Ignore` для плоских коллекций; все 29 реляционных кейсов
+класса проходят (26 реально, 3 остаются ожидаемыми падениями из-за nullable-enum
+конвертера, который EF не применяет к top-level primitive collection).
+Регрессия: `H2CollectionConversionTests.Read_only_collections_and_null_handling_converters_keep_their_shape`,
+`JsonUpdateH2Test` — 141 passed / 0 skipped, `JsonQueryH2Test` — 539 passed / 8 skipped.
