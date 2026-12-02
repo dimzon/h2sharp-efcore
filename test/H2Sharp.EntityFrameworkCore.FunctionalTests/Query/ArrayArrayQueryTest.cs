@@ -743,24 +743,29 @@ WHERE array_cat("s"."IntArray", ARRAY[5,6]) = ARRAY[3,4,5,6]
     // Note: see NorthwindFunctionsQueryH2Test.String_Join_non_aggregate for regular use without an array column/parameter
     public override async Task String_Join_with_array_of_int_column(bool async)
     {
-        // H2 has no array_to_string, and an array column cannot be walked either -- UNNEST does not see the
-        // outer query's column (the reference jar says "Column T.A not found" as well). So string.Join
-        // over an array column stays untranslated. See docs/BACKLOG.md, item 5.
-        await AssertTranslationFailed(() => AssertQuery(
-            async,
-            ss => ss.Set<ArrayEntity>()
-                .Where(e => string.Join(", ", e.IntArray) == "3, 4")));
+        await base.String_Join_with_array_of_int_column(async);
+
+        AssertSql(
+            """
+SELECT "s"."Id", "s"."ArrayContainerEntityId", "s"."ArrayOfStringConvertedToDelimitedString", "s"."Byte", "s"."ByteArray", "s"."Bytea", "s"."EnumConvertedToInt", "s"."EnumConvertedToString", "s"."IList", "s"."IntArray", "s"."IntList", "s"."ListOfStringConvertedToDelimitedString", "s"."NonNullableText", "s"."NullableEnumConvertedToString", "s"."NullableEnumConvertedToStringWithNonNullableLambda", "s"."NullableIntArray", "s"."NullableIntList", "s"."NullableStringArray", "s"."NullableStringList", "s"."NullableText", "s"."StringArray", "s"."StringList", "s"."ValueConvertedArrayOfEnum", "s"."ValueConvertedListOfEnum", "s"."Varchar10", "s"."Varchar15"
+FROM "SomeEntities" "s"
+WHERE (SELECT COALESCE(LISTAGG(COALESCE(CAST("value" AS VARCHAR), ''), COALESCE(', ', '')) WITHIN GROUP (ORDER BY "ordinality"), '') FROM LATERAL UNNEST("s"."IntArray") WITH ORDINALITY "____ef_array"("value", "ordinality")) = '3, 4'
+""");
     }
 
     public override async Task String_Join_with_array_of_string_column(bool async)
     {
-        // H2 has no array_to_string, and an array column cannot be walked either -- UNNEST does not see the
-        // outer query's column (the reference jar says "Column T.A not found" as well). So string.Join
-        // over an array column stays untranslated. See docs/BACKLOG.md, item 5.
-        await AssertTranslationFailed(() => AssertQuery(
+        await AssertQuery(
             async,
             ss => ss.Set<ArrayEntity>()
-                .Where(e => string.Join(", ", e.StringArray) == "3, 4")));
+                .Where(e => string.Join(", ", e.StringArray) == "3, 4"));
+
+        AssertSql(
+            """
+SELECT "s"."Id", "s"."ArrayContainerEntityId", "s"."ArrayOfStringConvertedToDelimitedString", "s"."Byte", "s"."ByteArray", "s"."Bytea", "s"."EnumConvertedToInt", "s"."EnumConvertedToString", "s"."IList", "s"."IntArray", "s"."IntList", "s"."ListOfStringConvertedToDelimitedString", "s"."NonNullableText", "s"."NullableEnumConvertedToString", "s"."NullableEnumConvertedToStringWithNonNullableLambda", "s"."NullableIntArray", "s"."NullableIntList", "s"."NullableStringArray", "s"."NullableStringList", "s"."NullableText", "s"."StringArray", "s"."StringList", "s"."ValueConvertedArrayOfEnum", "s"."ValueConvertedListOfEnum", "s"."Varchar10", "s"."Varchar15"
+FROM "SomeEntities" "s"
+WHERE (SELECT COALESCE(LISTAGG(COALESCE(CAST("value" AS VARCHAR), ''), COALESCE(', ', '')) WITHIN GROUP (ORDER BY "ordinality"), '') FROM LATERAL UNNEST("s"."StringArray") WITH ORDINALITY "____ef_array"("value", "ordinality")) = '3, 4'
+""");
     }
 
     [ConditionalTheory]

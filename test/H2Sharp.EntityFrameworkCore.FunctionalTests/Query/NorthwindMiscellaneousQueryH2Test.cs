@@ -495,7 +495,7 @@ WHERE NOT EXISTS (
 
     #endregion Any/All Like
 
-    [ConditionalFact(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalFact]
     public async Task Lateral_join_with_table_is_rewritten_with_subquery()
     {
         await using var ctx = CreateContext();
@@ -504,60 +504,59 @@ WHERE NOT EXISTS (
 
         AssertSql(
             """
-SELECT "c"."CustomerID", c0."ContactName", c0."CustomerID"
+SELECT "c"."CustomerID", "c0"."ContactName", "c0"."CustomerID"
 FROM "Customers" "c"
-LEFT JOIN LATERAL (SELECT * FROM "Customers") AS c0 ON TRUE
+LEFT JOIN LATERAL "Customers" "c0" ON TRUE
 ORDER BY "c"."CustomerID" NULLS FIRST
 """);
     }
 
-    // H2 2.5 has no LATERAL; these EF forms cannot be written as reference SQL.
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
     public override Task Comparing_collection_navigation_to_null_complex(bool async)
         => base.Comparing_collection_navigation_to_null_complex(async);
 
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
     public override Task Complex_nested_query_doesnt_try_binding_to_grandparent_when_parent_returns_complex_result(bool async)
         => base.Complex_nested_query_doesnt_try_binding_to_grandparent_when_parent_returns_complex_result(async);
 
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
     public override Task Correlated_collection_with_distinct_without_default_identifiers_projecting_columns(bool async)
         => base.Correlated_collection_with_distinct_without_default_identifiers_projecting_columns(async);
 
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
     public override Task Correlated_collection_with_distinct_without_default_identifiers_projecting_columns_with_navigation(bool async)
         => base.Correlated_collection_with_distinct_without_default_identifiers_projecting_columns_with_navigation(async);
 
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
     public override Task DefaultIfEmpty_in_subquery_nested_filter_order_comparison(bool async)
         => base.DefaultIfEmpty_in_subquery_nested_filter_order_comparison(async);
 
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
     public override Task SelectMany_correlated_subquery_hard(bool async)
         => base.SelectMany_correlated_subquery_hard(async);
 
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
     public override Task Select_correlated_subquery_ordered(bool async)
         => base.Select_correlated_subquery_ordered(async);
 
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
     public override Task Select_subquery_recursive_trivial(bool async)
         => base.Select_subquery_recursive_trivial(async);
 
-    [ConditionalTheory(Skip = "H2 2.5 cannot bind an outer column in a nested derived table")]
+    [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
     public override Task DefaultIfEmpty_Sum_over_collection_navigation(bool async)
         => base.DefaultIfEmpty_Sum_over_collection_navigation(async);
 
-    [ConditionalTheory(Skip = "H2 2.5 cannot bind an outer column in a nested derived table")]
+    [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
     public override Task Subquery_with_navigation_inside_inline_collection(bool async)
         => base.Subquery_with_navigation_inside_inline_collection(async);

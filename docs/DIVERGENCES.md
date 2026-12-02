@@ -1770,3 +1770,39 @@ its expression no longer fails before SQL. Green gate is unaffected (6271/129/31
 1 красный: `H2ComplianceTest` по замыслу. Последний тест конвертеров, `("Values")`,
 открылся после исправления `IsDirectQuery` в движке: quoted keyword больше не читается
 как ключевое слово. Остальные `BlockedByPort` сняты.
+
+### Устаревшие LATERAL-пропуски сняты (2 декабря 2026)
+
+После D-057 (LATERAL в движке) в тестах оставались 67 методов, пропущенных с причиной
+«H2 2.5 has no LATERAL» или «cannot bind an outer column in a nested derived table».
+Пропуски были добавлены до появления LATERAL и не перепроверялись; прогон показал, что
+все они либо уже проходят, либо требуют двух исправлений движка (см. ниже). Пропуски
+сняты в `ManyToManyQueryH2Test`, `ManyToManyNoTrackingQueryH2Test`, `NorthwindJoinQueryH2Test`,
+`NorthwindSelectQueryH2Test`, `NorthwindMiscellaneousQueryH2Test` и
+`NorthwindGroupByQueryH2Test`. Заодно обновлены PostgreSQL-базлайны девяти методов
+`NorthwindGroupByQueryH2Test`, которые до этого ни разу не исполнялись: quoted-алиасы,
+`LATERAL` и `CONCAT` вместо `||`, `year()` вместо `EXTRACT`.
+
+Две формы действительно были дефектами порта, а не ограничением H2:
+
+* LATERAL во вложенном SELECT не получал внешнюю колонку через производную таблицу
+  `(SELECT 1) e`; исправлена передача резолверов в `Parser.ReadLateralTable`.
+* `LATERAL (VALUES ..., ((SELECT ...)))` отдавал placeholder-тип, и `SUM(v.Value)` падал;
+  `DerivedTable.UpdateColumnTypes` теперь строит реальные колонки VALUES после маппинга.
+
+Неконстантный `string.Join` над массивом-колонкой тоже перестал быть пропуском: провайдер
+выпускает скалярный подзапрос `LISTAGG(...) WITHIN GROUP (ORDER BY ordinality)` поверх
+коррелированного `LATERAL UNNEST` (D-057). Это закрыло 8 случаев
+`String_Join_with_array_of_{int,string}_column` в `ArrayArrayQueryTest` и
+`ArrayListQueryTest`; синтаксис закреплён движковым тестом
+`LateralTableExpressionTests.Listagg_over_a_correlated_lateral_unnest_joins_an_array_in_order`.
+
+Остались только осознанные ограничения H2 2.5: она не разрешает агрегат внешней
+группировки в коррелированном предикате (error 90054;
+`GroupBy_with_aggregate_containing_complex_where`), не разбирает qualified outer column
+в DISTINCT-проекции (8 методов), не принимает `ORDER BY` внутри агрегата и не разрешает
+qualified ORDER BY-колонку в отдельных derived-формах. Это проверено на эталонном
+`h2.jar`; снимать эти пропуски нельзя без изменения диалекта.
+
+Полный functional: **21473 passed / 0 failed / 166 skipped** на `net9.0` и `net10.0`
+(было 21340 / 0 / 233).

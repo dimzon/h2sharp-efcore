@@ -14,7 +14,7 @@ namespace H2Sharp.EntityFrameworkCore.Query.ExpressionTranslators.Internal;
 /// </remarks>
 public class H2StringMethodTranslator : IMethodCallTranslator
 {
-    private readonly ISqlExpressionFactory _sqlExpressionFactory;
+    private readonly H2SqlExpressionFactory _sqlExpressionFactory;
     private readonly IRelationalTypeMappingSource _typeMappingSource;
     private readonly SqlExpression _whitespace;
 
@@ -126,7 +126,7 @@ public class H2StringMethodTranslator : IMethodCallTranslator
     public H2StringMethodTranslator(H2TypeMappingSource typeMappingSource, ISqlExpressionFactory sqlExpressionFactory)
     {
         _typeMappingSource = typeMappingSource;
-        _sqlExpressionFactory = sqlExpressionFactory;
+        _sqlExpressionFactory = (H2SqlExpressionFactory)sqlExpressionFactory;
         // The set of the characters .NET's Trim treats as whitespace, every one char.IsWhitespace
         // answers for. They travel as the characters themselves: the E-string of H2 only collapses
         // a doubled backslash and decodes no escape sequences -- on the reference, E'\t' has length
@@ -385,14 +385,11 @@ public class H2StringMethodTranslator : IMethodCallTranslator
                     typeof(string));
             }
 
-            // A non-constant array stays untranslated. H2 has no array_to_string -- it is absent from
-            // the 2.5 function list and the reference jar answers 'Function "ARRAY_TO_STRING" not
-            // found' -- and there is no exact substitute: LISTAGG needs a row source, UNNEST cannot
-            // see the outer query's column (the reference jar says 'Column "T.A" not found' too), and
-            // CAST(array AS VARCHAR) is ambiguous -- ARRAY['a, b'] and ARRAY['a', 'b'] both render as
-            // '[a, b]'. Emitting the function produced a raw engine error instead of a translation
-            // failure. See docs/BACKLOG.md, item 5.
-            return null;
+            // H2 has no array_to_string, so a non-constant array becomes a scalar subquery
+            // over a correlated LATERAL UNNEST (D-057). LISTAGG keeps the array order and
+            // the COALESCE keeps the empty-array result equal to string.Join's empty string.
+            return _sqlExpressionFactory.ArrayToString(
+                arguments[1], _sqlExpressionFactory.ApplyDefaultTypeMapping(arguments[0]));
         }
 
         return null;

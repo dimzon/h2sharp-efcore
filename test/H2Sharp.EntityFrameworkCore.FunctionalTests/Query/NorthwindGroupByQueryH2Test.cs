@@ -500,7 +500,7 @@ GROUP BY "o"."CustomerID", "o"."EmployeeID"
 """);
     }
 
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     public override async Task GroupBy_Composite_Select_Key_LongCount(bool async)
     {
         await base.GroupBy_Composite_Select_Key_LongCount(async);
@@ -740,7 +740,7 @@ ORDER BY "o0"."Key" NULLS FIRST
 """);
     }
 
-    [ConditionalTheory(Skip = "H2 2.5 cannot type a parameter projected as a GROUP BY key")]
+    [ConditionalTheory]
     public override async Task GroupBy_param_Select_Sum_Min_Key_Max_Avg(bool async)
     {
         await base.GroupBy_param_Select_Sum_Min_Key_Max_Avg(async);
@@ -758,7 +758,7 @@ GROUP BY "o0"."Key"
 """);
     }
 
-    [ConditionalTheory(Skip = "H2 2.5 cannot type a parameter projected as a GROUP BY key")]
+    [ConditionalTheory]
     public override async Task GroupBy_param_with_element_selector_Select_Sum(bool async)
     {
         await base.GroupBy_param_with_element_selector_Select_Sum(async);
@@ -776,7 +776,7 @@ GROUP BY "o0"."Key"
 """);
     }
 
-    [ConditionalTheory(Skip = "H2 2.5 cannot type a parameter projected as a GROUP BY key")]
+    [ConditionalTheory]
     public override async Task GroupBy_param_with_element_selector_Select_Sum2(bool async)
     {
         await base.GroupBy_param_with_element_selector_Select_Sum2(async);
@@ -794,7 +794,7 @@ GROUP BY "o0"."Key"
 """);
     }
 
-    [ConditionalTheory(Skip = "H2 2.5 cannot type a parameter projected as a GROUP BY key")]
+    [ConditionalTheory]
     public override async Task GroupBy_param_with_element_selector_Select_Sum3(bool async)
     {
         await base.GroupBy_param_with_element_selector_Select_Sum3(async);
@@ -812,7 +812,7 @@ GROUP BY "o0"."Key"
 """);
     }
 
-    [ConditionalTheory(Skip = "H2 2.5 cannot type a parameter projected as a GROUP BY key")]
+    [ConditionalTheory]
     public override async Task GroupBy_param_with_element_selector_Select_Sum_Min_Key_Max_Avg(bool async)
     {
         await base.GroupBy_param_with_element_selector_Select_Sum_Min_Key_Max_Avg(async);
@@ -830,7 +830,7 @@ GROUP BY "o0"."Key"
 """);
     }
 
-    [ConditionalTheory(Skip = "H2 2.5 cannot type a parameter projected as a GROUP BY key")]
+    [ConditionalTheory]
     public override async Task GroupBy_anonymous_key_type_mismatch_with_aggregate(bool async)
     {
         await base.GroupBy_anonymous_key_type_mismatch_with_aggregate(async);
@@ -839,7 +839,7 @@ GROUP BY "o0"."Key"
             """
 SELECT CAST(count(*) AS integer) AS "I0", "o0"."I0" AS "I1"
 FROM (
-    SELECT CAST(EXTRACT('year' FROM "o"."OrderDate") AS integer) AS "I0"
+    SELECT year("o"."OrderDate") AS "I0"
     FROM "Orders" "o"
 ) AS "o0"
 GROUP BY "o0"."I0"
@@ -2001,7 +2001,7 @@ ORDER BY "c"."CustomerID" NULLS FIRST
 """);
     }
 
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     public override async Task Select_uncorrelated_collection_with_groupby_works(bool async)
     {
         await base.Select_uncorrelated_collection_with_groupby_works(async);
@@ -2020,27 +2020,27 @@ ORDER BY "c"."CustomerID" NULLS FIRST
 """);
     }
 
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     public override async Task Select_uncorrelated_collection_with_groupby_multiple_collections_work(bool async)
     {
         await base.Select_uncorrelated_collection_with_groupby_multiple_collections_work(async);
 
         AssertSql(
             """
-SELECT "o"."OrderID", p1."ProductID", p2.c, p2."ProductID"
+SELECT "o"."OrderID", "p1"."ProductID", "p2"."c", "p2"."ProductID"
 FROM "Orders" "o"
 LEFT JOIN LATERAL (
-    SELECT p."ProductID"
+    SELECT "p"."ProductID"
     FROM "Products" "p"
-    GROUP BY p."ProductID"
-) AS p1 ON TRUE
+    GROUP BY "p"."ProductID"
+) AS "p1" ON TRUE
 LEFT JOIN LATERAL (
-    SELECT CAST(count(*) AS integer) AS c, p0."ProductID"
+    SELECT CAST(count(*) AS integer) AS "c", "p0"."ProductID"
     FROM "Products" "p0"
-    GROUP BY p0."ProductID"
-) AS p2 ON TRUE
+    GROUP BY "p0"."ProductID"
+) AS "p2" ON TRUE
 WHERE "o"."CustomerID" LIKE 'A%'
-ORDER BY "o"."OrderID" NULLS FIRST, p1."ProductID" NULLS FIRST
+ORDER BY "o"."OrderID" NULLS FIRST, "p1"."ProductID" NULLS FIRST
 """);
     }
 
@@ -2266,6 +2266,8 @@ GROUP BY "o"."EmployeeID"
 """);
     }
 
+    // H2 2.5 rejects an aggregate of the grouped query inside a correlated subquery predicate
+    // (error 90054); PostgreSQL accepts this shape.
     [ConditionalTheory(Skip = "H2 2.5 cannot nest an aggregate inside a correlated subquery predicate")]
     public override async Task GroupBy_with_aggregate_containing_complex_where(bool async)
     {
@@ -2672,7 +2674,7 @@ GROUP BY "o1"."Key0"
 """);
     }
 
-    [ConditionalTheory(Skip = "H2 2.5 cannot bind an outer column in a nested derived table")]
+    [ConditionalTheory]
     public override async Task GroupBy_Count_in_projection(bool async)
     {
         await base.GroupBy_Count_in_projection(async);
@@ -2685,13 +2687,13 @@ SELECT "o"."OrderID", "o"."OrderDate", EXISTS (
     WHERE "o"."OrderID" = "o0"."OrderID" AND "o0"."ProductID" < 25) AS "HasOrderDetails", CASE
     WHEN (
         SELECT CAST(count(*) AS integer)
-        FROM (
+        FROM LATERAL (
             SELECT 1
             FROM "Order Details" "o1"
-            INNER JOIN "Products" AS p ON "o1"."ProductID" = p."ProductID"
+            INNER JOIN "Products" "p" ON "o1"."ProductID" = "p"."ProductID"
             WHERE "o"."OrderID" = "o1"."OrderID" AND "o1"."ProductID" < 25
-            GROUP BY p."ProductName"
-        ) AS s) > 1 THEN TRUE
+            GROUP BY "p"."ProductName"
+        ) AS "s") > 1 THEN TRUE
     ELSE FALSE
 END AS "HasMultipleProducts"
 FROM "Orders" "o"
@@ -3168,19 +3170,25 @@ GROUP BY "o"."CustomerID"
 """);
     }
 
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     public override async Task Complex_query_with_groupBy_in_subquery1(bool async)
     {
         await base.Complex_query_with_groupBy_in_subquery1(async);
-AssertSql(
-    """
-SELECT "o"."CustomerID" AS "Key", CAST(count(*) AS integer) AS "Count", CAST(COALESCE(sum(CAST("o"."OrderID" AS bigint)), 0.0) AS bigint) AS "Sum"
-FROM "Orders" "o"
-GROUP BY "o"."CustomerID"
+        AssertSql(
+            """
+SELECT "c"."CustomerID", "o0"."Sum", "o0"."CustomerID"
+FROM "Customers" "c"
+LEFT JOIN LATERAL (
+    SELECT CAST(COALESCE(sum("o"."OrderID"), 0) AS integer) AS "Sum", "o"."CustomerID"
+    FROM "Orders" "o"
+    WHERE "c"."CustomerID" = "o"."CustomerID"
+    GROUP BY "o"."CustomerID"
+) AS "o0" ON TRUE
+ORDER BY "c"."CustomerID" NULLS FIRST
 """);
     }
 
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     public override async Task Complex_query_with_groupBy_in_subquery2(bool async)
     {
         await base.Complex_query_with_groupBy_in_subquery2(async);
@@ -3190,7 +3198,7 @@ GROUP BY "o"."CustomerID"
 SELECT "c"."CustomerID", "o0"."Max", "o0"."Sum", "o0"."CustomerID"
 FROM "Customers" "c"
 LEFT JOIN LATERAL (
-    SELECT max(length("o"."CustomerID")::int) AS "Max", CAST(COALESCE(sum("o"."OrderID"), 0) AS integer) AS "Sum", "o"."CustomerID"
+    SELECT max(CAST(length("o"."CustomerID") AS integer)) AS "Max", CAST(COALESCE(sum("o"."OrderID"), 0) AS integer) AS "Sum", "o"."CustomerID"
     FROM "Orders" "o"
     WHERE "c"."CustomerID" = "o"."CustomerID"
     GROUP BY "o"."CustomerID"
@@ -3199,7 +3207,7 @@ ORDER BY "c"."CustomerID" NULLS FIRST
 """);
     }
 
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     public override async Task Complex_query_with_groupBy_in_subquery3(bool async)
     {
         await base.Complex_query_with_groupBy_in_subquery3(async);
@@ -3209,7 +3217,7 @@ ORDER BY "c"."CustomerID" NULLS FIRST
 SELECT "c"."CustomerID", "o0"."Max", "o0"."Sum", "o0"."CustomerID"
 FROM "Customers" "c"
 LEFT JOIN LATERAL (
-    SELECT max(length("o"."CustomerID")::int) AS "Max", CAST(COALESCE(sum("o"."OrderID"), 0) AS integer) AS "Sum", "o"."CustomerID"
+    SELECT max(CAST(length("o"."CustomerID") AS integer)) AS "Max", CAST(COALESCE(sum("o"."OrderID"), 0) AS integer) AS "Sum", "o"."CustomerID"
     FROM "Orders" "o"
     GROUP BY "o"."CustomerID"
 ) AS "o0" ON TRUE
@@ -3304,7 +3312,7 @@ GROUP BY "o0"."Key"
 """);
     }
 
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     public override async Task AsEnumerable_in_subquery_for_GroupBy(bool async)
     {
         await base.AsEnumerable_in_subquery_for_GroupBy(async);
@@ -3315,22 +3323,22 @@ SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."Cont
 FROM "Customers" "c"
 LEFT JOIN LATERAL (
     SELECT "o3"."OrderID", "o3"."CustomerID", "o3"."EmployeeID", "o3"."OrderDate", "o1"."CustomerID" AS "CustomerID0"
-    FROM (
+    FROM LATERAL (
         SELECT "o"."CustomerID"
         FROM "Orders" "o"
         WHERE "o"."CustomerID" = "c"."CustomerID"
         GROUP BY "o"."CustomerID"
     ) AS "o1"
-    LEFT JOIN (
+    LEFT JOIN LATERAL (
         SELECT "o2"."OrderID", "o2"."CustomerID", "o2"."EmployeeID", "o2"."OrderDate"
-        FROM (
+        FROM LATERAL (
             SELECT "o0"."OrderID", "o0"."CustomerID", "o0"."EmployeeID", "o0"."OrderDate", ROW_NUMBER() OVER(PARTITION BY "o0"."CustomerID" ORDER BY "o0"."OrderDate" DESC NULLS LAST) AS "row"
             FROM "Orders" "o0"
             WHERE "o0"."CustomerID" = "c"."CustomerID"
         ) AS "o2"
         WHERE "o2"."row" <= 1
     ) AS "o3" ON "o1"."CustomerID" = "o3"."CustomerID"
-) AS s ON TRUE
+) AS "s" ON TRUE
 WHERE "c"."CustomerID" LIKE 'F%'
 ORDER BY "c"."CustomerID" NULLS FIRST, "s"."CustomerID0" NULLS FIRST
 """);
@@ -3405,31 +3413,31 @@ GROUP BY "o"."CustomerID"
 """);
     }
 
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     public override async Task Select_uncorrelated_collection_with_groupby_when_outer_is_distinct(bool async)
     {
         await base.Select_uncorrelated_collection_with_groupby_when_outer_is_distinct(async);
 
         AssertSql(
             """
-SELECT "s"."City", p1."ProductID", p2.c, p2."ProductID"
+SELECT "s"."City", "p1"."ProductID", "p2"."c", "p2"."ProductID"
 FROM (
     SELECT DISTINCT "c"."City"
     FROM "Orders" "o"
     LEFT JOIN "Customers" "c" ON "o"."CustomerID" = "c"."CustomerID"
     WHERE "o"."CustomerID" LIKE 'A%'
-) AS s
+) AS "s"
 LEFT JOIN LATERAL (
-    SELECT p."ProductID"
+    SELECT "p"."ProductID"
     FROM "Products" "p"
-    GROUP BY p."ProductID"
-) AS p1 ON TRUE
+    GROUP BY "p"."ProductID"
+) AS "p1" ON TRUE
 LEFT JOIN LATERAL (
-    SELECT CAST(count(*) AS integer) AS c, p0."ProductID"
+    SELECT CAST(count(*) AS integer) AS "c", "p0"."ProductID"
     FROM "Products" "p0"
-    GROUP BY p0."ProductID"
-) AS p2 ON TRUE
-ORDER BY "s"."City" NULLS FIRST, p1."ProductID" NULLS FIRST
+    GROUP BY "p0"."ProductID"
+) AS "p2" ON TRUE
+ORDER BY "s"."City" NULLS FIRST, "p1"."ProductID" NULLS FIRST
 """);
     }
 
@@ -3469,64 +3477,64 @@ ORDER BY "o1"."CustomerID" NULLS FIRST
 """);
     }
 
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     public override async Task Select_correlated_collection_after_GroupBy_aggregate_when_identifier_changes_to_complex(bool async)
         => await base.Select_correlated_collection_after_GroupBy_aggregate_when_identifier_changes_to_complex(async);
 
     //AssertSql(" ");
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     public override async Task Complex_query_with_group_by_in_subquery5(bool async)
     {
         await base.Complex_query_with_group_by_in_subquery5(async);
 
         AssertSql(
             """
-SELECT s.c, "s"."ProductID", "c1"."CustomerID", "c1"."City"
+SELECT "s"."c", "s"."ProductID", "c1"."CustomerID", "c1"."City"
 FROM (
-    SELECT COALESCE(sum("o"."ProductID" + "o"."OrderID" * 1000), 0)::int AS c, "o"."ProductID", min("o"."OrderID" / 100) AS "c0"
+    SELECT CAST(COALESCE(sum("o"."ProductID" + "o"."OrderID" * 1000), 0) AS integer) AS "c", "o"."ProductID", min("o"."OrderID" / 100) AS "c0"
     FROM "Order Details" "o"
     INNER JOIN "Orders" "o0" ON "o"."OrderID" = "o0"."OrderID"
     LEFT JOIN "Customers" "c" ON "o0"."CustomerID" = "c"."CustomerID"
     WHERE "c"."CustomerID" = 'ALFKI'
     GROUP BY "o"."ProductID"
-) AS s
+) AS "s"
 LEFT JOIN LATERAL (
     SELECT "c0"."CustomerID", "c0"."City"
     FROM "Customers" "c0"
-    WHERE length(c0."CustomerID")::int < s.c0
+    WHERE CAST(length("c0"."CustomerID") AS integer) < "s"."c0"
 ) AS "c1" ON TRUE
 ORDER BY "s"."ProductID" NULLS FIRST, "c1"."CustomerID" NULLS FIRST
 """);
     }
 
-    [ConditionalTheory(Skip = "H2 2.5 has no LATERAL")]
+    [ConditionalTheory]
     public override async Task Complex_query_with_groupBy_in_subquery4(bool async)
     {
         await base.Complex_query_with_groupBy_in_subquery4(async);
 
         AssertSql(
             """
-SELECT "c"."CustomerID", s1."Sum", s1."Count", s1."Key"
+SELECT "c"."CustomerID", "s1"."Sum", "s1"."Count", "s1"."Key"
 FROM "Customers" "c"
 LEFT JOIN LATERAL (
-    SELECT COALESCE(sum("s"."OrderID"), 0)::int AS "Sum", (
+    SELECT CAST(COALESCE(sum("s"."OrderID"), 0) AS integer) AS "Sum", (
         SELECT CAST(count(*) AS integer)
-        FROM (
-            SELECT "o0"."CustomerID", COALESCE(c1."City", '') || COALESCE("o0"."CustomerID", '') AS "Key"
+        FROM LATERAL (
+            SELECT "o0"."CustomerID", CONCAT(COALESCE("c1"."City", ''), COALESCE("o0"."CustomerID", '')) AS "Key"
             FROM "Orders" "o0"
-            LEFT JOIN "Customers" "c"1 ON "o0"."CustomerID" = "c1"."CustomerID"
+            LEFT JOIN "Customers" "c1" ON "o0"."CustomerID" = "c1"."CustomerID"
             WHERE "c"."CustomerID" = "o0"."CustomerID"
-        ) AS s0
-        LEFT JOIN "Customers" "c"2 ON s0."CustomerID" = c2."CustomerID"
-        WHERE ("s"."Key" = s0."Key" OR ("s"."Key" IS NULL AND s0."Key" IS NULL)) AND COALESCE(c2."City", '') || COALESCE(s0."CustomerID", '') LIKE 'Lon%') AS "Count", "s"."Key"
-    FROM (
-        SELECT "o"."OrderID", COALESCE(c0."City", '') || COALESCE("o"."CustomerID", '') AS "Key"
+        ) AS "s0"
+        LEFT JOIN "Customers" "c2" ON "s0"."CustomerID" = "c2"."CustomerID"
+        WHERE ("s"."Key" = "s0"."Key" OR ("s"."Key" IS NULL AND "s0"."Key" IS NULL)) AND CONCAT(COALESCE("c2"."City", ''), COALESCE("s0"."CustomerID", '')) LIKE 'Lon%') AS "Count", "s"."Key"
+    FROM LATERAL (
+        SELECT "o"."OrderID", CONCAT(COALESCE("c0"."City", ''), COALESCE("o"."CustomerID", '')) AS "Key"
         FROM "Orders" "o"
         LEFT JOIN "Customers" "c0" ON "o"."CustomerID" = "c0"."CustomerID"
         WHERE "c"."CustomerID" = "o"."CustomerID"
-    ) AS s
+    ) AS "s"
     GROUP BY "s"."Key"
-) AS s1 ON TRUE
+) AS "s1" ON TRUE
 ORDER BY "c"."CustomerID" NULLS FIRST
 """);
     }

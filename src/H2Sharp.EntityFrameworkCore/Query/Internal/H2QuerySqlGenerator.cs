@@ -66,6 +66,7 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
             H2AnyExpression e => VisitArrayAny(e),
             H2ArrayIndexExpression e => VisitArrayIndex(e),
             H2ArraySliceExpression e => VisitArraySlice(e),
+            H2ArrayToStringExpression e => VisitArrayToString(e),
             H2BinaryExpression e => VisitH2Binary(e),
             H2DeleteExpression e => VisitH2Delete(e),
             H2FunctionExpression e => VisitH2Function(e),
@@ -1099,6 +1100,31 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
         Sql.Append("[");
         Visit(expression.Index);
         Sql.Append("]");
+        return expression;
+    }
+
+    /// <summary>
+    ///     Produces SQL for joining an array into a string.
+    /// </summary>
+    /// <remarks>
+    ///     H2 2.5 has no ARRAY_TO_STRING, so the join is written as a scalar subquery over
+    ///     the correlated LATERAL UNNEST (D-057). LISTAGG preserves the array order via
+    ///     WITH ORDINALITY, and the empty-array result is COALESCEd to an empty string.
+    /// </remarks>
+    protected virtual Expression VisitArrayToString(H2ArrayToStringExpression expression)
+    {
+        Sql.Append("(SELECT COALESCE(LISTAGG(COALESCE(CAST(");
+        Sql.Append(_sqlGenerationHelper.DelimitIdentifier("value"));
+        Sql.Append(" AS VARCHAR), ''), COALESCE(");
+        Visit(expression.Delimiter);
+        Sql.Append(", '')) WITHIN GROUP (ORDER BY ");
+        Sql.Append(_sqlGenerationHelper.DelimitIdentifier("ordinality"));
+        Sql.Append("), '') FROM LATERAL UNNEST(");
+        Visit(expression.Array);
+        Sql.Append(") WITH ORDINALITY ");
+        Sql.Append(_sqlGenerationHelper.DelimitIdentifier("____ef_array"));
+        Sql.Append("(").Append(_sqlGenerationHelper.DelimitIdentifier("value")).Append(", ");
+        Sql.Append(_sqlGenerationHelper.DelimitIdentifier("ordinality")).Append("))");
         return expression;
     }
 

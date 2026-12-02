@@ -208,6 +208,7 @@ public class H2SqlNullabilityProcessor : SqlNullabilityProcessor
             H2AllExpression e => VisitAll(e, allowOptimizedExpansion, out nullable),
             H2ArrayIndexExpression e => VisitArrayIndex(e, allowOptimizedExpansion, out nullable),
             H2ArraySliceExpression e => VisitArraySlice(e, allowOptimizedExpansion, out nullable),
+            H2ArrayToStringExpression e => VisitArrayToString(e, allowOptimizedExpansion, out nullable),
             H2BinaryExpression e => VisitH2Binary(e, allowOptimizedExpansion, out nullable),
             H2ILikeExpression e => VisitILike(e, allowOptimizedExpansion, out nullable),
             H2JsonTraversalExpression e => VisitJsonTraversal(e, allowOptimizedExpansion, out nullable),
@@ -344,6 +345,29 @@ public class H2SqlNullabilityProcessor : SqlNullabilityProcessor
         nullable = arrayNullable || indexNullable || arrayIndexExpression.IsNullable;
 
         return arrayIndexExpression.Update(array, index);
+    }
+
+    /// <summary>
+    ///     This is an internal API that supports the Entity Framework Core infrastructure and not subject to
+    ///     the same compatibility standards as public APIs. It may be changed or removed without notice in
+    ///     any release. You should only use it directly in your code with extreme caution and knowing that
+    ///     doing so can result in application failures when updating to a new Entity Framework Core release.
+    /// </summary>
+    protected virtual SqlExpression VisitArrayToString(
+        H2ArrayToStringExpression arrayToStringExpression,
+        bool allowOptimizedExpansion,
+        out bool nullable)
+    {
+        Check.NotNull(arrayToStringExpression, nameof(arrayToStringExpression));
+
+        var array = Visit(arrayToStringExpression.Array, allowOptimizedExpansion, out _);
+        var delimiter = Visit(arrayToStringExpression.Delimiter, allowOptimizedExpansion, out _);
+
+        // The LISTAGG result is COALESCEd to an empty string, so a NULL array or no rows
+        // still yields a non-null string.
+        nullable = false;
+
+        return arrayToStringExpression.Update(array, delimiter);
     }
 
     /// <summary>

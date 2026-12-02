@@ -84,10 +84,10 @@ public class ForumRelationshipExamples
             ["top", "top", "C"],
             context.Books.OrderBy(b => b.Id).Select(b => b.Shelf).ToList());
 
-        // H2 2.5 rejects UPDATE ... FROM, so the statement has to be accepted by the reference
-        // in the form the provider generated it.
-        var update = recorder.Commands.Single(sql => sql.StartsWith("UPDATE", StringComparison.Ordinal));
-        Assert.Contains("WHERE EXISTS (", update);
+        // H2 2.5 rejects UPDATE ... FROM, so the provider reduces the joined shape to MERGE;
+        // the statement has to be accepted by the reference in the form it was generated.
+        var update = recorder.Commands.Single(sql => sql.StartsWith("MERGE", StringComparison.Ordinal));
+        Assert.Contains("WHEN MATCHED THEN UPDATE", update);
         var rows = H2ReferenceOracle.Query(
             Setup(context) + update + ";",
             "SELECT \"Shelf\" FROM \"Books\" ORDER BY \"Id\"");

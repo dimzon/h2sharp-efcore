@@ -36,6 +36,17 @@ public class H2SqlExpressionFactory : SqlExpressionFactory
     #region Expression factory methods
 
     /// <summary>
+    ///     Joins the elements of an SQL ARRAY into a string through a correlated LATERAL
+    ///     UNNEST scalar subquery (D-057).
+    /// </summary>
+    /// <param name="array">The array whose elements are joined.</param>
+    /// <param name="delimiter">The delimiter between elements.</param>
+    /// <returns>The array-to-string expression.</returns>
+    public virtual SqlExpression ArrayToString(SqlExpression array, SqlExpression delimiter)
+        => new H2ArrayToStringExpression(
+            array, delimiter, typeof(string), _typeMappingSource.FindMapping(typeof(string)));
+
+    /// <summary>
     ///     Reads a byte from a binary value at a zero-based index using H2's SUBSTRING.
     /// </summary>
     /// <remarks>

@@ -158,7 +158,7 @@ H2Sharp.Driver: keyless=False key=<none> props=[Version]
 `IsQuery()` в хвосте пакета — [issue #67](https://github.com/dimzon/h2sharp/issues/67). Когда он
 её поправит, эти 62 теста стоит прогнать первыми — от провайдера они уже ничего не ждут.
 
-### 5. `array_to_string` — сделано, перевод снят
+### 5. `array_to_string` — сделано через LATERAL
 
 `H2StringMethodTranslator` переводил `string.Join` над массивом в `array_to_string` — это имя
 PostgreSQL. Функция проверена в трёх местах:
@@ -174,17 +174,28 @@ PostgreSQL. Функция проверена в трёх местах:
 
 | Кандидат | Что вышло |
 |---|---|
-| `LISTAGG(x, sep)` поверх `UNNEST(a)` | работает только на константном массиве: `SELECT LISTAGG(X, ', ') FROM UNNEST(ARRAY[1, 2, 3]) AS U(X)` → `1, 2, 3`. На столбце — `Column "T.A" not found`, и в порте, и в эталоне: подзапрос не видит внешнюю таблицу. Латерального `UNNEST` у H2 нет — ни `FROM t, UNNEST(t.a)`, ни `CROSS JOIN`, ни `LEFT JOIN … ON TRUE` |
+| `LISTAGG(x, sep)` поверх `UNNEST(a)` | до D-057 работал только на константном массиве: `SELECT LISTAGG(X, ', ') FROM UNNEST(ARRAY[1, 2, 3]) AS U(X)` → `1, 2, 3`, а на столбце — `Column "T.A" not found`. После D-057 коррелированный `LATERAL UNNEST` снимает ограничение |
 | `CARDINALITY(a) <> CARDINALITY(ARRAY_REMOVE(a, NULL))` | `ARRAY_REMOVE` в H2 нет |
 | `CAST(a AS VARCHAR)` + `SUBSTRING` + `REPLACE` | рендер неоднозначен: `ARRAY['a, b']` и `ARRAY['a', 'b']` дают одинаковое `[a, b]`; `ARRAY['null']` и `ARRAY[NULL]` — одинаковое `[null]`. Для числовых массивов ещё терпимо, для строковых — молчаливая потеря границ |
 
-Поэтому перевод снят: неконстантный массив больше не транслируется, и EF выдаёт нормальное
-`could not be translated` при компиляции запроса вместо сырой ошибки движка в рантайме.
-Константный массив по-прежнему идёт в `concat_ws` и работает (это `NorthwindFunctionsQueryH2Test`
-и остальные `String_Join_*`).
+Поэтому перевод был снят: неконстантный массив не транслировался, и EF выдавал нормальное
+`could not be translated` вместо сырой ошибки движка. Константный массив по-прежнему идёт в
+`concat_ws` и работает.
 
-Тесты переопределены на `AssertTranslationFailed` — ровно тот вариант, который предполагал план
-выше. Итог: 48 → 40 красных в массивах (152 → 160 зелёных), новых красных нет.
+После D-057 (`LATERAL UNNEST`) ограничение снято. Неконстантный массив теперь переводится в
+скалярный подзапрос:
+
+```sql
+(SELECT COALESCE(LISTAGG(COALESCE(CAST("value" AS VARCHAR), ''), COALESCE(', ', ''))
+                 WITHIN GROUP (ORDER BY "ordinality"), '')
+ FROM LATERAL UNNEST("s"."IntList") WITH ORDINALITY "____ef_array"("value", "ordinality"))
+```
+
+`WITH ORDINALITY` сохраняет порядок элементов, `COALESCE` повторяет `string.Join` для NULL-
+элементов и пустого массива. Синтаксис и результат закреплены
+`LateralTableExpressionTests.Listagg_over_a_correlated_lateral_unnest_joins_an_array_in_order`;
+все 8 случаев `String_Join_with_array_of_{int,string}_column` в `ArrayArrayQueryTest` и
+`ArrayListQueryTest` зелёные, с H2-базлайнами.
 
 Побочный улов: `New_array_with_heterogeneous_columns_throws` (4) падал не по делу — тест ждал
 текст исключения с постгресовым типом `bytea`, а провайдер честно пишет `varbinary`. Ожидание в
