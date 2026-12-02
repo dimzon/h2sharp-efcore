@@ -91,6 +91,7 @@ public class H2TypeMappingSource : RelationalTypeMappingSource
     // a program is a string, and H2's own type for one is a varchar.
     private readonly StringTypeMapping _text = new("varchar", DbType.String);
     private readonly H2StringTypeMapping _varchar = new("varchar");
+    private readonly H2StringIgnoreCaseTypeMapping _varcharIgnoreCase = new();
     private readonly H2CharacterStringTypeMapping _char = new("char");
     private readonly H2CharacterCharTypeMapping _singleChar = new("character(1)");
 
@@ -182,6 +183,7 @@ public class H2TypeMappingSource : RelationalTypeMappingSource
 
             { "character varying", [_varchar] },
             { "varchar", [_varchar] },
+            { "varchar_ignorecase", [_varcharIgnoreCase] },
             { "character large object", [_text] },
             { "clob", [_text] },
             // TEXT is one of the aliases of CHARACTER VARYING in H2 2.5 (DataType.java), and a
@@ -272,6 +274,14 @@ public class H2TypeMappingSource : RelationalTypeMappingSource
         var clrType = mappingInfo.ClrType;
         var storeTypeName = mappingInfo.StoreTypeName;
         var storeTypeNameBase = mappingInfo.StoreTypeNameBase;
+
+        // PostgreSQL's citext is a case-insensitive string. Returning the shared H2 mapping
+        // keeps its store type VARCHAR_IGNORECASE instead of cloning it with the foreign name,
+        // which H2 does not know and which EF would write into CAST expressions.
+        if (string.Equals(storeTypeName, "citext", StringComparison.OrdinalIgnoreCase))
+        {
+            return _varcharIgnoreCase;
+        }
 
         if (storeTypeName is not null)
         {

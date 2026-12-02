@@ -27,9 +27,9 @@ public class CitextQueryTest : IClassFixture<CitextQueryTest.CitextQueryFixture>
         Assert.Equal(1, result.Id);
         AssertSql(
             """
-SELECT s."Id", s."CaseInsensitiveText"
-FROM "SomeEntities" AS s
-WHERE s."CaseInsensitiveText" LIKE 'some%'
+SELECT "s"."Id", "s"."CaseInsensitiveText"
+FROM "SomeEntities" "s"
+WHERE "s"."CaseInsensitiveText" LIKE 'some%'
 LIMIT 2
 """);
     }
@@ -46,9 +46,9 @@ LIMIT 2
             """
 $__param_0_startswith='some%'
 
-SELECT s."Id", s."CaseInsensitiveText"
-FROM "SomeEntities" AS s
-WHERE s."CaseInsensitiveText" LIKE $__param_0_startswith
+SELECT "s"."Id", "s"."CaseInsensitiveText"
+FROM "SomeEntities" "s"
+WHERE "s"."CaseInsensitiveText" LIKE $__param_0_startswith
 LIMIT 2
 """);
     }
@@ -65,9 +65,9 @@ LIMIT 2
             """
 $__param_0='SomeTextWithExtraStuff'
 
-SELECT s."Id", s."CaseInsensitiveText"
-FROM "SomeEntities" AS s
-WHERE s."CaseInsensitiveText" IS NOT NULL AND left($__param_0, length(s."CaseInsensitiveText"))::citext = s."CaseInsensitiveText"
+SELECT "s"."Id", "s"."CaseInsensitiveText"
+FROM "SomeEntities" "s"
+WHERE "s"."CaseInsensitiveText" IS NOT NULL AND CAST(left($__param_0, length("s"."CaseInsensitiveText")) AS varchar_ignorecase) = "s"."CaseInsensitiveText"
 LIMIT 2
 """);
     }
@@ -81,9 +81,9 @@ LIMIT 2
         Assert.Equal(1, result.Id);
         AssertSql(
             """
-SELECT s."Id", s."CaseInsensitiveText"
-FROM "SomeEntities" AS s
-WHERE s."CaseInsensitiveText" LIKE '%sometext'
+SELECT "s"."Id", "s"."CaseInsensitiveText"
+FROM "SomeEntities" "s"
+WHERE "s"."CaseInsensitiveText" LIKE '%sometext'
 LIMIT 2
 """);
     }
@@ -100,9 +100,9 @@ LIMIT 2
             """
 $__param_0_endswith='%sometext'
 
-SELECT s."Id", s."CaseInsensitiveText"
-FROM "SomeEntities" AS s
-WHERE s."CaseInsensitiveText" LIKE $__param_0_endswith
+SELECT "s"."Id", "s"."CaseInsensitiveText"
+FROM "SomeEntities" "s"
+WHERE "s"."CaseInsensitiveText" LIKE $__param_0_endswith
 LIMIT 2
 """);
     }
@@ -119,9 +119,9 @@ LIMIT 2
             """
 $__param_0='ExtraStuffThenSomeText'
 
-SELECT s."Id", s."CaseInsensitiveText"
-FROM "SomeEntities" AS s
-WHERE s."CaseInsensitiveText" IS NOT NULL AND right($__param_0, length(s."CaseInsensitiveText"))::citext = s."CaseInsensitiveText"
+SELECT "s"."Id", "s"."CaseInsensitiveText"
+FROM "SomeEntities" "s"
+WHERE "s"."CaseInsensitiveText" IS NOT NULL AND CAST(right($__param_0, length("s"."CaseInsensitiveText")) AS varchar_ignorecase) = "s"."CaseInsensitiveText"
 LIMIT 2
 """);
     }
@@ -135,9 +135,9 @@ LIMIT 2
         Assert.Equal(1, result.Id);
         AssertSql(
             """
-SELECT s."Id", s."CaseInsensitiveText"
-FROM "SomeEntities" AS s
-WHERE s."CaseInsensitiveText" LIKE '%ometex%'
+SELECT "s"."Id", "s"."CaseInsensitiveText"
+FROM "SomeEntities" "s"
+WHERE "s"."CaseInsensitiveText" LIKE '%ometex%'
 LIMIT 2
 """);
     }
@@ -154,9 +154,9 @@ LIMIT 2
             """
 $__param_0_contains='%ometex%'
 
-SELECT s."Id", s."CaseInsensitiveText"
-FROM "SomeEntities" AS s
-WHERE s."CaseInsensitiveText" LIKE $__param_0_contains
+SELECT "s"."Id", "s"."CaseInsensitiveText"
+FROM "SomeEntities" "s"
+WHERE "s"."CaseInsensitiveText" LIKE $__param_0_contains
 LIMIT 2
 """);
     }
@@ -173,9 +173,9 @@ LIMIT 2
             """
 $__param_0='ExtraSometextExtra'
 
-SELECT s."Id", s."CaseInsensitiveText"
-FROM "SomeEntities" AS s
-WHERE s."CaseInsensitiveText" IS NOT NULL AND strpos($__param_0, s."CaseInsensitiveText") > 0
+SELECT "s"."Id", "s"."CaseInsensitiveText"
+FROM "SomeEntities" "s"
+WHERE "s"."CaseInsensitiveText" IS NOT NULL AND locate(lower("s"."CaseInsensitiveText"), lower($__param_0)) > 0
 LIMIT 2
 """);
     }
@@ -189,9 +189,9 @@ LIMIT 2
         Assert.Equal(1, result.Id);
         AssertSql(
             """
-SELECT s."Id", s."CaseInsensitiveText"
-FROM "SomeEntities" AS s
-WHERE strpos(s."CaseInsensitiveText", 'ometex') - 1 = 1
+SELECT "s"."Id", "s"."CaseInsensitiveText"
+FROM "SomeEntities" "s"
+WHERE LOCATE(lower('ometex'), lower("s"."CaseInsensitiveText")) - 1 = 1
 LIMIT 2
 """);
     }
@@ -208,9 +208,9 @@ LIMIT 2
             """
 $__param_0='ometex'
 
-SELECT s."Id", s."CaseInsensitiveText"
-FROM "SomeEntities" AS s
-WHERE strpos(s."CaseInsensitiveText", $__param_0) - 1 = 1
+SELECT "s"."Id", "s"."CaseInsensitiveText"
+FROM "SomeEntities" "s"
+WHERE LOCATE(lower($__param_0), lower("s"."CaseInsensitiveText")) - 1 = 1
 LIMIT 2
 """);
     }
@@ -227,9 +227,9 @@ LIMIT 2
             """
 $__param_0='ExtraSometextExtra'
 
-SELECT s."Id", s."CaseInsensitiveText"
-FROM "SomeEntities" AS s
-WHERE strpos($__param_0, s."CaseInsensitiveText") - 1 = 5
+SELECT "s"."Id", "s"."CaseInsensitiveText"
+FROM "SomeEntities" "s"
+WHERE LOCATE(lower("s"."CaseInsensitiveText"), lower($__param_0)) - 1 = 5
 LIMIT 2
 """);
     }
@@ -243,9 +243,9 @@ LIMIT 2
         Assert.Equal(1, result.Id);
         AssertSql(
             """
-SELECT s."Id", s."CaseInsensitiveText"
-FROM "SomeEntities" AS s
-WHERE replace(s."CaseInsensitiveText", 'Te', 'Ne') = 'SomeNext'
+SELECT "s"."Id", "s"."CaseInsensitiveText"
+FROM "SomeEntities" "s"
+WHERE ____ef_replace_ignore_case("s"."CaseInsensitiveText", 'Te', 'Ne') = 'SomeNext'
 LIMIT 2
 """);
     }
@@ -262,9 +262,9 @@ LIMIT 2
             """
 $__param_0='Te'
 
-SELECT s."Id", s."CaseInsensitiveText"
-FROM "SomeEntities" AS s
-WHERE replace(s."CaseInsensitiveText", $__param_0, 'Ne') = 'SomeNext'
+SELECT "s"."Id", "s"."CaseInsensitiveText"
+FROM "SomeEntities" "s"
+WHERE ____ef_replace_ignore_case("s"."CaseInsensitiveText", $__param_0, 'Ne') = 'SomeNext'
 LIMIT 2
 """);
     }
@@ -281,9 +281,9 @@ LIMIT 2
             """
 $__param_0='ExtraSometextExtra'
 
-SELECT s."Id", s."CaseInsensitiveText"
-FROM "SomeEntities" AS s
-WHERE replace($__param_0, s."CaseInsensitiveText", 'NewStuff') = 'ExtraNewStuffExtra'
+SELECT "s"."Id", "s"."CaseInsensitiveText"
+FROM "SomeEntities" "s"
+WHERE ____ef_replace_ignore_case($__param_0, "s"."CaseInsensitiveText", 'NewStuff') = 'ExtraNewStuffExtra'
 LIMIT 2
 """);
     }

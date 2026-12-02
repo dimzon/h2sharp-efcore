@@ -13,6 +13,7 @@ namespace H2Sharp.EntityFrameworkCore.Storage.Internal;
 internal static class H2DbFunctionUdfs
 {
     internal const string ReverseName = "____ef_reverse";
+    internal const string ReplaceIgnoreCaseName = "____ef_replace_ignore_case";
     internal const string StringToArrayName = "____ef_string_to_array";
     internal const string StringToArrayNullName = "____ef_string_to_array_null";
     internal const string DistanceName = "____ef_distance";
@@ -24,6 +25,8 @@ internal static class H2DbFunctionUdfs
     {
         extensions.RegisterUdf<string?, string?>(
             ReverseName, Reverse, deterministic: true);
+        extensions.RegisterUdf<string?, string?, string?, string?>(
+            ReplaceIgnoreCaseName, ReplaceIgnoreCase, deterministic: true);
         extensions.RegisterUdf<string?, string?, string?[]?>(
             StringToArrayName, (value, delimiter) => StringToArray(value, delimiter, null), deterministic: true);
         extensions.RegisterUdf<string?, string?, string?, string?[]?>(
@@ -37,6 +40,11 @@ internal static class H2DbFunctionUdfs
         extensions.RegisterUdf<string?, string?, DateTimeOffset?>(
             ToTimestampName, ToTimestamp, deterministic: true);
     }
+
+    private static string? ReplaceIgnoreCase(string? value, string? oldValue, string? newValue)
+        => value is null || oldValue is null || newValue is null
+            ? null
+            : value.Replace(oldValue, newValue, StringComparison.OrdinalIgnoreCase);
 
     private static string? Reverse(string? value)
     {

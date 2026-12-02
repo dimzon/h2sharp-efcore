@@ -208,6 +208,14 @@ public class H2StringMethodTranslator : IMethodCallTranslator
             }
             var stringTypeMapping = ExpressionExtensions.InferTypeMapping(instance!, argument);
 
+            // LOCATE does not honour VARCHAR_IGNORECASE; a citext search is the ordinary
+            // position search over the case-folded strings.
+            if (stringTypeMapping?.StoreType == "varchar_ignorecase")
+            {
+                argument = Lower(argument, stringTypeMapping!);
+                instance = Lower(instance!, stringTypeMapping!);
+            }
+
             // H2 2.5 writes the searched string first: LOCATE(searchString, string). The
             // position LOCATE gives is one-based, and .NET's IndexOf is zero-based, hence
             // the one that is taken off.
@@ -229,11 +237,34 @@ public class H2StringMethodTranslator : IMethodCallTranslator
             var oldValue = arguments[0];
             var newValue = arguments[1];
             var stringTypeMapping = ExpressionExtensions.InferTypeMapping(instance!, oldValue, newValue);
+            RelationalTypeMapping? ignoreCaseMapping =
+                new[] { instance, oldValue, newValue }
+                    .Select(e => e?.TypeMapping)
+                    .FirstOrDefault(m => m?.StoreType == "varchar_ignorecase");
+
+            // H2 REPLACE stays case-sensitive even on VARCHAR_IGNORECASE, so a citext replace
+            // is the registered case-insensitive function.
+            if (ignoreCaseMapping is not null)
+            {
+                return _sqlExpressionFactory.Function(
+                    H2DbFunctionUdfs.ReplaceIgnoreCaseName,
+                    [
+                        _sqlExpressionFactory.ApplyTypeMapping(instance!, ignoreCaseMapping),
+                        _sqlExpressionFactory.ApplyTypeMapping(oldValue, ignoreCaseMapping),
+                        _sqlExpressionFactory.ApplyTypeMapping(newValue, ignoreCaseMapping)
+                    ],
+                    nullable: true,
+                    argumentsPropagateNullability: TrueArrays[3],
+                    method.ReturnType,
+                    ignoreCaseMapping);
+            }
+
+            SqlExpression replaceSource = _sqlExpressionFactory.ApplyTypeMapping(instance!, stringTypeMapping);
 
             return _sqlExpressionFactory.Function(
                 "replace",
                 [
-                    _sqlExpressionFactory.ApplyTypeMapping(instance!, stringTypeMapping),
+                    replaceSource,
                     _sqlExpressionFactory.ApplyTypeMapping(oldValue, stringTypeMapping),
                     _sqlExpressionFactory.ApplyTypeMapping(newValue, stringTypeMapping)
                 ],
@@ -404,6 +435,15 @@ public class H2StringMethodTranslator : IMethodCallTranslator
 
         return null;
     }
+
+    private SqlExpression Lower(SqlExpression expression, RelationalTypeMapping typeMapping)
+        => _sqlExpressionFactory.Function(
+            "lower",
+            [expression],
+            nullable: true,
+            argumentsPropagateNullability: TrueArrays[1],
+            typeof(string),
+            typeMapping);
 
     private SqlExpression GenerateOneBasedIndexExpression(SqlExpression expression)
         => expression is SqlConstantExpression constant

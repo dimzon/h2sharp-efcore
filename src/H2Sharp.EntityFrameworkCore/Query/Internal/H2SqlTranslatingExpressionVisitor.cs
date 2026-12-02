@@ -534,10 +534,16 @@ public class H2SqlTranslatingExpressionVisitor : RelationalSqlTranslatingExpress
                                 ], nullable: true, argumentsPropagateNullability: [true, true], typeof(string),
                                 stringTypeMapping);
 
-                        // LEFT/RIGHT of a citext return a text, so for non-default text mappings we apply an explicit cast.
-                        if (translatedInstance.TypeMapping is { StoreType: not "text" })
+                        // LEFT/RIGHT of a citext return a text, so for non-default text mappings
+                        // we apply an explicit cast. A citext pattern decides the cast, because
+                        // the comparison against it is what has to be case-insensitive.
+                        RelationalTypeMapping? castMapping =
+                            translatedPattern.TypeMapping?.StoreType == "varchar_ignorecase"
+                                ? translatedPattern.TypeMapping
+                                : translatedInstance.TypeMapping;
+                        if (castMapping is { StoreType: not "text" })
                         {
-                            translation = _sqlExpressionFactory.Convert(translation, typeof(string), translatedInstance.TypeMapping);
+                            translation = _sqlExpressionFactory.Convert(translation, typeof(string), castMapping);
                         }
 
                         // We compensate for the case where both the instance and the pattern are null (null.StartsWith(null)); a simple
@@ -557,6 +563,17 @@ public class H2SqlTranslatingExpressionVisitor : RelationalSqlTranslatingExpress
                     // LOCATE('bc', 'abcd') and answers 2, just like strpos answers 2 for the
                     // same pair written the PostgreSQL way.
                     case StartsEndsWithContains.Contains:
+                        // LOCATE is case-sensitive, including on a VARCHAR_IGNORECASE column:
+                        // a citext substring search folds both sides before locating.
+                        var locateInstance = translatedInstance;
+                        var locatePattern = translatedPattern;
+                        if (translatedInstance.TypeMapping?.StoreType == "varchar_ignorecase"
+                            || translatedPattern.TypeMapping?.StoreType == "varchar_ignorecase")
+                        {
+                            locateInstance = Lower(locateInstance);
+                            locatePattern = Lower(locatePattern);
+                        }
+
                         translation =
                             _sqlExpressionFactory.AndAlso(
                                 _sqlExpressionFactory.IsNotNull(translatedInstance),
@@ -564,7 +581,7 @@ public class H2SqlTranslatingExpressionVisitor : RelationalSqlTranslatingExpress
                                     _sqlExpressionFactory.IsNotNull(translatedPattern),
                                     _sqlExpressionFactory.GreaterThan(
                                         _sqlExpressionFactory.Function(
-                                            "locate", [translatedPattern, translatedInstance], nullable: true,
+                                            "locate", [locatePattern, locateInstance], nullable: true,
                                             argumentsPropagateNullability: [true, true], typeof(int)),
                                         _sqlExpressionFactory.Constant(0))));
                         break;
@@ -576,6 +593,14 @@ public class H2SqlTranslatingExpressionVisitor : RelationalSqlTranslatingExpress
                 return true;
         }
     }
+
+    private SqlExpression Lower(SqlExpression expression)
+        => _sqlExpressionFactory.Function(
+            "lower",
+            [expression],
+            nullable: true,
+            argumentsPropagateNullability: [true],
+            typeof(string));
 
     /// <summary>
     ///     Translates string.Contains(value, StringComparison.OrdinalIgnoreCase): a case-insensitive

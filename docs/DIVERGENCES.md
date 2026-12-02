@@ -2028,3 +2028,22 @@ NULL на одной позиции равным, H2 сравнивает эле
 
 Полный functional с классом — **22732 passed / 0 failed / 171 skipped** на `net9.0`
 и `net10.0`; движковый gate — 6859 passed, ADO — 894.
+
+### `CitextQueryTest` включён (2 декабря 2026)
+
+`citext` отображается на H2 `VARCHAR_IGNORECASE`: это даёт нечувствительные к регистру
+`=` и `LIKE`; `H2StringIgnoreCaseTypeMapping` держит H2-имя store type и в клонах, иначе
+EF писал в `CAST` незнакомый H2 тип `citext`. DDL-нормализация переводит `citext` в
+`varchar_ignorecase`.
+
+Функции, которые H2 не наследует от типа:
+
+* `LEFT`/`RIGHT` возвращают обычный VARCHAR, поэтому результат `StartsWith`/`EndsWith`
+  над параметром приводится к `varchar_ignorecase` перед сравнением с колонкой;
+* `LOCATE` не учитывает регистр даже у `VARCHAR_IGNORECASE`; `IndexOf`/`Contains` над
+  citext сравнивают `lower()` обеих сторон;
+* `REPLACE` в H2 всегда чувствителен к регистру, поэтому для citext он переведён в UDF
+  `____ef_replace_ignore_case` (`StringComparison.OrdinalIgnoreCase`).
+
+Итог: **15/15**. Полный functional — **22747 passed / 0 failed / 171 skipped** на
+`net9.0` и `net10.0`.
