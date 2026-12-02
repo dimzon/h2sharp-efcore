@@ -116,15 +116,11 @@ LIMIT 2
     protected override ITestStoreFactory TestStoreFactory
         => H2TestStoreFactory.Instance;
 
-    [Trait("Category", "BlockedByPort")]
     public override Task Array_of_DateOnly() => base.Array_of_DateOnly();
 
-    [Trait("Category", "BlockedByPort")]
     public override Task Array_of_TimeOnly() => base.Array_of_TimeOnly();
 
-    [Trait("Category", "BlockedByPort")]
     public override Task Array_of_TimeOnly_with_milliseconds() => base.Array_of_TimeOnly_with_milliseconds();
 
-    [Trait("Category", "BlockedByPort")]
     public override Task Array_of_TimeOnly_with_microseconds() => base.Array_of_TimeOnly_with_microseconds();
 }

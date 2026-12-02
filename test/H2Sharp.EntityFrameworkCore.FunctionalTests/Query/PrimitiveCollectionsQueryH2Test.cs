@@ -50,7 +50,6 @@ WHERE "p"."NullableInt" IS NULL OR "p"."NullableInt" = 999
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Inline_collection_Count_with_zero_values(bool async)
     {
         await base.Inline_collection_Count_with_zero_values(async);
@@ -513,7 +512,6 @@ WHERE NOT ("p"."Int" = ANY ($__ints_0) AND "p"."Int" = ANY ($__ints_0) IS NOT NU
 
     [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
-    [Trait("Category", "BlockedByPort")]
     public virtual async Task Parameter_collection_HashSet_with_value_converter_Contains(bool async)
     {
         HashSet<MyEnum> enums = [MyEnum.Value1, MyEnum.Value4];
@@ -554,7 +552,6 @@ WHERE NOT ("p"."Int" = ANY ($__ints_0) AND "p"."Int" = ANY ($__ints_0) IS NOT NU
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Parameter_collection_of_ints_Contains_nullable_int(bool async)
     {
         await base.Parameter_collection_of_ints_Contains_nullable_int(async);
@@ -599,7 +596,6 @@ WHERE NOT ("p"."Int" = ANY ($__nullableInts_0) AND "p"."Int" = ANY ($__nullableI
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Parameter_collection_of_nullable_ints_Contains_nullable_int(bool async)
     {
         await base.Parameter_collection_of_nullable_ints_Contains_nullable_int(async);
@@ -644,7 +640,6 @@ WHERE NOT ("p"."String" = ANY ($__strings_0) AND "p"."String" = ANY ($__strings_
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Parameter_collection_of_strings_Contains_nullable_string(bool async)
     {
         await base.Parameter_collection_of_strings_Contains_nullable_string(async);
@@ -689,7 +684,6 @@ WHERE NOT ("p"."String" = ANY ($__strings_0) AND "p"."String" = ANY ($__strings_
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Parameter_collection_of_nullable_strings_Contains_nullable_string(bool async)
     {
         await base.Parameter_collection_of_nullable_strings_Contains_nullable_string(async);
@@ -1054,7 +1048,6 @@ END = 1
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Parameter_collection_index_Column_equal_Column(bool async)
     {
         await base.Parameter_collection_index_Column_equal_Column(async);
@@ -1071,7 +1064,6 @@ END = "p"."Int"
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Parameter_collection_index_Column_equal_constant(bool async)
     {
         await base.Parameter_collection_index_Column_equal_constant(async);
@@ -1429,7 +1421,6 @@ WHERE cardinality(ARRAY_CAT($__p_0, "p"."Ints")) = 2
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Parameter_collection_with_type_inference_for_JsonScalarExpression(bool async)
     {
         await base.Parameter_collection_with_type_inference_for_JsonScalarExpression(async);
@@ -1470,7 +1461,6 @@ WHERE (
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Column_collection_Intersect_inline_collection(bool async)
     {
         await base.Column_collection_Intersect_inline_collection(async);
@@ -1539,7 +1529,6 @@ WHERE (
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Column_collection_Where_Union(bool async)
     {
         await base.Column_collection_Where_Union(async);
@@ -1562,7 +1551,6 @@ WHERE (
 
     [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
-    [Trait("Category", "BlockedByPort")]
     public virtual async Task Parameter_collection_Concat_Column_collection_Concat_parameter(bool async)
     {
         var ints1 = new[] { 11 };
@@ -1616,7 +1604,6 @@ WHERE "p"."Ints" = ARRAY [1, 10]
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Column_collection_equality_inline_collection_with_parameters(bool async)
     {
         var (i, j) = (1, 10);
@@ -1761,7 +1748,6 @@ WHERE (
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Parameter_collection_in_subquery_Count_as_compiled_query(bool async)
     {
         await base.Parameter_collection_in_subquery_Count_as_compiled_query(async);
@@ -2141,7 +2127,6 @@ WHERE "p"."Int" IN (10, 999)
     }
 
     [ConditionalFact]
-    [Trait("Category", "BlockedByPort")]
     public virtual void Check_all_tests_overridden()
         => TestHelpers.AssertAllMethodsOverridden(GetType());
 

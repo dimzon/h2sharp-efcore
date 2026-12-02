@@ -12,7 +12,6 @@ using Xunit.Sdk;
 
 namespace H2Sharp.EntityFrameworkCore;
 
-[Trait("Category", "BlockedByPort")]
 public class JsonTypesH2Test : JsonTypesRelationalTestBase
 {
     #region Nested collections (unsupported)

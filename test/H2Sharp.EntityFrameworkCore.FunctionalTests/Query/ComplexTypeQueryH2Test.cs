@@ -212,7 +212,6 @@ WHERE "c"."ShippingAddress_AddressLine1" = "c"."BillingAddress_AddressLine1" AND
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Complex_type_equals_constant(bool async)
     {
         await base.Complex_type_equals_constant(async);
@@ -1001,7 +1000,6 @@ LIMIT $__p_0
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Same_entity_with_complex_type_projected_twice_with_pushdown_as_part_of_another_projection(bool async)
     {
         await base.Same_entity_with_complex_type_projected_twice_with_pushdown_as_part_of_another_projection(async);

@@ -715,19 +715,16 @@ WHERE "m"."ContactName" LIKE '%z%'
 
     [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
-    [Trait("Category", "BlockedByPort")]
     public override Task Bad_data_error_handling_null(bool async)
         => base.Bad_data_error_handling_null(async);
 
     [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
-    [Trait("Category", "BlockedByPort")]
     public override Task Bad_data_error_handling_null_no_tracking(bool async)
         => base.Bad_data_error_handling_null_no_tracking(async);
 
     [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
-    [Trait("Category", "BlockedByPort")]
     public override Task Bad_data_error_handling_null_projection(bool async)
         => base.Bad_data_error_handling_null_projection(async);
 

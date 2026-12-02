@@ -10,7 +10,6 @@ namespace H2Sharp.EntityFrameworkCore.Query;
 
 // ReSharper disable once UnusedMember.Global
 [RequiresPostgis]
-[Trait("Category", "BlockedByPort")]
 public class SpatialQueryH2GeographyTest
     : SpatialQueryRelationalTestBase<SpatialQueryH2GeographyTest.SpatialQueryH2GeographyFixture>
 {

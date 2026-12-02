@@ -29,7 +29,6 @@ ORDER BY "o"."Id" NULLS FIRST, "o0"."Id" NULLS FIRST, "o1"."Id" NULLS FIRST
     }
 
     // H2 writes bitwise operators as BITAND/BITNOT functions, not PG's infix syntax.
-    [Trait("Category", "BlockedByPort")]
     public override async Task Complex_predicate_with_bitwise_and_modulo_and_negation()
     {
         await base.Complex_predicate_with_bitwise_and_modulo_and_negation();
@@ -46,7 +45,6 @@ ORDER BY "o"."Id" NULLS FIRST, "o0"."Id" NULLS FIRST, "o1"."Id" NULLS FIRST, "o2
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Complex_predicate_with_bitwise_and_arithmetic_operations()
     {
         await base.Complex_predicate_with_bitwise_and_arithmetic_operations();
@@ -79,7 +77,6 @@ ORDER BY "o"."Id" NULLS FIRST, "o0"."Id" NULLS FIRST, "o1"."Id" NULLS FIRST, "o2
 """);
     }
 
-    [Trait("Category", "BlockedByPort")]
     public override async Task Projection_with_not_and_negation_on_integer()
     {
         await base.Projection_with_not_and_negation_on_integer();
@@ -144,7 +141,6 @@ WHERE "o"."Value" NOT LIKE 'A%' OR "o"."Value" IS NULL
     }
 
     // The JSON scalar needs a MemoryStream coercion the provider does not have yet.
-    [Trait("Category", "BlockedByPort")]
     public override async Task Concat_and_json_scalar(bool async)
     {
         await base.Concat_and_json_scalar(async);
