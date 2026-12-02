@@ -1898,3 +1898,31 @@ enum-колонке уходит как `{ 'Sad' }`, а не как `0x01`.
 `CAST(..., AS "test"."mapped_enum")` вместо `::test.mapped_enum`, `DbType = String` у
 массива enum-меток. Итог: **21/21**. Полный functional — **22109 passed / 0 failed /
 167 skipped** на `net9.0` и `net10.0`.
+
+### `NorthwindFunctionsQueryH2Test` включён (2 декабря 2026)
+
+Класс и его bases сняты из `IgnoredTestBases`; 405 passed / 1 skipped / 0 failed.
+Из форка удалены три PG-only теста (`GroupBy_JsonbAgg`, `GroupBy_JsonbObjectAgg`,
+`GroupBy_JsonbObjectAgg_as_Dictionary`): у H2 нет типа JSONB и соответствующих
+`DbFunctions`; те же формы для H2 `JSON_ARRAYAGG`/`JSON_OBJECTAGG` уже покрыты
+`GroupBy_JsonAgg` и `GroupBy_JsonObjectAgg_as_Dictionary`.
+
+Семантические отличия H2, закреплённые тестами:
+
+* `JSON_ARRAYAGG` не включает NULL (проверено на эталонном jar: `[null, a, b]` для
+  `ARRAY_AGG`, `["a","b"]` для `JSON_ARRAYAGG`), поэтому ожидание `GroupBy_JsonAgg`
+  сокращено до пяти непустых fax-номеров.
+* `JSON_OBJECTAGG` не принимает `ORDER BY` внутри агрегата — эталон отвечает syntax
+  error. `GroupBy_JsonObjectAgg` пропущен с этой причиной; неупорядоченная форма
+  проверяется соседним тестом.
+* `String.Contains(..., StringComparison.Ordinal/OrdinalIgnoreCase)` эталон переводит
+  (relational base ожидал отказа), поэтому оба теста переопределены как обычные
+  `AssertQuery`.
+
+SQL-базлайны переписаны на фактический H2: quoted-алиасы, `LISTAGG` (включая
+`WITHIN GROUP`/`FILTER`), `RANDOM_UUID()`, regex-флаги внутри шаблона (`(?s)`, `(?m)`,
+`(?x)`), `U&'...'` для набора whitespace и `CAST(... AS double precision)` в
+статистических агрегатах.
+
+Полный functional с классом — **22514 passed / 0 failed / 168 skipped** на `net9.0`
+и `net10.0`.

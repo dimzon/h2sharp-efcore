@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore.TestModels.Northwind;
 using H2Sharp.EntityFrameworkCore.TestUtilities;
@@ -25,9 +24,9 @@ public class NorthwindFunctionsQueryH2Test : NorthwindFunctionsQueryRelationalTe
 
         AssertSql(
             """
-SELECT c."CustomerID", c."Address", c."City", c."CompanyName", c."ContactName", c."ContactTitle", c."Country", c."Fax", c."Phone", c."PostalCode", c."Region"
-FROM "Customers" AS c
-WHERE c."Region" IS NULL OR btrim(c."Region", E' \t\n\r') = ''
+SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
+FROM "Customers" "c"
+WHERE "c"."Region" IS NULL OR btrim("c"."Region", U&' \0009\000a\000b\000c\000d\0085\00a0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200a\2028\2029\202f\205f\3000') = ''
 """);
     }
 
@@ -47,6 +46,18 @@ WHERE c."Region" IS NULL OR btrim(c."Region", E' \t\n\r') = ''
     public override Task Convert_ToString(bool async)
         => AssertTranslationFailed(() => base.Convert_ToString(async));
 
+    // The relational base expects providers to refuse StringComparison; H2 translates both
+    // forms and answers the same rows as the CLR comparison, so the tests run as queries.
+    public override Task String_Contains_with_StringComparison_Ordinal(bool async)
+        => AssertQuery(
+            async,
+            ss => ss.Set<Customer>().Where(c => c.ContactName.Contains("M", StringComparison.Ordinal)));
+
+    public override Task String_Contains_with_StringComparison_OrdinalIgnoreCase(bool async)
+        => AssertQuery(
+            async,
+            ss => ss.Set<Customer>().Where(c => c.ContactName.Contains("M", StringComparison.OrdinalIgnoreCase)));
+
     [ConditionalTheory]
     [MemberData(nameof(IsAsyncData))]
     public override async Task String_Join_non_aggregate(bool async)
@@ -57,9 +68,9 @@ WHERE c."Region" IS NULL OR btrim(c."Region", E' \t\n\r') = ''
             """
 $__foo_0='foo'
 
-SELECT c."CustomerID", c."Address", c."City", c."CompanyName", c."ContactName", c."ContactTitle", c."Country", c."Fax", c."Phone", c."PostalCode", c."Region"
-FROM "Customers" AS c
-WHERE concat_ws('|', c."CompanyName", $__foo_0, '', 'bar') = 'Around the Horn|foo||bar'
+SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
+FROM "Customers" "c"
+WHERE concat_ws('|', "c"."CompanyName", $__foo_0, '', 'bar') = 'Around the Horn|foo||bar'
 """);
     }
 
@@ -107,9 +118,9 @@ WHERE concat_ws('|', c."CompanyName", $__foo_0, '', 'bar') = 'Around the Horn|fo
 
         AssertSql(
             """
-SELECT c."CustomerID", c."Address", c."City", c."CompanyName", c."ContactName", c."ContactTitle", c."Country", c."Fax", c."Phone", c."PostalCode", c."Region"
-FROM "Customers" AS c
-WHERE c."CompanyName" ~ '(?p)^A'
+SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
+FROM "Customers" "c"
+WHERE "c"."CompanyName" ~ '^A'
 """);
     }
 
@@ -124,9 +135,9 @@ WHERE c."CompanyName" ~ '(?p)^A'
 
         AssertSql(
             """
-SELECT c."CustomerID", c."Address", c."City", c."CompanyName", c."ContactName", c."ContactTitle", c."Country", c."Fax", c."Phone", c."PostalCode", c."Region"
-FROM "Customers" AS c
-WHERE c."CompanyName" ~ '(?p)^A'';foo'
+SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
+FROM "Customers" "c"
+WHERE "c"."CompanyName" ~ '^A'';foo'
 """);
     }
 
@@ -144,9 +155,9 @@ WHERE c."CompanyName" ~ '(?p)^A'';foo'
             """
 $__pattern_0='^A'
 
-SELECT c."CustomerID", c."Address", c."City", c."CompanyName", c."ContactName", c."ContactTitle", c."Country", c."Fax", c."Phone", c."PostalCode", c."Region"
-FROM "Customers" AS c
-WHERE c."CompanyName" ~ ('(?p)' || $__pattern_0)
+SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
+FROM "Customers" "c"
+WHERE "c"."CompanyName" ~ ($__pattern_0)
 """);
     }
 
@@ -160,9 +171,9 @@ WHERE c."CompanyName" ~ ('(?p)' || $__pattern_0)
 
         AssertSql(
             """
-SELECT c."CustomerID", c."Address", c."City", c."CompanyName", c."ContactName", c."ContactTitle", c."Country", c."Fax", c."Phone", c."PostalCode", c."Region"
-FROM "Customers" AS c
-WHERE c."CompanyName" !~ '(?p)^A'
+SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
+FROM "Customers" "c"
+WHERE "c"."CompanyName" !~ '^A'
 """);
     }
 
@@ -176,9 +187,9 @@ WHERE c."CompanyName" !~ '(?p)^A'
 
         AssertSql(
             """
-SELECT c."CustomerID", c."Address", c."City", c."CompanyName", c."ContactName", c."ContactTitle", c."Country", c."Fax", c."Phone", c."PostalCode", c."Region"
-FROM "Customers" AS c
-WHERE c."CompanyName" ~ '(?p)^A'
+SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
+FROM "Customers" "c"
+WHERE "c"."CompanyName" ~ '^A'
 """);
     }
 
@@ -192,9 +203,9 @@ WHERE c."CompanyName" ~ '(?p)^A'
 
         AssertSql(
             """
-SELECT c."CustomerID", c."Address", c."City", c."CompanyName", c."ContactName", c."ContactTitle", c."Country", c."Fax", c."Phone", c."PostalCode", c."Region"
-FROM "Customers" AS c
-WHERE c."CompanyName" ~* '(?p)^a'
+SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
+FROM "Customers" "c"
+WHERE "c"."CompanyName" ~* '^a'
 """);
     }
 
@@ -208,9 +219,9 @@ WHERE c."CompanyName" ~* '(?p)^a'
 
         AssertSql(
             """
-SELECT c."CustomerID", c."Address", c."City", c."CompanyName", c."ContactName", c."ContactTitle", c."Country", c."Fax", c."Phone", c."PostalCode", c."Region"
-FROM "Customers" AS c
-WHERE c."CompanyName" !~* '(?p)^a'
+SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
+FROM "Customers" "c"
+WHERE "c"."CompanyName" !~* '^a'
 """);
     }
 
@@ -224,9 +235,9 @@ WHERE c."CompanyName" !~* '(?p)^a'
 
         AssertSql(
             """
-SELECT c."CustomerID", c."Address", c."City", c."CompanyName", c."ContactName", c."ContactTitle", c."Country", c."Fax", c."Phone", c."PostalCode", c."Region"
-FROM "Customers" AS c
-WHERE c."CompanyName" ~ '(?n)^A'
+SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
+FROM "Customers" "c"
+WHERE "c"."CompanyName" ~ '(?m)^A'
 """);
     }
 
@@ -240,9 +251,9 @@ WHERE c."CompanyName" ~ '(?n)^A'
 
         AssertSql(
             """
-SELECT c."CustomerID", c."Address", c."City", c."CompanyName", c."ContactName", c."ContactTitle", c."Country", c."Fax", c."Phone", c."PostalCode", c."Region"
-FROM "Customers" AS c
-WHERE c."CompanyName" ~ '^A'
+SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
+FROM "Customers" "c"
+WHERE "c"."CompanyName" ~ '(?s)^A'
 """);
     }
 
@@ -256,9 +267,9 @@ WHERE c."CompanyName" ~ '^A'
 
         AssertSql(
             """
-SELECT c."CustomerID", c."Address", c."City", c."CompanyName", c."ContactName", c."ContactTitle", c."Country", c."Fax", c."Phone", c."PostalCode", c."Region"
-FROM "Customers" AS c
-WHERE c."CompanyName" ~* '^a'
+SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
+FROM "Customers" "c"
+WHERE "c"."CompanyName" ~* '(?s)^a'
 """);
     }
 
@@ -272,9 +283,9 @@ WHERE c."CompanyName" ~* '^a'
 
         AssertSql(
             """
-SELECT c."CustomerID", c."Address", c."City", c."CompanyName", c."ContactName", c."ContactTitle", c."Country", c."Fax", c."Phone", c."PostalCode", c."Region"
-FROM "Customers" AS c
-WHERE c."CompanyName" ~ '(?px)^ A'
+SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
+FROM "Customers" "c"
+WHERE "c"."CompanyName" ~ '(?x)^ A'
 """);
     }
 
@@ -288,19 +299,15 @@ WHERE c."CompanyName" ~ '(?px)^ A'
 
     #region Guid
 
-    private static string UuidGenerationFunction { get; } = TestEnvironment.PostgresVersion.AtLeast(13)
-        ? "gen_random_uuid"
-        : "uuid_generate_v4";
-
     public override async Task Where_guid_newguid(bool async)
     {
         await base.Where_guid_newguid(async);
 
         AssertSql(
-            $"""
-SELECT c."CustomerID", c."Address", c."City", c."CompanyName", c."ContactName", c."ContactTitle", c."Country", c."Fax", c."Phone", c."PostalCode", c."Region"
-FROM "Customers" AS c
-WHERE {UuidGenerationFunction}() <> '00000000-0000-0000-0000-000000000000'
+            """
+SELECT "c"."CustomerID", "c"."Address", "c"."City", "c"."CompanyName", "c"."ContactName", "c"."ContactTitle", "c"."Country", "c"."Fax", "c"."Phone", "c"."PostalCode", "c"."Region"
+FROM "Customers" "c"
+WHERE RANDOM_UUID() <> '00000000-0000-0000-0000-000000000000'
 """);
     }
 
@@ -313,10 +320,10 @@ WHERE {UuidGenerationFunction}() <> '00000000-0000-0000-0000-000000000000'
             ods => ods.Set<OrderDetail>().OrderBy(od => Guid.NewGuid()).Select(x => x));
 
         AssertSql(
-            $"""
-SELECT o."OrderID", o."ProductID", o."Discount", o."Quantity", o."UnitPrice"
-FROM "Order Details" AS o
-ORDER BY {UuidGenerationFunction}() NULLS FIRST
+            """
+SELECT "o"."OrderID", "o"."ProductID", "o"."Discount", "o"."Quantity", "o"."UnitPrice"
+FROM "Order Details" "o"
+ORDER BY RANDOM_UUID() NULLS FIRST
 """);
     }
 
@@ -406,9 +413,9 @@ ORDER BY {UuidGenerationFunction}() NULLS FIRST
 
         AssertSql(
             """
-SELECT c."City", COALESCE(string_agg(c."CustomerID", '|'), '') AS "Customers"
-FROM "Customers" AS c
-GROUP BY c."City"
+SELECT "c"."City", COALESCE(LISTAGG("c"."CustomerID", '|'), '') AS "Customers"
+FROM "Customers" "c"
+GROUP BY "c"."City"
 """);
     }
 
@@ -418,9 +425,9 @@ GROUP BY c."City"
 
         AssertSql(
             """
-SELECT c."City", COALESCE(string_agg(COALESCE(c."Region", ''), '|'), '') AS "Regions"
-FROM "Customers" AS c
-GROUP BY c."City"
+SELECT "c"."City", COALESCE(LISTAGG(COALESCE("c"."Region", ''), '|'), '') AS "Regions"
+FROM "Customers" "c"
+GROUP BY "c"."City"
 """);
     }
 
@@ -430,9 +437,9 @@ GROUP BY c."City"
 
         AssertSql(
             """
-SELECT c."City", COALESCE(string_agg(c."CustomerID", '|') FILTER (WHERE length(c."ContactName")::int > 10), '') AS "Customers"
-FROM "Customers" AS c
-GROUP BY c."City"
+SELECT "c"."City", COALESCE(LISTAGG("c"."CustomerID", '|') FILTER (WHERE CAST(length("c"."ContactName") AS integer) > 10), '') AS "Customers"
+FROM "Customers" "c"
+GROUP BY "c"."City"
 """);
     }
 
@@ -442,9 +449,9 @@ GROUP BY c."City"
 
         AssertSql(
             """
-SELECT c."City", COALESCE(string_agg(c."CustomerID", '|' ORDER BY c."CustomerID" DESC NULLS LAST), '') AS "Customers"
-FROM "Customers" AS c
-GROUP BY c."City"
+SELECT "c"."City", COALESCE(LISTAGG("c"."CustomerID", '|') WITHIN GROUP (ORDER BY "c"."CustomerID" DESC NULLS LAST), '') AS "Customers"
+FROM "Customers" "c"
+GROUP BY "c"."City"
 """);
     }
 
@@ -454,9 +461,9 @@ GROUP BY c."City"
 
         AssertSql(
             """
-SELECT c."City", COALESCE(string_agg(c."CustomerID", ''), '') AS "Customers"
-FROM "Customers" AS c
-GROUP BY c."City"
+SELECT "c"."City", COALESCE(LISTAGG("c"."CustomerID", ''), '') AS "Customers"
+FROM "Customers" "c"
+GROUP BY "c"."City"
 """);
     }
 
@@ -486,9 +493,9 @@ GROUP BY c."City"
 
         AssertSql(
             """
-SELECT c."City", array_agg(c."Fax" ORDER BY c."Fax" NULLS FIRST) AS "FaxNumbers"
-FROM "Customers" AS c
-GROUP BY c."City"
+SELECT "c"."City", ARRAY_AGG("c"."Fax" ORDER BY "c"."Fax" NULLS FIRST) AS "FaxNumbers"
+FROM "Customers" "c"
+GROUP BY "c"."City"
 """);
     }
 
@@ -507,9 +514,10 @@ GROUP BY c."City"
             : query.ToList();
 
         var london = results.Single(x => x.City == "London");
+
+        // The reference JSON_ARRAYAGG omits NULL inputs, unlike PostgreSQL's json_agg.
         Assert.Collection(
             london.FaxNumbers,
-            Assert.Null,
             f => Assert.Equal("(171) 555-2530", f),
             f => Assert.Equal("(171) 555-3373", f),
             f => Assert.Equal("(171) 555-5646", f),
@@ -518,41 +526,9 @@ GROUP BY c."City"
 
         AssertSql(
             """
-SELECT c."City", json_agg(c."Fax" ORDER BY c."Fax" NULLS FIRST) AS "FaxNumbers"
-FROM "Customers" AS c
-GROUP BY c."City"
-""");
-    }
-
-    [ConditionalTheory]
-    [MemberData(nameof(IsAsyncData))]
-    public virtual async Task GroupBy_JsonbAgg(bool async)
-    {
-        await using var ctx = CreateContext();
-
-        var query = ctx.Set<Customer>()
-            .GroupBy(c => c.City)
-            .Select(g => new { City = g.Key, FaxNumbers = EF.Functions.JsonbAgg(g.Select(c => c.Fax).OrderBy(id => id)) });
-
-        var results = async
-            ? await query.ToListAsync()
-            : query.ToList();
-
-        var london = results.Single(x => x.City == "London");
-        Assert.Collection(
-            london.FaxNumbers,
-            Assert.Null,
-            f => Assert.Equal("(171) 555-2530", f),
-            f => Assert.Equal("(171) 555-3373", f),
-            f => Assert.Equal("(171) 555-5646", f),
-            f => Assert.Equal("(171) 555-6750", f),
-            f => Assert.Equal("(171) 555-9199", f));
-
-        AssertSql(
-            """
-SELECT c."City", jsonb_agg(c."Fax" ORDER BY c."Fax" NULLS FIRST) AS "FaxNumbers"
-FROM "Customers" AS c
-GROUP BY c."City"
+SELECT "c"."City", JSON_ARRAYAGG("c"."Fax" ORDER BY "c"."Fax" NULLS FIRST) AS "FaxNumbers"
+FROM "Customers" "c"
+GROUP BY "c"."City"
 """);
     }
 
@@ -560,7 +536,9 @@ GROUP BY c."City"
 
     #region JsonObjectAgg
 
-    [ConditionalTheory]
+    // The reference JSON_OBJECTAGG has no place for an ORDER BY inside the aggregate; the
+    // engine names that in its error. The dictionary test below covers the unordered form.
+    [ConditionalTheory(Skip = "H2 2.5 has no ORDER BY inside JSON_OBJECTAGG")]
     [MemberData(nameof(IsAsyncData))]
     public virtual async Task GroupBy_JsonObjectAgg(bool async)
     {
@@ -632,94 +610,9 @@ GROUP BY c."City"
 
         AssertSql(
             """
-SELECT c."City", json_object_agg(c."CompanyName", c."ContactName") AS "Companies"
-FROM "Customers" AS c
-GROUP BY c."City"
-""");
-    }
-
-    [ConditionalTheory]
-    [MemberData(nameof(IsAsyncData))]
-    public virtual async Task GroupBy_JsonbObjectAgg(bool async)
-    {
-        await using var ctx = CreateContext();
-
-        // Note that unlike with json, jsonb doesn't guarantee ordering; so we parse the JSON string client-side.
-        var query = ctx.Set<Customer>()
-            .GroupBy(c => c.City)
-            .Select(
-                g => new
-                {
-                    City = g.Key,
-                    Companies = EF.Functions.JsonbObjectAgg(g.Select(c => ValueTuple.Create(c.CompanyName, c.ContactName)))
-                });
-
-        var results = async
-            ? await query.ToListAsync()
-            : query.ToList();
-
-        var london = results.Single(r => r.City == "London");
-        var companiesDictionary = JsonSerializer.Deserialize<Dictionary<string, string>>(london.Companies);
-
-        Assert.Equal(
-            new Dictionary<string, string>
-            {
-                ["Around the Horn"] = "Thomas Hardy",
-                ["B's Beverages"] = "Victoria Ashworth",
-                ["Consolidated Holdings"] = "Elizabeth Brown",
-                ["Eastern Connection"] = "Ann Devon",
-                ["North/South"] = "Simon Crowther",
-                ["Seven Seas Imports"] = "Hari Kumar"
-            },
-            companiesDictionary);
-
-        AssertSql(
-            """
-SELECT c."City", jsonb_object_agg(c."CompanyName", c."ContactName") AS "Companies"
-FROM "Customers" AS c
-GROUP BY c."City"
-""");
-    }
-
-    [ConditionalTheory]
-    [MemberData(nameof(IsAsyncData))]
-    public virtual async Task GroupBy_JsonbObjectAgg_as_Dictionary(bool async)
-    {
-        await using var ctx = CreateContext();
-
-        var query = ctx.Set<Customer>()
-            .GroupBy(c => c.City)
-            .Select(
-                g => new
-                {
-                    City = g.Key,
-                    Companies = EF.Functions.JsonbObjectAgg<string, string, Dictionary<string, string>>(
-                        g.Select(c => ValueTuple.Create(c.CompanyName, c.ContactName)))
-                });
-
-        var results = async
-            ? await query.ToListAsync()
-            : query.ToList();
-
-        var london = results.Single(r => r.City == "London");
-
-        Assert.Equal(
-            new Dictionary<string, string>
-            {
-                ["Around the Horn"] = "Thomas Hardy",
-                ["B's Beverages"] = "Victoria Ashworth",
-                ["Consolidated Holdings"] = "Elizabeth Brown",
-                ["Eastern Connection"] = "Ann Devon",
-                ["North/South"] = "Simon Crowther",
-                ["Seven Seas Imports"] = "Hari Kumar"
-            },
-            london.Companies);
-
-        AssertSql(
-            """
-SELECT c."City", jsonb_object_agg(c."CompanyName", c."ContactName") AS "Companies"
-FROM "Customers" AS c
-GROUP BY c."City"
+SELECT "c"."City", JSON_OBJECTAGG("c"."CompanyName" VALUE "c"."ContactName") AS "Companies"
+FROM "Customers" "c"
+GROUP BY "c"."City"
 """);
     }
 
@@ -753,9 +646,9 @@ GROUP BY c."City"
 
         AssertSql(
             """
-SELECT o."ProductID", stddev_samp(o."UnitPrice") AS "SampleStandardDeviation", stddev_pop(o."UnitPrice") AS "PopulationStandardDeviation"
-FROM "Order Details" AS o
-GROUP BY o."ProductID"
+SELECT "o"."ProductID", stddev_samp("o"."UnitPrice") AS "SampleStandardDeviation", stddev_pop("o"."UnitPrice") AS "PopulationStandardDeviation"
+FROM "Order Details" "o"
+GROUP BY "o"."ProductID"
 """);
     }
 
@@ -785,9 +678,9 @@ GROUP BY o."ProductID"
 
         AssertSql(
             """
-SELECT o."ProductID", var_samp(o."UnitPrice") AS "SampleStandardDeviation", var_pop(o."UnitPrice") AS "PopulationStandardDeviation"
-FROM "Order Details" AS o
-GROUP BY o."ProductID"
+SELECT "o"."ProductID", var_samp("o"."UnitPrice") AS "SampleStandardDeviation", var_pop("o"."UnitPrice") AS "PopulationStandardDeviation"
+FROM "Order Details" "o"
+GROUP BY "o"."ProductID"
 """);
     }
 
@@ -837,9 +730,9 @@ GROUP BY o."ProductID"
 
         AssertSql(
             """
-SELECT o."ProductID", corr(o."Quantity"::double precision, o."Discount"::double precision) AS "Correlation", covar_pop(o."Quantity"::double precision, o."Discount"::double precision) AS "CovariancePopulation", covar_samp(o."Quantity"::double precision, o."Discount"::double precision) AS "CovarianceSample", regr_avgx(o."Quantity"::double precision, o."Discount"::double precision) AS "RegrAverageX", regr_avgy(o."Quantity"::double precision, o."Discount"::double precision) AS "RegrAverageY", regr_count(o."Quantity"::double precision, o."Discount"::double precision) AS "RegrCount", regr_intercept(o."Quantity"::double precision, o."Discount"::double precision) AS "RegrIntercept", regr_r2(o."Quantity"::double precision, o."Discount"::double precision) AS "RegrR2", regr_slope(o."Quantity"::double precision, o."Discount"::double precision) AS "RegrSlope", regr_sxx(o."Quantity"::double precision, o."Discount"::double precision) AS "RegrSXX", regr_sxy(o."Quantity"::double precision, o."Discount"::double precision) AS "RegrSXY"
-FROM "Order Details" AS o
-GROUP BY o."ProductID"
+SELECT "o"."ProductID", corr(CAST("o"."Quantity" AS double precision), CAST("o"."Discount" AS double precision)) AS "Correlation", covar_pop(CAST("o"."Quantity" AS double precision), CAST("o"."Discount" AS double precision)) AS "CovariancePopulation", covar_samp(CAST("o"."Quantity" AS double precision), CAST("o"."Discount" AS double precision)) AS "CovarianceSample", regr_avgx(CAST("o"."Quantity" AS double precision), CAST("o"."Discount" AS double precision)) AS "RegrAverageX", regr_avgy(CAST("o"."Quantity" AS double precision), CAST("o"."Discount" AS double precision)) AS "RegrAverageY", regr_count(CAST("o"."Quantity" AS double precision), CAST("o"."Discount" AS double precision)) AS "RegrCount", regr_intercept(CAST("o"."Quantity" AS double precision), CAST("o"."Discount" AS double precision)) AS "RegrIntercept", regr_r2(CAST("o"."Quantity" AS double precision), CAST("o"."Discount" AS double precision)) AS "RegrR2", regr_slope(CAST("o"."Quantity" AS double precision), CAST("o"."Discount" AS double precision)) AS "RegrSlope", regr_sxx(CAST("o"."Quantity" AS double precision), CAST("o"."Discount" AS double precision)) AS "RegrSXX", regr_sxy(CAST("o"."Quantity" AS double precision), CAST("o"."Discount" AS double precision)) AS "RegrSXY"
+FROM "Order Details" "o"
+GROUP BY "o"."ProductID"
 """);
     }
 
