@@ -16,6 +16,16 @@ public class NorthwindWhereQueryH2Test : NorthwindWhereQueryRelationalTestBase<N
 
     #region Date and time
 
+    [ConditionalTheory]
+    [MemberData(nameof(IsAsyncData))]
+    public Task Datetime_subtraction_uses_typed_timestamps(bool async)
+    {
+        var date = new DateTime(1997, 1, 1);
+        return AssertQuery(
+            async,
+            ss => ss.Set<Order>().Where(o => o.OrderDate.HasValue && (o.OrderDate.Value - date).TotalDays > 365));
+    }
+
     public override Task Where_datetime_now(bool async)
         => Task.CompletedTask; // See TimestampQueryTest
 

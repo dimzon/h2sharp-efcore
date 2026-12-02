@@ -372,6 +372,30 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
                 VisitExistsOperand(binary.Right);
                 return binary;
 
+            case ExpressionType.Subtract
+                when binary.Left.Type.UnwrapNullableType() == typeof(DateTime)
+                && binary.Right.Type.UnwrapNullableType() == typeof(DateTime):
+                // H2 needs both operands of TIMESTAMP subtraction to be timestamps. EF writes
+                // the DateTime constant/parameter without a CAST, and the engine then reads it
+                // as UNKNOWN and refuses "TIMESTAMP - UNKNOWN".
+                {
+                    if (binary.Left.TypeMapping is not null
+                        && binary.Right.TypeMapping is not null
+                        && binary.Left is not SqlParameterExpression
+                        && binary.Right is not SqlParameterExpression)
+                    {
+                        return base.VisitSqlBinary(binary);
+                    }
+
+                    string timestampStoreType = binary.Left.TypeMapping?.StoreType ?? "timestamp";
+                    Sql.Append("CAST(");
+                    Visit(binary.Left);
+                    Sql.Append(" AS ").Append(timestampStoreType).Append(") - CAST(");
+                    Visit(binary.Right);
+                    Sql.Append(" AS ").Append(timestampStoreType).Append(")");
+                    return binary;
+                }
+
             case ExpressionType.ArrayIndex:
                 return VisitArrayIndex(binary);
 
