@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore.Storage.Json;
 using NetTopologySuite.IO;
@@ -25,7 +26,41 @@ public sealed class H2JsonGeometryWktReaderWriter : JsonValueReaderWriter<Geomet
 
     /// <inheritdoc />
     public override Geometry FromJsonTyped(ref Utf8JsonReaderManager manager, object? existingObject = null)
-        => WktReader.Read(manager.CurrentReader.GetString());
+    {
+        string text = manager.CurrentReader.GetString()!;
+
+        // The writer prefixes the WKT with the PostgreSQL-style SRID marker. NetTopologySuite's
+        // WKTReader does not consume it, so strip it here and apply it to the geometry instead
+        // of letting it corrupt the first coordinate.
+        int srid = 0;
+        bool hasSrid = text.StartsWith("SRID=", StringComparison.Ordinal);
+        if (hasSrid)
+        {
+            int semicolon = text.IndexOf(';');
+            if (semicolon > "SRID=".Length
+                && int.TryParse(
+                    text.AsSpan("SRID=".Length, semicolon - "SRID=".Length),
+                    NumberStyles.Integer,
+                    CultureInfo.InvariantCulture,
+                    out int parsed))
+            {
+                srid = parsed;
+                text = text[(semicolon + 1)..];
+            }
+            else
+            {
+                hasSrid = false;
+            }
+        }
+
+        Geometry geometry = WktReader.Read(text);
+        if (hasSrid)
+        {
+            geometry.SRID = srid;
+        }
+
+        return geometry;
+    }
 
     /// <inheritdoc />
     public override void ToJsonTyped(Utf8JsonWriter writer, Geometry value)
