@@ -1222,7 +1222,7 @@ FROM "JsonEntitiesBasic" "j"
 WHERE (
     SELECT CAST(count(*) AS integer)
     FROM LATERAL (
-        SELECT DISTINCT "o"."value" AS "c", "j"."Id", "o"."key", CAST(____ef_json_extract("o"."value", 'Date') AS timestamp without time zone) AS "Date", CAST(____ef_json_extract("o"."value", 'Enum') AS integer) AS "Enum", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Enums')) ORDER BY "ordinality")) AS "Enums", CAST(____ef_json_extract("o"."value", 'Fraction') AS numeric(18,2)) AS "Fraction", CAST(____ef_json_extract("o"."value", 'Id') AS integer) AS "Id0", CAST(____ef_json_extract("o"."value", 'NullableEnum') AS integer) AS "NullableEnum", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'NullableEnums')) ORDER BY "ordinality")) AS "NullableEnums", ____ef_json_query("o"."value", 'OwnedCollectionLeaf') AS "OwnedCollectionLeaf", ____ef_json_query("o"."value", 'OwnedReferenceLeaf') AS "OwnedReferenceLeaf"
+        SELECT DISTINCT "o"."value" AS "c", "j"."Id", "o"."key", CAST(____ef_json_extract("o"."value", 'Date') AS timestamp without time zone) AS "Date", CAST(____ef_json_extract("o"."value", 'Enum') AS integer) AS "Enum", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Enums')) ORDER BY "ordinality")) AS "Enums", CAST(____ef_json_extract("o"."value", 'Fraction') AS numeric(18,2)) AS "Fraction", CAST(____ef_json_extract("o"."value", 'Id') AS integer) AS "Id0", CAST(____ef_json_extract("o"."value", 'NullableEnum') AS integer) AS "NullableEnum", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'NullableEnums')) ORDER BY "ordinality")) AS "NullableEnums", CAST(____ef_json_extract("o"."value", 'OwnedCollectionLeaf') AS json) AS "OwnedCollectionLeaf", CAST(____ef_json_extract("o"."value", 'OwnedReferenceLeaf') AS json) AS "OwnedReferenceLeaf"
         FROM LATERAL ____ef_json_each("j"."OwnedReferenceRoot", '$.OwnedCollectionBranch') AS "o"(
             "key",
             "value"
@@ -1384,7 +1384,7 @@ ORDER BY "j"."Id" NULLS FIRST, "s"."key" NULLS FIRST, "s"."key0" NULLS FIRST
 SELECT "j"."Id", "s"."key", "s"."c", "s"."c0", "s"."c1", "s"."c2", "s"."c3", "s"."Id", "s"."c4", "s"."key0"
 FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT "o"."key", CAST(____ef_json_extract("o0"."value", 'Date') AS timestamp without time zone) AS "c", CAST(____ef_json_extract("o0"."value", 'Enum') AS integer) AS "c0", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o0"."value", 'Enums')) ORDER BY "ordinality")) AS "c1", CAST(____ef_json_extract("o0"."value", 'Fraction') AS numeric(18,2)) AS "c2", ____ef_json_query("o0"."value", 'OwnedReferenceLeaf') AS "c3", "j"."Id", ____ef_json_query("o0"."value", 'OwnedCollectionLeaf') AS "c4", "o0"."key" AS "key0"
+    SELECT "o"."key", CAST(____ef_json_extract("o0"."value", 'Date') AS timestamp without time zone) AS "c", CAST(____ef_json_extract("o0"."value", 'Enum') AS integer) AS "c0", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o0"."value", 'Enums')) ORDER BY "ordinality")) AS "c1", CAST(____ef_json_extract("o0"."value", 'Fraction') AS numeric(18,2)) AS "c2", CAST(____ef_json_extract("o0"."value", 'OwnedReferenceLeaf') AS json) AS "c3", "j"."Id", CAST(____ef_json_extract("o0"."value", 'OwnedCollectionLeaf') AS json) AS "c4", "o0"."key" AS "key0"
     FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
         "key",
         "value"
@@ -1428,7 +1428,7 @@ ORDER BY "j"."Id" NULLS FIRST, "o0"."c0" NULLS FIRST
 SELECT "j"."Id", "o0"."c", "o0"."c0", "o0"."c1", "o0"."c2", "o0"."c3", "o0"."Id", "o0"."c4", "o0"."key"
 FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT ____ef_json_extract("o"."value", 'Name') AS "c", (ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Names')) ORDER BY "ordinality")) AS "c0", CAST(____ef_json_extract("o"."value", 'Number') AS integer) AS "c1", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Numbers')) ORDER BY "ordinality")) AS "c2", ____ef_json_query("o"."value", 'OwnedCollectionBranch') AS "c3", "j"."Id", ____ef_json_query("o"."value", 'OwnedReferenceBranch') AS "c4", "o"."key"
+    SELECT ____ef_json_extract("o"."value", 'Name') AS "c", (ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Names')) ORDER BY "ordinality")) AS "c0", CAST(____ef_json_extract("o"."value", 'Number') AS integer) AS "c1", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Numbers')) ORDER BY "ordinality")) AS "c2", CAST(____ef_json_extract("o"."value", 'OwnedCollectionBranch') AS json) AS "c3", "j"."Id", CAST(____ef_json_extract("o"."value", 'OwnedReferenceBranch') AS json) AS "c4", "o"."key"
     FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
         "key",
         "value"
@@ -1449,7 +1449,7 @@ ORDER BY "j"."Id" NULLS FIRST, "o0"."c" NULLS FIRST
 SELECT "j"."Id", "o0"."c", "o0"."Id", "o0"."key"
 FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT ____ef_json_query("o"."value", 'OwnedReferenceBranch') AS "c", "j"."Id", "o"."key", ____ef_json_extract("o"."value", 'Name') AS "c0"
+    SELECT CAST(____ef_json_extract("o"."value", 'OwnedReferenceBranch') AS json) AS "c", "j"."Id", "o"."key", ____ef_json_extract("o"."value", 'Name') AS "c0"
     FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
         "key",
         "value"
@@ -1470,7 +1470,7 @@ ORDER BY "j"."Id" NULLS FIRST, "o0"."c0" NULLS FIRST
 SELECT "j"."Id", "o0"."c", "o0"."Id", "o0"."key"
 FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT DISTINCT "o"."value" AS "c", "j"."Id", "o"."key", CAST(____ef_json_extract("o"."value", 'Id') AS integer) AS "Id0", ____ef_json_extract("o"."value", 'Name') AS "Name", (ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Names')) ORDER BY "ordinality")) AS "Names", CAST(____ef_json_extract("o"."value", 'Number') AS integer) AS "Number", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Numbers')) ORDER BY "ordinality")) AS "Numbers", ____ef_json_query("o"."value", 'OwnedCollectionBranch') AS "OwnedCollectionBranch", ____ef_json_query("o"."value", 'OwnedReferenceBranch') AS "OwnedReferenceBranch"
+    SELECT DISTINCT "o"."value" AS "c", "j"."Id", "o"."key", CAST(____ef_json_extract("o"."value", 'Id') AS integer) AS "Id0", ____ef_json_extract("o"."value", 'Name') AS "Name", (ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Names')) ORDER BY "ordinality")) AS "Names", CAST(____ef_json_extract("o"."value", 'Number') AS integer) AS "Number", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Numbers')) ORDER BY "ordinality")) AS "Numbers", CAST(____ef_json_extract("o"."value", 'OwnedCollectionBranch') AS json) AS "OwnedCollectionBranch", CAST(____ef_json_extract("o"."value", 'OwnedReferenceBranch') AS json) AS "OwnedReferenceBranch"
     FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
         "key",
         "value"
@@ -1524,7 +1524,7 @@ LEFT JOIN LATERAL (
     WHERE (____ef_json_extract("o"."value", 'SomethingSomething')) <> 'Baz' OR (____ef_json_extract("o"."value", 'SomethingSomething')) IS NULL
 ) AS "o4" ON TRUE
 LEFT JOIN LATERAL (
-    SELECT DISTINCT "o0"."value" AS "c", "j"."Id", "o0"."key", CAST(____ef_json_extract("o0"."value", 'Id') AS integer) AS "Id0", ____ef_json_extract("o0"."value", 'Name') AS "Name", (ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o0"."value", 'Names')) ORDER BY "ordinality")) AS "Names", CAST(____ef_json_extract("o0"."value", 'Number') AS integer) AS "Number", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o0"."value", 'Numbers')) ORDER BY "ordinality")) AS "Numbers", ____ef_json_query("o0"."value", 'OwnedCollectionBranch') AS "OwnedCollectionBranch", ____ef_json_query("o0"."value", 'OwnedReferenceBranch') AS "OwnedReferenceBranch"
+    SELECT DISTINCT "o0"."value" AS "c", "j"."Id", "o0"."key", CAST(____ef_json_extract("o0"."value", 'Id') AS integer) AS "Id0", ____ef_json_extract("o0"."value", 'Name') AS "Name", (ARRAY(SELECT CAST("value" AS varchar) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o0"."value", 'Names')) ORDER BY "ordinality")) AS "Names", CAST(____ef_json_extract("o0"."value", 'Number') AS integer) AS "Number", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o0"."value", 'Numbers')) ORDER BY "ordinality")) AS "Numbers", CAST(____ef_json_extract("o0"."value", 'OwnedCollectionBranch') AS json) AS "OwnedCollectionBranch", CAST(____ef_json_extract("o0"."value", 'OwnedReferenceBranch') AS json) AS "OwnedReferenceBranch"
     FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o0"(
         "key",
         "value"
@@ -1559,7 +1559,7 @@ ORDER BY "j"."Id" NULLS FIRST, "o4"."key" NULLS FIRST, "o1"."key" NULLS FIRST, "
 SELECT "j"."Id", "o0"."c", "o0"."Id", "o0"."key", "j0"."Id", "j0"."Name", "j0"."ParentId"
 FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT DISTINCT "o"."value" AS "c", "j"."Id", "o"."key", CAST(____ef_json_extract("o"."value", 'Date') AS timestamp without time zone) AS "Date", CAST(____ef_json_extract("o"."value", 'Enum') AS integer) AS "Enum", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Enums')) ORDER BY "ordinality")) AS "Enums", CAST(____ef_json_extract("o"."value", 'Fraction') AS numeric(18,2)) AS "Fraction", CAST(____ef_json_extract("o"."value", 'Id') AS integer) AS "Id0", CAST(____ef_json_extract("o"."value", 'NullableEnum') AS integer) AS "NullableEnum", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'NullableEnums')) ORDER BY "ordinality")) AS "NullableEnums", ____ef_json_query("o"."value", 'OwnedCollectionLeaf') AS "OwnedCollectionLeaf", ____ef_json_query("o"."value", 'OwnedReferenceLeaf') AS "OwnedReferenceLeaf"
+    SELECT DISTINCT "o"."value" AS "c", "j"."Id", "o"."key", CAST(____ef_json_extract("o"."value", 'Date') AS timestamp without time zone) AS "Date", CAST(____ef_json_extract("o"."value", 'Enum') AS integer) AS "Enum", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'Enums')) ORDER BY "ordinality")) AS "Enums", CAST(____ef_json_extract("o"."value", 'Fraction') AS numeric(18,2)) AS "Fraction", CAST(____ef_json_extract("o"."value", 'Id') AS integer) AS "Id0", CAST(____ef_json_extract("o"."value", 'NullableEnum') AS integer) AS "NullableEnum", (ARRAY(SELECT CAST("value" AS integer) FROM LATERAL ____ef_json_array_elements_text(____ef_json_query("o"."value", 'NullableEnums')) ORDER BY "ordinality")) AS "NullableEnums", CAST(____ef_json_extract("o"."value", 'OwnedCollectionLeaf') AS json) AS "OwnedCollectionLeaf", CAST(____ef_json_extract("o"."value", 'OwnedReferenceLeaf') AS json) AS "OwnedReferenceLeaf"
     FROM LATERAL ____ef_json_each("j"."OwnedReferenceRoot", '$.OwnedCollectionBranch') AS "o"(
         "key",
         "value"
@@ -1750,7 +1750,7 @@ FROM "JsonEntitiesBasic" "j"
 SELECT "o0"."c", "o0"."Id", "o0"."c0"
 FROM "JsonEntitiesBasic" "j"
 LEFT JOIN LATERAL (
-    SELECT ____ef_json_query("o"."value", 'OwnedReferenceBranch') AS "c", "j"."Id", 1 AS "c0"
+    SELECT CAST(____ef_json_extract("o"."value", 'OwnedReferenceBranch') AS json) AS "c", "j"."Id", 1 AS "c0"
     FROM LATERAL ____ef_json_each("j"."OwnedCollectionRoot", '$') AS "o"(
         "key",
         "value"

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using H2Sharp.EntityFrameworkCore.Query.Expressions.Internal;
+using H2Sharp.EntityFrameworkCore.Storage.Internal;
 using H2Sharp.EntityFrameworkCore.Storage.Internal.Mapping;
 using static H2Sharp.EntityFrameworkCore.Utilities.Statics;
 
@@ -137,14 +138,17 @@ public class H2JsonDomTranslator : IMemberTranslator, IMethodCallTranslator
                     traversalToText, method.ReturnType, _typeMappingSource.FindMapping(method.ReturnType, _model));
         }
 
-        if (method == GetArrayLength)
+        if (method == GetArrayLength && instance is H2JsonTraversalExpression arrayTraversal)
         {
-            // H2 2.5 has no function that counts the elements of a JSON array: jsonb_array_length and
-            // json_array_length are PostgreSQL's, and the reference knows neither. The length is
-            // therefore refused during translation.
-            throw new NotSupportedException(
-                "H2 2.5 cannot count the elements of a JSON array: the functions jsonb_array_length and "
-                + "json_array_length are PostgreSQL's, and the reference knows neither.");
+            // H2 2.5 has no jsonb_array_length; the registered function counts the elements of
+            // a JSON document.
+            return _sqlExpressionFactory.Function(
+                H2JsonPathUdfs.ArrayLengthName,
+                [arrayTraversal],
+                nullable: true,
+                TrueArrays[1],
+                typeof(int),
+                _typeMappingSource.FindMapping(typeof(int)));
         }
 
         if (method.Name.StartsWith("TryGet", StringComparison.Ordinal) && arguments.Count == 0)

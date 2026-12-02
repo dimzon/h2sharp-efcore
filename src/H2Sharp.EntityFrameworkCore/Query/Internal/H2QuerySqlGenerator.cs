@@ -1432,11 +1432,11 @@ public class H2QuerySqlGenerator : QuerySqlGenerator
     /// </returns>
     protected virtual Expression VisitJsonPathTraversal(H2JsonTraversalExpression expression)
     {
-        // H2 2.5 has no way to step into a JSON document: the operators ->, ->>, #> and #>> are
-        // PostgreSQL's, and the JSON type of H2 2.5 holds the document as text.
-        throw new NotSupportedException(
-            "H2 2.5 cannot step into a JSON document: the operators ->, ->>, #> and #>> are "
-            + "PostgreSQL's, and the JSON type of H2 2.5 holds the document as text.");
+        // H2 has no -> / ->> operators. The path is walked by the registered JSON functions,
+        // the same way JsonScalarExpression is handled; a text read uses the extraction
+        // function and a document read uses the query function.
+        GenerateJsonPath(expression.Expression, expression.ReturnsText, expression.Path);
+        return expression;
     }
 
     private void GenerateJsonPath(SqlExpression expression, bool returnsText, IReadOnlyList<SqlExpression> path)

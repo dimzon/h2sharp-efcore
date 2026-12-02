@@ -1960,3 +1960,39 @@ alias-таблицу, `bytea`/`text`/`uuid`/`json`/`int[]` — через H2-а�
 Базлайны переписаны на фактический SQL H2: quoted-алиасы, `CAST(count(*) AS integer)`,
 `CAST("c"."Id" AS text)`. Итог: **103 passed / 3 skipped / 0 failed**.
 Полный functional — **22647 passed / 0 failed / 171 skipped** на `net9.0` и `net10.0`.
+
+### `JsonStringQueryTest` и `JsonDomQueryTest`: JSON-функции как UDF (2 декабря 2026)
+
+Оба класса использовали `EF.Functions.JsonContains`, `JsonContained`, `JsonExists`,
+`JsonExistAny`, `JsonExistAll`, `JsonTypeof` — API Npgsql, которого в H2-провайдере не
+было, — и операторы `@>`, `<@`, `?`, `?|`, `?&`, `->`, `->>`, `#>`, `#>>`, `jsonb_typeof`,
+`jsonb_array_length`.
+
+H2 2.5 таких операторов и функций не знает: у неё есть JSON-тип и
+`JSON_ARRAY`/`JSON_OBJECT`, но путь и containment приходится считать в .NET. Поэтому:
+
+* добавлен публичный `H2JsonDbFunctionsExtensions` с теми же шестью методами (сигнатуры
+  Npgsql-форка: `object` для JSON, `params string[]` для ключей);
+* `H2JsonDbFunctionsTranslator` переводит их в зарегистрированные функции;
+* в `H2JsonPathUdfs` добавлены `____ef_json_contains`, `____ef_json_contained`,
+  `____ef_json_exists`, `____ef_json_exists_any`, `____ef_json_exists_all`,
+  `____ef_json_typeof`, `____ef_json_array_length` и `____ef_json_parse`. Containment,
+  existence и typeof реализованы на `System.Text.Json`; `____ef_json_parse` нужен для
+  вычисляемого текста (конкатенации), потому что H2 читает `CAST(text AS JSON)` как
+  JSON-строку, а не как документ. Массив ключей для Any/All передаётся как один JSON-массив.
+* `H2JsonDomTranslator` больше не отказывает в `GetArrayLength` и переводит путь в
+  `____ef_json_query`/`____ef_json_extract`; `H2QuerySqlGenerator.VisitJsonPathTraversal`
+  теперь пишет путь вместо `NotSupportedException`.
+* `jsonb` в модели отображается на H2 `json` (`H2TypeMappingSource` alias и
+  нормализация DDL). Явный `[Column(TypeName = "json")]` у свойства `JsonElement`
+  получает скалярный `H2JsonTypeMapping`, а owned-JSON навигации остаются на
+  `H2OwnedJsonTypeMapping`: оба роли используют один CLR тип, но разные reader-пути.
+
+JSON-функции регистрируются на data source провайдера, как и остальные path-UDF. Голый
+`H2Connection`, созданный вне провайдера и переданный в `UseH2(connection)`, их не
+получает: для него нужен `IH2Extensions` на закрытом соединении (ADR-001). Model-тест
+`ForumPreferenceExamples` переведён на connection string по этой причине.
+
+Итог: `JsonStringQueryTest` — **11/11**, `JsonDomQueryTest` — **32/32**.
+Полный functional — **22690 passed / 0 failed / 171 skipped** на `net9.0` и `net10.0`;
+unit 172/172, model 325/325 на обоих TFM.

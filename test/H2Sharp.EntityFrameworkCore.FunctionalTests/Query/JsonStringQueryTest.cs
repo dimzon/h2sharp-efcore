@@ -58,9 +58,9 @@ public class JsonStringQueryTest : IClassFixture<JsonStringQueryTest.JsonStringQ
 
         AssertSql(
             """
-SELECT j."Id", j."CustomerJson", j."CustomerJsonb", j."SomeString"
-FROM "JsonEntities" AS j
-WHERE j."CustomerJsonb" = '{"Name":"Test customer","Age":80,"IsVip":false,"Statistics":null,"Orders":null}'
+SELECT "j"."Id", "j"."CustomerJson", "j"."CustomerJsonb", "j"."SomeString"
+FROM "JsonEntities" "j"
+WHERE "j"."CustomerJsonb" = JSON '{"Name":"Test customer","Age":80,"IsVip":false,"Statistics":null,"Orders":null}'
 """);
     }
 
@@ -78,18 +78,18 @@ WHERE j."CustomerJsonb" = '{"Name":"Test customer","Age":80,"IsVip":false,"Stati
             """
 $__p_0='1'
 
-SELECT j."Id", j."CustomerJson", j."CustomerJsonb", j."SomeString"
-FROM "JsonEntities" AS j
-WHERE j."Id" = $__p_0
+SELECT "j"."Id", "j"."CustomerJson", "j"."CustomerJsonb", "j"."SomeString"
+FROM "JsonEntities" "j"
+WHERE "j"."Id" = $__p_0
 LIMIT 1
 """,
             //
             """
-$__expected_0='{"Age": 25, "Name": "Joe", "IsVip": false, "Orders": [{"Price": 99.5, "ShippingDate": "2019-10-01", "ShippingAddress": "Some address 1"}, {"Price": 23, "ShippingDate": "2019-10-10", "ShippingAddress": "Some address 2"}], "Statistics": {"Nested": {"IntArray": [3, 4], "SomeProperty": 10}, "Visits": 4, "Purchases": 3}}' (DbType = Object)
+$__expected_0='0x7B224E616D65223A224A6F65222C22416765223A32352C224973566970223A66...' (DbType = String)
 
-SELECT j."Id", j."CustomerJson", j."CustomerJsonb", j."SomeString"
-FROM "JsonEntities" AS j
-WHERE j."CustomerJsonb" = $__expected_0
+SELECT "j"."Id", "j"."CustomerJson", "j"."CustomerJsonb", "j"."SomeString"
+FROM "JsonEntities" "j"
+WHERE "j"."CustomerJsonb" = $__expected_0
 LIMIT 2
 """);
     }
@@ -108,11 +108,11 @@ LIMIT 2
 
         AssertSql(
             """
-$__element_1='{"Name": "Joe", "Age": 25}' (DbType = Object)
+$__element_1='{"Name": "Joe", "Age": 25}' (DbType = String)
 
-SELECT count(*)::int
-FROM "JsonEntities" AS j
-WHERE j."CustomerJsonb" @> $__element_1
+SELECT CAST(count(*) AS integer)
+FROM "JsonEntities" "j"
+WHERE ____ef_json_contains("j"."CustomerJsonb", $__element_1)
 """);
     }
 
@@ -127,9 +127,9 @@ WHERE j."CustomerJsonb" @> $__element_1
 
         AssertSql(
             """
-SELECT count(*)::int
-FROM "JsonEntities" AS j
-WHERE j."CustomerJsonb" @> '{"Name": "Joe", "Age": 25}'
+SELECT CAST(count(*) AS integer)
+FROM "JsonEntities" "j"
+WHERE ____ef_json_contains("j"."CustomerJsonb", JSON '{"Name": "Joe", "Age": 25}')
 """);
     }
 
@@ -149,9 +149,9 @@ WHERE j."CustomerJsonb" @> '{"Name": "Joe", "Age": 25}'
 
         AssertSql(
             """
-SELECT count(*)::int
-FROM "JsonEntities" AS j
-WHERE j."CustomerJsonb" @> CAST('{"Name": "' || COALESCE(j."SomeString", '') || '", "Age": 25}' AS jsonb)
+SELECT CAST(count(*) AS integer)
+FROM "JsonEntities" "j"
+WHERE ____ef_json_contains("j"."CustomerJsonb", ____ef_json_parse(CONCAT(CONCAT('{"Name": "', COALESCE("j"."SomeString", '')), '", "Age": 25}')))
 """);
     }
 
@@ -167,11 +167,11 @@ WHERE j."CustomerJsonb" @> CAST('{"Name": "' || COALESCE(j."SomeString", '') || 
 
         AssertSql(
             """
-$__element_1='{"Name": "Joe", "Age": 25}' (DbType = Object)
+$__element_1='{"Name": "Joe", "Age": 25}' (DbType = String)
 
-SELECT count(*)::int
-FROM "JsonEntities" AS j
-WHERE $__element_1 <@ j."CustomerJsonb"
+SELECT CAST(count(*) AS integer)
+FROM "JsonEntities" "j"
+WHERE ____ef_json_contained($__element_1, "j"."CustomerJsonb")
 """);
     }
 
@@ -186,9 +186,9 @@ WHERE $__element_1 <@ j."CustomerJsonb"
 
         AssertSql(
             """
-SELECT count(*)::int
-FROM "JsonEntities" AS j
-WHERE '{"Name": "Joe", "Age": 25}' <@ j."CustomerJsonb"
+SELECT CAST(count(*) AS integer)
+FROM "JsonEntities" "j"
+WHERE ____ef_json_contained(JSON '{"Name": "Joe", "Age": 25}', "j"."CustomerJsonb")
 """);
     }
 
@@ -203,9 +203,9 @@ WHERE '{"Name": "Joe", "Age": 25}' <@ j."CustomerJsonb"
 
         AssertSql(
             """
-SELECT count(*)::int
-FROM "JsonEntities" AS j
-WHERE j."CustomerJsonb" ? 'Age'
+SELECT CAST(count(*) AS integer)
+FROM "JsonEntities" "j"
+WHERE ____ef_json_exists("j"."CustomerJsonb", 'Age')
 """);
     }
 
@@ -220,9 +220,9 @@ WHERE j."CustomerJsonb" ? 'Age'
 
         AssertSql(
             """
-SELECT count(*)::int
-FROM "JsonEntities" AS j
-WHERE j."CustomerJsonb" ?| ARRAY['foo','Age']::text[]
+SELECT CAST(count(*) AS integer)
+FROM "JsonEntities" "j"
+WHERE ____ef_json_exists_any("j"."CustomerJsonb", JSON '["foo","Age"]')
 """);
     }
 
@@ -237,9 +237,9 @@ WHERE j."CustomerJsonb" ?| ARRAY['foo','Age']::text[]
 
         AssertSql(
             """
-SELECT count(*)::int
-FROM "JsonEntities" AS j
-WHERE j."CustomerJsonb" ?& ARRAY['foo','Age']::text[]
+SELECT CAST(count(*) AS integer)
+FROM "JsonEntities" "j"
+WHERE ____ef_json_exists_all("j"."CustomerJsonb", JSON '["foo","Age"]')
 """);
     }
 

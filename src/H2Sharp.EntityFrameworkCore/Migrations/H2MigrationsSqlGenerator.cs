@@ -1570,6 +1570,9 @@ ALTER TABLE {table} ALTER COLUMN {column} RESTART WITH (
             // H2 2.5 has no MONEY: the PG-flavoured models ask for it, decimal keeps the range.
             var s when string.Equals(s, "money", StringComparison.OrdinalIgnoreCase)
                 => "numeric(19,4)",
+            // H2 has one JSON type; PostgreSQL's jsonb spelling means the same document here.
+            var s when string.Equals(s, "jsonb", StringComparison.OrdinalIgnoreCase)
+                => "json",
             _ => storeType,
         };
 

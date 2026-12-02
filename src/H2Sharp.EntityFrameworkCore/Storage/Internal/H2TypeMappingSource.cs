@@ -100,6 +100,7 @@ public class H2TypeMappingSource : RelationalTypeMappingSource
     // JSON mappings - older string/weakly-typed support
     private readonly H2JsonTypeMapping _jsonString = new("json", typeof(string));
     private readonly H2JsonTypeMapping _jsonDocument = new("json", typeof(JsonDocument));
+    private readonly H2JsonTypeMapping _jsonElement = new("json", typeof(JsonElement));
 
     // Date/Time types
     private readonly H2DateTimeDateTypeMapping _dateDateTime = H2DateTimeDateTypeMapping.Default;
@@ -203,7 +204,7 @@ public class H2TypeMappingSource : RelationalTypeMappingSource
             { "blob", [_blob] },
 
             { "uuid", [_uuid] },
-            { "json", [_jsonString, _jsonDocument, _jsonOwned] },
+            { "json", [_jsonString, _jsonDocument, _jsonElement, _jsonOwned] },
             { "geometry", [_geometry] }
         };
 // ReSharper restore CoVariantArrayConversion
@@ -212,6 +213,10 @@ public class H2TypeMappingSource : RelationalTypeMappingSource
         // aliases so a store type written either way resolves to the same mapping.
         storeTypeMappings["timestamptz"] = storeTypeMappings["timestamp with time zone"];
         storeTypeMappings["timetz"] = storeTypeMappings["time with time zone"];
+
+        // H2 has one JSON type and does not know PostgreSQL's jsonb. A model written for the
+        // reference provider asks for jsonb; it maps to H2's json so the model still works.
+        storeTypeMappings["jsonb"] = storeTypeMappings["json"];
 
         var clrTypeMappings = new Dictionary<Type, RelationalTypeMapping>
         {

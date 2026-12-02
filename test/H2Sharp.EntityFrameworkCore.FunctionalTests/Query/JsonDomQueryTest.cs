@@ -64,9 +64,9 @@ public class JsonDomQueryTest : IClassFixture<JsonDomQueryTest.JsonDomQueryFixtu
 
         AssertSql(
             """
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE j."CustomerDocument" = '{"Name":"Test customer","Age":80}'
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE "j"."CustomerDocument" = JSON '{"Name":"Test customer","Age":80}'
 """);
     }
 
@@ -84,18 +84,18 @@ WHERE j."CustomerDocument" = '{"Name":"Test customer","Age":80}'
             """
 $__p_0='1'
 
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE j."Id" = $__p_0
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE "j"."Id" = $__p_0
 LIMIT 1
 """,
             //
             """
-$__expected_0='System.Text.Json.JsonDocument' (DbType = Object)
+$__expected_0='0x7B224E616D65223A224A6F65222C22416765223A32352C224944223A22303030...' (DbType = String)
 
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE j."CustomerDocument" = $__expected_0
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE "j"."CustomerDocument" = $__expected_0
 LIMIT 2
 """);
     }
@@ -114,18 +114,18 @@ LIMIT 2
             """
 $__p_0='1'
 
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE j."Id" = $__p_0
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE "j"."Id" = $__p_0
 LIMIT 1
 """,
             //
             """
-$__expected_0='{"ID": "00000000-0000-0000-0000-000000000000", "Age": 25, "Name": "Joe", "IsVip": false, "Orders": [{"Price": 99.5, "ShippingAddress": "Some address 1"}, {"Price": 23, "ShippingAddress": "Some address 2"}], "Statistics": {"Nested": {"IntList": [3, 4], "IntArray": [3, 4], "SomeProperty": 10, "SomeNullableInt": 20, "SomeNullableGuid": "d5f2685d-e5c4-47e5-97aa-d0266154eb2d"}, "Visits": 4, "Purchases": 3}, "VariousTypes": {"Bool": "false", "Int16": 8, "Int32": 8, "Int64": 8, "String": "foo", "Decimal": 10, "DateTime": "2020-01-01T10:30:45", "DateTimeOffset": "2020-01-01T10:30:45+02:00"}}' (DbType = Object)
+$__expected_0='0x7B224E616D65223A224A6F65222C22416765223A32352C224944223A22303030...' (Nullable = false) (DbType = String)
 
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE j."CustomerElement" = $__expected_0
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE "j"."CustomerElement" = $__expected_0
 LIMIT 2
 """);
     }
@@ -141,9 +141,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE j."CustomerDocument" ->> 'Name' = 'Joe'
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE ____ef_json_extract("j"."CustomerDocument", 'Name') = 'Joe'
 LIMIT 2
 """);
     }
@@ -159,9 +159,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE j."CustomerElement" ->> 'Name' = 'Joe'
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE ____ef_json_extract("j"."CustomerElement", 'Name') = 'Joe'
 LIMIT 2
 """);
     }
@@ -177,9 +177,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonEntities" AS j
-WHERE j."CustomerElement" ->> 'Name' = 'Joe'
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonEntities" "j"
+WHERE ____ef_json_extract("j"."CustomerElement", 'Name') = 'Joe'
 LIMIT 2
 """);
     }
@@ -195,9 +195,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE CAST(j."CustomerElement" ->> 'Age' AS integer) < 30
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE CAST(____ef_json_extract("j"."CustomerElement", 'Age') AS integer) < 30
 LIMIT 2
 """);
     }
@@ -213,9 +213,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE CAST(j."CustomerElement" ->> 'ID' AS uuid) = '00000000-0000-0000-0000-000000000000'
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE CAST(____ef_json_extract("j"."CustomerElement", 'ID') AS uuid) = '00000000-0000-0000-0000-000000000000'
 LIMIT 2
 """);
     }
@@ -231,9 +231,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE CAST(j."CustomerElement" ->> 'IsVip' AS boolean)
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE CAST(____ef_json_extract("j"."CustomerElement", 'IsVip') AS boolean)
 LIMIT 2
 """);
     }
@@ -249,9 +249,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE CAST(j."CustomerElement" #>> '{Statistics,Visits}' AS bigint) = 4
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE CAST(____ef_json_extract(____ef_json_extract("j"."CustomerElement", 'Statistics'), 'Visits') AS bigint) = 4
 LIMIT 2
 """);
     }
@@ -267,9 +267,9 @@ LIMIT 2
         Assert.Equal("Joe", x.CustomerElement.GetProperty("Name").GetString());
         AssertSql(
             """
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE CAST(j."CustomerElement" #>> '{Statistics,Nested,SomeProperty}' AS integer) = 10
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE CAST(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."CustomerElement", 'Statistics'), 'Nested'), 'SomeProperty') AS integer) = 10
 LIMIT 2
 """);
     }
@@ -285,9 +285,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE CAST(j."CustomerElement" #>> '{Orders,0,Price}' AS numeric) = 99.5
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE CAST(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."CustomerElement", 'Orders'), CAST(0 AS VARCHAR)), 'Price') AS numeric(18,2)) = 99.5
 LIMIT 2
 """);
     }
@@ -305,9 +305,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE CAST(j."CustomerElement" #>> '{Statistics,Nested,IntArray,1}' AS integer) = 4
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE CAST(____ef_json_extract(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."CustomerElement", 'Statistics'), 'Nested'), 'IntArray'), CAST(1 AS VARCHAR)) AS integer) = 4
 LIMIT 2
 """);
     }
@@ -328,9 +328,9 @@ LIMIT 2
             """
 $__i_0='1'
 
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE CAST(j."CustomerElement" #>> ARRAY['Statistics','Nested','IntArray',$__i_0]::text[] AS integer) = 4
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE CAST(____ef_json_extract(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."CustomerElement", 'Statistics'), 'Nested'), 'IntArray'), CAST($__i_0 AS VARCHAR)) AS integer) = 4
 LIMIT 2
 """);
     }
@@ -346,9 +346,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE jsonb_array_length(j."CustomerElement" -> 'Orders') = 2
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE ____ef_json_array_length(____ef_json_query("j"."CustomerElement", 'Orders')) = 2
 LIMIT 2
 """);
     }
@@ -364,9 +364,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonEntities" AS j
-WHERE json_array_length(j."CustomerElement" -> 'Orders') = 2
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonEntities" "j"
+WHERE ____ef_json_array_length(____ef_json_query("j"."CustomerElement", 'Orders')) = 2
 LIMIT 2
 """);
     }
@@ -382,9 +382,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE j."CustomerElement" ->> 'Name' LIKE 'J%'
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE ____ef_json_extract("j"."CustomerElement", 'Name') LIKE 'J%'
 LIMIT 2
 """);
     }
@@ -403,9 +403,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE CAST(j."CustomerElement" #>> '{Statistics,Nested,SomeNullableGuid}' AS uuid) = 'd5f2685d-e5c4-47e5-97aa-d0266154eb2d'
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE CAST(____ef_json_extract(____ef_json_extract(____ef_json_extract("j"."CustomerElement", 'Statistics'), 'Nested'), 'SomeNullableGuid') AS uuid) = 'd5f2685d-e5c4-47e5-97aa-d0266154eb2d'
 LIMIT 2
 """);
     }
@@ -419,9 +419,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT j."Id", j."CustomerDocument", j."CustomerElement"
-FROM "JsonbEntities" AS j
-WHERE j."CustomerElement" #>> '{}' = 'foo'
+SELECT "j"."Id", "j"."CustomerDocument", "j"."CustomerElement"
+FROM "JsonbEntities" "j"
+WHERE "j"."CustomerElement" = 'foo'
 LIMIT 2
 """);
     }
@@ -440,11 +440,11 @@ LIMIT 2
         Assert.Equal(1, count);
         AssertSql(
             """
-$__element_1='{"Name": "Joe", "Age": 25}' (DbType = Object)
+$__element_1='{"Name": "Joe", "Age": 25}' (DbType = String)
 
-SELECT count(*)::int
-FROM "JsonbEntities" AS j
-WHERE j."CustomerElement" @> $__element_1
+SELECT CAST(count(*) AS integer)
+FROM "JsonbEntities" "j"
+WHERE ____ef_json_contains("j"."CustomerElement", $__element_1)
 """);
     }
 
@@ -459,9 +459,9 @@ WHERE j."CustomerElement" @> $__element_1
         Assert.Equal(1, count);
         AssertSql(
             """
-SELECT count(*)::int
-FROM "JsonbEntities" AS j
-WHERE j."CustomerElement" @> '{"Name": "Joe", "Age": 25}'
+SELECT CAST(count(*) AS integer)
+FROM "JsonbEntities" "j"
+WHERE ____ef_json_contains("j"."CustomerElement", JSON '{"Name": "Joe", "Age": 25}')
 """);
     }
 
@@ -477,11 +477,11 @@ WHERE j."CustomerElement" @> '{"Name": "Joe", "Age": 25}'
         Assert.Equal(1, count);
         AssertSql(
             """
-$__element_1='{"Name": "Joe", "Age": 25}' (DbType = Object)
+$__element_1='{"Name": "Joe", "Age": 25}' (DbType = String)
 
-SELECT count(*)::int
-FROM "JsonbEntities" AS j
-WHERE $__element_1 <@ j."CustomerElement"
+SELECT CAST(count(*) AS integer)
+FROM "JsonbEntities" "j"
+WHERE ____ef_json_contained($__element_1, "j"."CustomerElement")
 """);
     }
 
@@ -496,9 +496,9 @@ WHERE $__element_1 <@ j."CustomerElement"
         // Assert.Equal(1, count);
         AssertSql(
             """
-SELECT count(*)::int
-FROM "JsonbEntities" AS j
-WHERE '{"Name": "Joe", "Age": 25}' <@ j."CustomerElement"
+SELECT CAST(count(*) AS integer)
+FROM "JsonbEntities" "j"
+WHERE ____ef_json_contained(JSON '{"Name": "Joe", "Age": 25}', "j"."CustomerElement")
 """);
     }
 
@@ -513,9 +513,9 @@ WHERE '{"Name": "Joe", "Age": 25}' <@ j."CustomerElement"
         Assert.Equal(2, count);
         AssertSql(
             """
-SELECT count(*)::int
-FROM "JsonbEntities" AS j
-WHERE j."CustomerElement" -> 'Statistics' ? 'Visits'
+SELECT CAST(count(*) AS integer)
+FROM "JsonbEntities" "j"
+WHERE ____ef_json_exists(____ef_json_query("j"."CustomerElement", 'Statistics'), 'Visits')
 """);
     }
 
@@ -530,9 +530,9 @@ WHERE j."CustomerElement" -> 'Statistics' ? 'Visits'
         Assert.Equal(2, count);
         AssertSql(
             """
-SELECT count(*)::int
-FROM "JsonbEntities" AS j
-WHERE j."CustomerElement" -> 'Statistics' ?| ARRAY['foo','Visits']::text[]
+SELECT CAST(count(*) AS integer)
+FROM "JsonbEntities" "j"
+WHERE ____ef_json_exists_any(____ef_json_query("j"."CustomerElement", 'Statistics'), JSON '["foo","Visits"]')
 """);
     }
 
@@ -547,9 +547,9 @@ WHERE j."CustomerElement" -> 'Statistics' ?| ARRAY['foo','Visits']::text[]
         Assert.Equal(0, count);
         AssertSql(
             """
-SELECT count(*)::int
-FROM "JsonbEntities" AS j
-WHERE j."CustomerElement" -> 'Statistics' ?& ARRAY['foo','Visits']::text[]
+SELECT CAST(count(*) AS integer)
+FROM "JsonbEntities" "j"
+WHERE ____ef_json_exists_all(____ef_json_query("j"."CustomerElement", 'Statistics'), JSON '["foo","Visits"]')
 """);
     }
 
@@ -564,9 +564,9 @@ WHERE j."CustomerElement" -> 'Statistics' ?& ARRAY['foo','Visits']::text[]
         Assert.Equal(2, count);
         AssertSql(
             """
-SELECT count(*)::int
-FROM "JsonbEntities" AS j
-WHERE jsonb_typeof(j."CustomerElement" #> '{Statistics,Visits}') = 'number'
+SELECT CAST(count(*) AS integer)
+FROM "JsonbEntities" "j"
+WHERE ____ef_json_typeof(____ef_json_query(____ef_json_extract("j"."CustomerElement", 'Statistics'), 'Visits')) = 'number'
 """);
     }
 
@@ -581,9 +581,9 @@ WHERE jsonb_typeof(j."CustomerElement" #> '{Statistics,Visits}') = 'number'
         Assert.Equal(2, count);
         AssertSql(
             """
-SELECT count(*)::int
-FROM "JsonEntities" AS j
-WHERE json_typeof(j."CustomerElement" #> '{Statistics,Visits}') = 'number'
+SELECT CAST(count(*) AS integer)
+FROM "JsonEntities" "j"
+WHERE ____ef_json_typeof(____ef_json_query(____ef_json_extract("j"."CustomerElement", 'Statistics'), 'Visits')) = 'number'
 """);
     }
 

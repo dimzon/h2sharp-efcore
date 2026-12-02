@@ -44,6 +44,7 @@ public class H2MethodCallTranslatorProvider : RelationalMethodCallTranslatorProv
             new H2ByteArrayMethodTranslator(sqlExpressionFactory),
             new H2ConvertTranslator(sqlExpressionFactory),
             new H2DateTimeMethodTranslator(typeMappingSource, sqlExpressionFactory),
+            new H2JsonDbFunctionsTranslator(typeMappingSource, sqlExpressionFactory, model),
             new H2JsonDomTranslator(typeMappingSource, sqlExpressionFactory, model),
             new H2JsonPocoTranslator(typeMappingSource, sqlExpressionFactory, model),
             new H2LikeTranslator(sqlExpressionFactory),

@@ -78,23 +78,33 @@ public class ForumPreferenceExamples
     }
 
     [Fact]
-    public void Document_paths_have_no_form_in_h2()
+    public void Document_paths_run_through_registered_json_functions()
     {
-        using var connection = new H2Connection("Data Source=" + "plain_json_path_" + Guid.NewGuid().ToString("N") + ";Storage=Memory");
-        connection.Open();
-        using var context = new PlainPreferenceContext(new DbContextOptionsBuilder<PlainPreferenceContext>().UseH2(connection).Options);
+        // The JSON functions are registered on the provider's data source, so the context
+        // opens its own connection from a connection string rather than using a bare
+        // H2Connection created outside the provider.
+        using var context = new PlainPreferenceContext(
+            new DbContextOptionsBuilder<PlainPreferenceContext>()
+                .UseH2("Data Source=" + "plain_json_path_" + Guid.NewGuid().ToString("N") + ";Storage=Memory")
+                .Options);
+        context.Database.EnsureCreated();
 
-        // H2 2.5 stores JSON as text: there is no operator that walks into it, and no
-        // function that counts the elements of a JSON array. The provider refuses instead
-        // of answering with SQL the reference rejects.
-        var traversal = Assert.Throws<NotSupportedException>(
-            () => context.Settings.Where(s => s.Json.RootElement.GetProperty("theme").GetString() == "dark").ToList());
-        var length = Assert.Throws<NotSupportedException>(
-            () => context.Settings.Select(s => s.Json.RootElement.GetArrayLength()).ToList());
+        context.Settings.Add(
+            new PlainPreference
+            {
+                UserId = 1,
+                Json = JsonDocument.Parse("""{"theme": "dark", "numbers": [1, 2, 3]}"""),
+                Token = []
+            });
+        context.SaveChanges();
 
-        Assert.All(
-            [traversal, length],
-            e => Assert.Contains("JSON", e.Message, StringComparison.Ordinal));
+        // H2 2.5 has no JSON path operators. The provider registers the path and array-length
+        // functions and translates the DOM accesses to them instead of refusing the query.
+        Assert.Single(
+            context.Settings.Where(s => s.Json.RootElement.GetProperty("theme").GetString() == "dark").ToList());
+        Assert.Equal(
+            3,
+            context.Settings.Select(s => s.Json.RootElement.GetProperty("numbers").GetArrayLength()).Single());
     }
 
     [Fact]

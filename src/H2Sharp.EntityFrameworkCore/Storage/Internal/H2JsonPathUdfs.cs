@@ -27,6 +27,14 @@ internal static class H2JsonPathUdfs
     internal const string SetIntervalName = "____ef_json_set_interval";
     internal const string SetUuidName = "____ef_json_set_uuid";
     internal const string SetBinaryName = "____ef_json_set_binary";
+    internal const string ContainsName = "____ef_json_contains";
+    internal const string ContainedName = "____ef_json_contained";
+    internal const string ExistsName = "____ef_json_exists";
+    internal const string ExistsAnyName = "____ef_json_exists_any";
+    internal const string ExistsAllName = "____ef_json_exists_all";
+    internal const string TypeofName = "____ef_json_typeof";
+    internal const string ParseName = "____ef_json_parse";
+    internal const string ArrayLengthName = "____ef_json_array_length";
 
     internal static void Register(IH2Extensions extensions)
     {
@@ -74,6 +82,25 @@ internal static class H2JsonPathUdfs
         extensions.RegisterTableUdf<byte[]?>(ArrayElementsText, JsonPath.ArrayElementsText, deterministic: true);
         extensions.RegisterTableUdf<byte[]?, string?>(
             JsonEach, (document, path) => JsonPath.JsonEach(document, path), deterministic: true);
+
+        // Containment and existence are PostgreSQL's jsonb operators, which H2 2.5 does not
+        // have. The provider registers them as functions over the JSON type's text.
+        extensions.RegisterUdf<JsonElement?, JsonElement?, bool>(
+            ContainsName, JsonPath.Contains, deterministic: true);
+        extensions.RegisterUdf<JsonElement?, JsonElement?, bool>(
+            ContainedName, (contained, json) => JsonPath.Contains(json, contained), deterministic: true);
+        extensions.RegisterUdf<JsonElement?, string?, bool>(
+            ExistsName, JsonPath.Exists, deterministic: true);
+        extensions.RegisterUdf<JsonElement?, JsonElement?, bool>(
+            ExistsAnyName, JsonPath.ExistsAny, deterministic: true);
+        extensions.RegisterUdf<JsonElement?, JsonElement?, bool>(
+            ExistsAllName, JsonPath.ExistsAll, deterministic: true);
+        extensions.RegisterUdf<JsonElement?, string?>(
+            TypeofName, JsonPath.Typeof, deterministic: true);
+        extensions.RegisterUdf<string?, JsonElement?>(
+            ParseName, JsonPath.Parse, deterministic: true);
+        extensions.RegisterUdf<JsonElement?, int?>(
+            ArrayLengthName, JsonPath.ArrayLength, deterministic: true);
     }
 
     internal static class JsonPath
@@ -190,9 +217,20 @@ internal static class H2JsonPathUdfs
                 return document;
             }
 
+            // The PG test suites seed JSON columns with plain string literals, which H2 stores
+            // as JSON string scalars. A string that is itself a document is unwrapped; a real
+            // JSON string such as "foo" stays the string it is, and path lookup finds nothing.
             string inner = document.RootElement.GetString()!;
-            document.Dispose();
-            return JsonDocument.Parse(inner);
+            try
+            {
+                JsonDocument nested = JsonDocument.Parse(inner);
+                document.Dispose();
+                return nested;
+            }
+            catch (JsonException)
+            {
+                return document;
+            }
         }
 
         private static JsonElement Navigate(JsonElement root, string? path)
@@ -419,14 +457,152 @@ internal static class H2JsonPathUdfs
                 return SelectArrayIndex(element, index);
             }
 
-            return element.TryGetProperty(segment, out JsonElement property)
-                ? property
-                : default;
+            return element.ValueKind == JsonValueKind.Object
+                && element.TryGetProperty(segment, out JsonElement property)
+                    ? property
+                    : default;
         }
 
         private static JsonElement SelectArrayIndex(JsonElement element, int index)
             => element.ValueKind == JsonValueKind.Array && index >= 0 && index < element.GetArrayLength()
                 ? element[index]
                 : default;
+
+        internal static int? ArrayLength(JsonElement? document)
+            => document is { ValueKind: JsonValueKind.Array } array ? array.GetArrayLength() : null;
+
+        internal static JsonElement? Parse(string? text)
+        {
+            if (text is null)
+            {
+                return null;
+            }
+
+            using JsonDocument document = JsonDocument.Parse(text);
+            return document.RootElement.Clone();
+        }
+
+        internal static bool Contains(JsonElement? document, JsonElement? contained)
+            => document is { } left && contained is { } right && Contains(left, right);
+
+        private static bool Contains(JsonElement left, JsonElement right)
+        {
+            switch (right.ValueKind)
+            {
+                case JsonValueKind.Object:
+                    if (left.ValueKind != JsonValueKind.Object)
+                    {
+                        return false;
+                    }
+
+                    foreach (JsonProperty property in right.EnumerateObject())
+                    {
+                        if (!left.TryGetProperty(property.Name, out JsonElement value)
+                            || !Contains(value, property.Value))
+                        {
+                            return false;
+                        }
+                    }
+
+                    return true;
+
+                case JsonValueKind.Array:
+                    if (left.ValueKind != JsonValueKind.Array)
+                    {
+                        return false;
+                    }
+
+                    foreach (JsonElement item in right.EnumerateArray())
+                    {
+                        bool found = false;
+                        foreach (JsonElement candidate in left.EnumerateArray())
+                        {
+                            if (Contains(candidate, item))
+                            {
+                                found = true;
+                                break;
+                            }
+                        }
+
+                        if (!found)
+                        {
+                            return false;
+                        }
+                    }
+
+                    return true;
+
+                case JsonValueKind.Number:
+                    if (left.ValueKind != JsonValueKind.Number)
+                    {
+                        return false;
+                    }
+
+                    if (left.TryGetDecimal(out decimal leftDecimal) && right.TryGetDecimal(out decimal rightDecimal))
+                    {
+                        return leftDecimal == rightDecimal;
+                    }
+
+                    return left.TryGetDouble(out double leftDouble)
+                        && right.TryGetDouble(out double rightDouble)
+                        && leftDouble.Equals(rightDouble);
+
+                case JsonValueKind.String:
+                    return left.ValueKind == JsonValueKind.String
+                        && left.GetString() == right.GetString();
+
+                case JsonValueKind.True:
+                case JsonValueKind.False:
+                case JsonValueKind.Null:
+                    return left.ValueKind == right.ValueKind;
+
+                default:
+                    return false;
+            }
+        }
+
+        internal static bool Exists(JsonElement? document, string? key)
+            => document is { } value && HasKey(value, key);
+
+        private static bool HasKey(JsonElement document, string? key)
+        {
+            if (key is null)
+            {
+                return false;
+            }
+
+            return document.ValueKind switch
+            {
+                JsonValueKind.Object => document.TryGetProperty(key, out _),
+                JsonValueKind.Array => document.EnumerateArray()
+                    .Any(element => element.ValueKind == JsonValueKind.String && element.GetString() == key),
+                _ => false
+            };
+        }
+
+        internal static bool ExistsAny(JsonElement? document, JsonElement? keys)
+            => document is { } value
+                && keys is { ValueKind: JsonValueKind.Array } keyArray
+                && keyArray.EnumerateArray().Any(key => HasKey(value, KeyText(key)));
+
+        internal static bool ExistsAll(JsonElement? document, JsonElement? keys)
+            => document is { } value
+                && keys is { ValueKind: JsonValueKind.Array } keyArray
+                && keyArray.EnumerateArray().All(key => HasKey(value, KeyText(key)));
+
+        private static string? KeyText(JsonElement key)
+            => key.ValueKind == JsonValueKind.String ? key.GetString() : null;
+
+        internal static string? Typeof(JsonElement? document)
+            => document?.ValueKind switch
+            {
+                JsonValueKind.Object => "object",
+                JsonValueKind.Array => "array",
+                JsonValueKind.String => "string",
+                JsonValueKind.Number => "number",
+                JsonValueKind.True or JsonValueKind.False => "boolean",
+                JsonValueKind.Null => "null",
+                _ => null
+            };
     }
 }
