@@ -1822,8 +1822,12 @@ qualified ORDER BY-колонку в отдельных derived-формах. Э
   через конструктор `IList<T>`/`IEnumerable<T>`; NULL-элементы передаются элементному
   конвертеру, если тот объявлен с `convertsNulls: true`.
 
-В `JsonUpdateH2Test` сняты `Ignore` для плоских коллекций; все 29 реляционных кейсов
-класса проходят (26 реально, 3 остаются ожидаемыми падениями из-за nullable-enum
-конвертера, который EF не применяет к top-level primitive collection).
+В `JsonUpdateH2Test` сняты `Ignore` для плоских коллекций и для nullable-enum
+конвертера, который обрабатывает NULL; все 29 реляционных кейсов класса проходят,
+ожидаемых падений по коллекциям не осталось. Вложенные коллекции (`List<List<T>>`)
+по-прежнему исключены: их отвергает `RelationalModelValidator` самого EF Core
+(«Nested primitive collections are not yet supported with relational database providers»),
+а не маппинг провайдера.
+
 Регрессия: `H2CollectionConversionTests.Read_only_collections_and_null_handling_converters_keep_their_shape`,
 `JsonUpdateH2Test` — 141 passed / 0 skipped, `JsonQueryH2Test` — 539 passed / 8 skipped.
