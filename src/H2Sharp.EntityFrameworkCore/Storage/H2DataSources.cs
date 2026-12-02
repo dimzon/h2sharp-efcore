@@ -59,7 +59,8 @@ public static class H2DataSources
             _ =>
             {
                 H2DataSourceBuilder builder = new H2DataSourceBuilder(connectionString)
-                    .ConfigureExtensions(H2JsonPathUdfs.Register);
+                    .ConfigureExtensions(H2JsonPathUdfs.Register)
+                    .ConfigureExtensions(H2DbFunctionUdfs.Register);
                 if (configureExtensions is not null)
                 {
                     builder.ConfigureExtensions(configureExtensions);

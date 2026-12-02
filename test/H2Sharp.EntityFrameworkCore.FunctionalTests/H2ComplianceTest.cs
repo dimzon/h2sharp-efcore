@@ -23,8 +23,6 @@ public class H2ComplianceTest : RelationalComplianceTestBase
         typeof(Microsoft.EntityFrameworkCore.Query.GearsOfWarQueryRelationalTestBase<>),
         typeof(Microsoft.EntityFrameworkCore.Query.TPCGearsOfWarQueryRelationalTestBase<>),
         typeof(Microsoft.EntityFrameworkCore.Query.TPTGearsOfWarQueryRelationalTestBase<>),
-        typeof(Microsoft.EntityFrameworkCore.Query.NorthwindDbFunctionsQueryTestBase<>),
-        typeof(Microsoft.EntityFrameworkCore.Query.NorthwindDbFunctionsQueryRelationalTestBase<>),
         typeof(Microsoft.EntityFrameworkCore.Query.SpatialQueryTestBase<>),
         typeof(Microsoft.EntityFrameworkCore.Query.SpatialQueryRelationalTestBase<>),
 

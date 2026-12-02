@@ -33,9 +33,9 @@ public class NorthwindDbFunctionsQueryH2Test : NorthwindDbFunctionsQueryRelation
 
         AssertSql(
             """
-SELECT count(*)::int
-FROM "Customers" AS c
-WHERE c."ContactName" LIKE '%M%'
+SELECT CAST(count(*) AS integer)
+FROM "Customers" "c"
+WHERE "c"."ContactName" LIKE '%M%'
 """);
     }
 
@@ -45,9 +45,9 @@ WHERE c."ContactName" LIKE '%M%'
 
         AssertSql(
             """
-SELECT count(*)::int
-FROM "Customers" AS c
-WHERE c."ContactName" LIKE c."ContactName" ESCAPE ''
+SELECT CAST(count(*) AS integer)
+FROM "Customers" "c"
+WHERE "c"."ContactName" LIKE "c"."ContactName" ESCAPE ''
 """);
     }
 
@@ -57,9 +57,9 @@ WHERE c."ContactName" LIKE c."ContactName" ESCAPE ''
 
         AssertSql(
             """
-SELECT count(*)::int
-FROM "Customers" AS c
-WHERE c."ContactName" LIKE '!%' ESCAPE '!'
+SELECT CAST(count(*) AS integer)
+FROM "Customers" "c"
+WHERE "c"."ContactName" LIKE '!%' ESCAPE '!'
 """);
     }
 
@@ -72,9 +72,9 @@ WHERE c."ContactName" LIKE '!%' ESCAPE '!'
         Assert.Equal(0, count);
         AssertSql(
             """
-SELECT count(*)::int
-FROM "Customers" AS c
-WHERE c."ContactName" LIKE '\' ESCAPE ''
+SELECT CAST(count(*) AS integer)
+FROM "Customers" "c"
+WHERE "c"."ContactName" LIKE '\' ESCAPE ''
 """);
     }
 
@@ -87,9 +87,9 @@ WHERE c."ContactName" LIKE '\' ESCAPE ''
         Assert.Equal(34, count);
         AssertSql(
             """
-SELECT count(*)::int
-FROM "Customers" AS c
-WHERE c."ContactName" ILIKE '%M%'
+SELECT CAST(count(*) AS integer)
+FROM "Customers" "c"
+WHERE "c"."ContactName" ILIKE '%M%'
 """);
     }
 
@@ -102,9 +102,9 @@ WHERE c."ContactName" ILIKE '%M%'
         Assert.Equal(0, count);
         AssertSql(
             """
-SELECT count(*)::int
-FROM "Customers" AS c
-WHERE c."ContactName" ILIKE '!%' ESCAPE '!'
+SELECT CAST(count(*) AS integer)
+FROM "Customers" "c"
+WHERE "c"."ContactName" ILIKE '!%' ESCAPE '!'
 """);
     }
 
@@ -117,9 +117,9 @@ WHERE c."ContactName" ILIKE '!%' ESCAPE '!'
         Assert.Equal(57, count);
         AssertSql(
             """
-SELECT count(*)::int
-FROM "Customers" AS c
-WHERE c."ContactName" NOT ILIKE '%M%' OR c."ContactName" IS NULL
+SELECT CAST(count(*) AS integer)
+FROM "Customers" "c"
+WHERE "c"."ContactName" NOT ILIKE '%M%' OR "c"."ContactName" IS NULL
 """);
     }
 
@@ -139,6 +139,12 @@ WHERE c."ContactName" NOT ILIKE '%M%' OR c."ContactName" IS NULL
     {
         // H2 2.5 has no collation of an expression, so the provider refuses to write it.
         await Assert.ThrowsAsync<NotSupportedException>(() => base.Collate_case_sensitive(async));
+    }
+
+    public override async Task Collate_case_sensitive_constant(bool async)
+    {
+        // H2 2.5 has no collation of an expression, so the provider refuses to write it.
+        await Assert.ThrowsAsync<NotSupportedException>(() => base.Collate_case_sensitive_constant(async));
     }
 
     protected override string CaseInsensitiveCollation
@@ -161,9 +167,9 @@ WHERE c."ContactName" NOT ILIKE '%M%' OR c."ContactName" IS NULL
 
         AssertSql(
             """
-SELECT o."OrderID", o."CustomerID", o."EmployeeID", o."OrderDate"
-FROM "Orders" AS o
-ORDER BY o."OrderDate" <-> TIMESTAMP '1997-06-28T00:00:00' NULLS FIRST
+SELECT "o"."OrderID", "o"."CustomerID", "o"."EmployeeID", "o"."OrderDate"
+FROM "Orders" "o"
+ORDER BY ____ef_distance("o"."OrderDate", TIMESTAMP '1997-06-28 00:00:00') NULLS FIRST
 LIMIT 1
 """);
     }
@@ -178,9 +184,9 @@ LIMIT 1
 
         AssertSql(
             """
-SELECT count(*)::int
-FROM "Customers" AS c
-WHERE reverse(c."ContactName") = 'srednA airaM'
+SELECT CAST(count(*) AS integer)
+FROM "Customers" "c"
+WHERE ____ef_reverse("c"."ContactName") = 'srednA airaM'
 """);
     }
 
@@ -195,9 +201,9 @@ WHERE reverse(c."ContactName") = 'srednA airaM'
 
         AssertSql(
             """
-SELECT count(*)::int
-FROM "Customers" AS c
-WHERE string_to_array(c."ContactName", ' ') = ARRAY['Maria','Anders']::text[]
+SELECT CAST(count(*) AS integer)
+FROM "Customers" "c"
+WHERE ____ef_string_to_array("c"."ContactName", ' ') = ARRAY ['Maria', 'Anders']
 """);
     }
 
@@ -207,13 +213,16 @@ WHERE string_to_array(c."ContactName", ' ') = ARRAY['Maria','Anders']::text[]
         using var context = CreateContext();
         var count = context.Customers.Count(c => EF.Functions.StringToArray(c.ContactName, " ", "Maria") == new[] { null, "Anders" });
 
-        Assert.Equal(1, count);
+        // H2 compares array elements with SQL equality, so a NULL element makes the whole
+        // comparison UNKNOWN; PostgreSQL's array equality treats NULLs at the same position as
+        // equal. The row is therefore not selected on H2.
+        Assert.Equal(0, count);
 
         AssertSql(
             """
-SELECT count(*)::int
-FROM "Customers" AS c
-WHERE string_to_array(c."ContactName", ' ', 'Maria') = ARRAY[NULL,'Anders']::text[]
+SELECT CAST(count(*) AS integer)
+FROM "Customers" "c"
+WHERE ____ef_string_to_array_null("c"."ContactName", ' ', 'Maria') = ARRAY [NULL, 'Anders']
 """);
     }
 
@@ -225,9 +234,9 @@ WHERE string_to_array(c."ContactName", ' ', 'Maria') = ARRAY[NULL,'Anders']::tex
         Assert.Equal(830, count);
         AssertSql(
             """
-SELECT count(*)::int
-FROM "Orders" AS o
-WHERE to_date(COALESCE(o."OrderDate"::text, ''), 'YYYY-MM-DD') < DATE '2000-01-01'
+SELECT CAST(count(*) AS integer)
+FROM "Orders" "o"
+WHERE ____ef_to_date(COALESCE(CAST("o"."OrderDate" AS text), ''), 'YYYY-MM-DD') < DATE '2000-01-01'
 """);
     }
 
@@ -239,9 +248,9 @@ WHERE to_date(COALESCE(o."OrderDate"::text, ''), 'YYYY-MM-DD') < DATE '2000-01-0
         Assert.Equal(830, count);
         AssertSql(
             """
-SELECT count(*)::int
-FROM "Orders" AS o
-WHERE to_timestamp(COALESCE(o."OrderDate"::text, ''), 'YYYY-MM-DD') < TIMESTAMPTZ '2000-01-01T00:00:00Z'
+SELECT CAST(count(*) AS integer)
+FROM "Orders" "o"
+WHERE ____ef_to_timestamp(COALESCE(CAST("o"."OrderDate" AS text), ''), 'YYYY-MM-DD') < TIMESTAMP WITH TIME ZONE '2000-01-01 00:00:00+00'
 """);
     }
 

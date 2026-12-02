@@ -109,6 +109,7 @@ public class H2RelationalConnection : RelationalConnection, IH2RelationalConnect
             ? new H2Connection()
             : new H2Connection(ConnectionString);
         H2JsonPathUdfs.Register(connection);
+        H2DbFunctionUdfs.Register(connection);
         return connection;
     }
 

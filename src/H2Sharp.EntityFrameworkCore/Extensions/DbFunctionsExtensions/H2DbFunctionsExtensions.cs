@@ -48,6 +48,80 @@ public static class H2DbFunctionsExtensions
         => throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ILike)));
 
     /// <summary>
+    ///     Reverses a string. H2 has no <c>reverse()</c>; the provider registers it as a function.
+    /// </summary>
+    /// <param name="_">The <see cref="DbFunctions" /> instance.</param>
+    /// <param name="value">The string that is to be reversed.</param>
+    /// <returns>The reversed string.</returns>
+    public static string Reverse(this DbFunctions _, string value)
+        => throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(Reverse)));
+
+    /// <summary>
+    ///     Splits <paramref name="value" /> at occurrences of <paramref name="delimiter" />.
+    /// </summary>
+    /// <param name="_">The <see cref="DbFunctions" /> instance.</param>
+    /// <param name="value">The string to be split.</param>
+    /// <param name="delimiter">
+    ///     If <see langword="null" />, each character becomes a separate element. If empty, the
+    ///     whole string is one element.
+    /// </param>
+    /// <returns>The resulting text array.</returns>
+    public static string[] StringToArray(this DbFunctions _, string value, string delimiter)
+        => throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(StringToArray)));
+
+    /// <summary>
+    ///     Splits <paramref name="value" /> at occurrences of <paramref name="delimiter" /> and
+    ///     replaces fields equal to <paramref name="nullString" /> with <see langword="null" />.
+    /// </summary>
+    /// <param name="_">The <see cref="DbFunctions" /> instance.</param>
+    /// <param name="value">The string to be split.</param>
+    /// <param name="delimiter">The delimiter; see the two-argument <c>StringToArray</c>.</param>
+    /// <param name="nullString">The field value that becomes <see langword="null" />.</param>
+    /// <returns>The resulting text array.</returns>
+    public static string[] StringToArray(this DbFunctions _, string value, string delimiter, string nullString)
+        => throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(StringToArray)));
+
+    /// <summary>
+    ///     Returns the distance between two timestamps as an interval, suitable for sorting.
+    /// </summary>
+    /// <param name="_">The <see cref="DbFunctions" /> instance.</param>
+    /// <param name="a">The first timestamp.</param>
+    /// <param name="b">The second timestamp.</param>
+    /// <returns>The absolute difference.</returns>
+    public static TimeSpan Distance(this DbFunctions _, DateTime a, DateTime b)
+        => throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(Distance)));
+
+    /// <summary>
+    ///     Returns the distance between two dates in days.
+    /// </summary>
+    /// <param name="_">The <see cref="DbFunctions" /> instance.</param>
+    /// <param name="a">The first date.</param>
+    /// <param name="b">The second date.</param>
+    /// <returns>The absolute difference in days.</returns>
+    public static int Distance(this DbFunctions _, DateOnly a, DateOnly b)
+        => throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(Distance)));
+
+    /// <summary>
+    ///     Converts a string to a date according to a PostgreSQL-style format mask.
+    /// </summary>
+    /// <param name="_">The <see cref="DbFunctions" /> instance.</param>
+    /// <param name="value">The string to be converted.</param>
+    /// <param name="format">The format of the input date.</param>
+    /// <returns>The parsed date.</returns>
+    public static DateOnly ToDate(this DbFunctions _, string value, string format)
+        => throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToDate)));
+
+    /// <summary>
+    ///     Converts a string to a timestamp according to a PostgreSQL-style format mask.
+    /// </summary>
+    /// <param name="_">The <see cref="DbFunctions" /> instance.</param>
+    /// <param name="value">The string to be converted.</param>
+    /// <param name="format">The format of the input timestamp.</param>
+    /// <returns>The parsed timestamp.</returns>
+    public static DateTime ToTimestamp(this DbFunctions _, string value, string format)
+        => throw new InvalidOperationException(CoreStrings.FunctionOnClient(nameof(ToTimestamp)));
+
+    /// <summary>
     ///     Returns whether the row value represented by <paramref name="a" /> is greater than the row value represented by
     ///     <paramref name="b" />.
     /// </summary>

@@ -1996,3 +1996,35 @@ JSON-функции регистрируются на data source провайд
 Итог: `JsonStringQueryTest` — **11/11**, `JsonDomQueryTest` — **32/32**.
 Полный functional — **22690 passed / 0 failed / 171 skipped** на `net9.0` и `net10.0`;
 unit 172/172, model 325/325 на обоих TFM.
+
+### `NorthwindDbFunctionsQueryH2Test` включён (2 декабря 2026)
+
+Класс снят из `Compile Remove`, его bases — из `IgnoredTestBases`; **42/42**.
+`Like`/`Like_identity`/`Like_literal_with_escape` и `ILIKE` — нативные H2-операции
+(`H2LikeTranslator` уже умел ILIKE). Остальные функции H2 2.5 не знает, поэтому:
+
+* в `H2DbFunctionsExtensions` добавлены `Reverse`, `StringToArray` (2 и 3 аргумента),
+  `Distance(DateTime, DateTime)`/`Distance(DateOnly, DateOnly)`, `ToDate`,
+  `ToTimestamp` — с сигнатурами Npgsql-форка;
+* `H2DbFunctionsTranslator` переводит их в зарегистрированные функции
+  `H2DbFunctionUdfs`: `____ef_reverse`, `____ef_string_to_array`,
+  `____ef_string_to_array_null`, `____ef_distance`, `____ef_distance_date`,
+  `____ef_to_date`, `____ef_to_timestamp`;
+* формат `ToDate`/`ToTimestamp` переводится из PostgreSQL-маски в .NET для
+  фиксированных токенов (`YYYY`, `YY`, `MM`, `DD`, `HH24`, `HH12`, `MI`, `MS`, `US`,
+  `SS`); лишний хвост входа после шаблона игнорируется, как в PG;
+* в движке `ClrValueConverter` научился передавать в UDF `DateOnly`, `TimeOnly`,
+  `TimeSpan` и одномерные CLR-массивы (результат — `TypeInfo` ARRAY компонентного типа),
+  поэтому `string[]`-результат `StringToArray` и `TimeSpan`-результат `Distance`
+  работают как обычные SQL-значения.
+
+`StringToArray_with_null_string` закрепляет расхождение: PG-равенство массивов считает
+NULL на одной позиции равным, H2 сравнивает элементы SQL-равенством и получает UNKNOWN,
+поэтому запрос не выбирает строку. Тест ожидает 0 и называет причину.
+
+Обе `Collate`-формы (`Collate_case_sensitive` и `Collate_case_sensitive_constant`)
+по-прежнему ожидают `NotSupportedException`: H2 2.5 не умеет COLLATE выражения (D-002),
+и UDF здесь не применим — это синтаксис, а не функция.
+
+Полный functional с классом — **22732 passed / 0 failed / 171 skipped** на `net9.0`
+и `net10.0`; движковый gate — 6859 passed, ADO — 894.
