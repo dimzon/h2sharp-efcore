@@ -1856,3 +1856,28 @@ SQL-базлайны уже были в форме H2, а расхождения
 Итог класса: **597 passed / 1 skipped / 0 failed**. Полный functional с включённым
 классом — **22072 passed / 0 failed / 167 skipped** на `net9.0` и `net10.0`;
 unit 164/164 и model 325/325 на обоих TFM.
+
+### `BigIntegerQueryTest` и `NavigationTest` включены (2 декабря 2026)
+
+`BigIntegerQueryTest` упирался не в SQL, а в чтение NUMERIC: `H2DataReader` не знал
+`GetFieldValue<BigInteger>()`, базовый `DbDataReader` брал `GetValue()`, а для NUMERIC
+шире `System.Decimal` тот возвращает строку — отсюда `InvalidCastException` на каждом
+тесте. В движок добавлен явный путь `GetFieldValue<BigInteger>()` через
+`Value.getBigInteger()` (аналог JDBC `ResultSet.getBigDecimal()`), с тестом
+`H2DataReaderCastTests.GetFieldValueReadsNumericAsBigIntegerBeyondDecimalRange`.
+Остальные расхождения — только форма базлайна H2: quoted-алиасы и `FROM "Entities" "e"`
+вместо `FROM "Entities" AS e`; базлайны переписаны на фактический SQL H2. 14/14.
+
+`NavigationTest` не компилировался из-за PG-свойства `Database` у connection string
+builder (заменено на `DataSource`) и падал, потому что в форке потерян
+`GoTContext.OnModelCreating`, вызывающий `ConfigAction`; override восстановлен, оба
+теста проходят.
+
+Полный functional после включения обоих классов — **22088 passed / 0 failed / 167 skipped**
+на `net9.0` и `net10.0`; движковый gate (`Category!=BlockedByPort`) — 6859 passed / 0 failed.
+
+`EnumQueryTest` проверен и пока остаётся вне компиляции. У H2 2.5 есть настоящий
+`ENUM`, и DDL создаёт колонки, но `MapEnum`-путь провайдера ещё не переводит значения:
+H2-тип содержит `('HAPPY', 'SAD')`, а параметр уходит как `0` (byte-enum) без
+преобразования в H2-label. Нужна доработка enum mapping (DDL, литералы, параметры,
+массивы), а не переписывание базлайнов; при её появлении тест включается.

@@ -23,9 +23,9 @@ public class BigIntegerQueryTest : QueryTestBase<BigIntegerQueryTest.BigIntegerQ
 
         AssertSql(
             """
-SELECT e."Id", e."BigInteger"
-FROM "Entities" AS e
-WHERE abs(e."BigInteger") = 1
+SELECT "e"."Id", "e"."BigInteger"
+FROM "Entities" "e"
+WHERE abs("e"."BigInteger") = 1
 """);
     }
 
@@ -39,9 +39,9 @@ WHERE abs(e."BigInteger") = 1
 
         AssertSql(
             """
-SELECT e."Id", e."BigInteger"
-FROM "Entities" AS e
-WHERE power(e."BigInteger", 2) = 4
+SELECT "e"."Id", "e"."BigInteger"
+FROM "Entities" "e"
+WHERE power("e"."BigInteger", 2) = 4
 """);
     }
 
@@ -55,9 +55,9 @@ WHERE power(e."BigInteger", 2) = 4
 
         AssertSql(
             """
-SELECT e."Id", e."BigInteger"
-FROM "Entities" AS e
-WHERE GREATEST(e."BigInteger", 1) = 1
+SELECT "e"."Id", "e"."BigInteger"
+FROM "Entities" "e"
+WHERE GREATEST("e"."BigInteger", 1) = 1
 """);
     }
 
@@ -71,9 +71,9 @@ WHERE GREATEST(e."BigInteger", 1) = 1
 
         AssertSql(
             """
-SELECT e."Id", e."BigInteger"
-FROM "Entities" AS e
-WHERE LEAST(e."BigInteger", 1) = 1
+SELECT "e"."Id", "e"."BigInteger"
+FROM "Entities" "e"
+WHERE LEAST("e"."BigInteger", 1) = 1
 """);
     }
 
@@ -87,9 +87,9 @@ WHERE LEAST(e."BigInteger", 1) = 1
 
         AssertSql(
             """
-SELECT e."Id", e."BigInteger"
-FROM "Entities" AS e
-WHERE e."BigInteger" = 0
+SELECT "e"."Id", "e"."BigInteger"
+FROM "Entities" "e"
+WHERE "e"."BigInteger" = 0
 """);
     }
 
@@ -103,9 +103,9 @@ WHERE e."BigInteger" = 0
 
         AssertSql(
             """
-SELECT e."Id", e."BigInteger"
-FROM "Entities" AS e
-WHERE e."BigInteger" = 1
+SELECT "e"."Id", "e"."BigInteger"
+FROM "Entities" "e"
+WHERE "e"."BigInteger" = 1
 """);
     }
 
@@ -119,9 +119,9 @@ WHERE e."BigInteger" = 1
 
         AssertSql(
             """
-SELECT e."Id", e."BigInteger"
-FROM "Entities" AS e
-WHERE e."BigInteger" % 2 = 0
+SELECT "e"."Id", "e"."BigInteger"
+FROM "Entities" "e"
+WHERE "e"."BigInteger" % 2 = 0
 """);
     }
 

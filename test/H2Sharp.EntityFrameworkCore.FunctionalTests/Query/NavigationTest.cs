@@ -69,6 +69,13 @@ public class GoTContext(DbContextOptions options) : DbContext(options)
     public DbSet<GoTPerson> People { get; set; }
     public Func<ModelBuilder, int> ConfigAction { get; set; }
 
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // The test sets ConfigAction after constructing the context and before the first access
+        // to Model, which is when the model is built on EF Core 9 and later. The fork lost this
+        // override; without it the navigations are still unconventioned when validation runs.
+        ConfigAction?.Invoke(modelBuilder);
+    }
 }
 
 public class NavigationTestFixture
@@ -81,7 +88,7 @@ public class NavigationTestFixture
             .AddEntityFrameworkH2()
             .BuildServiceProvider();
 
-        var connStrBuilder = new H2ConnectionStringBuilder(TestEnvironment.DefaultConnection) { Database = "StateManagerBug" };
+        var connStrBuilder = new H2ConnectionStringBuilder(TestEnvironment.DefaultConnection) { DataSource = "StateManagerBug" };
 
         _options = new DbContextOptionsBuilder()
             .UseH2(connStrBuilder.ConnectionString)

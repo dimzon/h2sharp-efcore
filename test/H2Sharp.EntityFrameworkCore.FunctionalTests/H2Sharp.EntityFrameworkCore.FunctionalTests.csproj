@@ -50,13 +50,11 @@
     <Compile Remove="Query\TPCGearsOfWarQueryH2Test.cs" />
     <Compile Remove="Query\TPTGearsOfWarQueryH2Fixture.cs" />
     <Compile Remove="Query\TPTGearsOfWarQueryH2Test.cs" />
-    <Compile Remove="Query\BigIntegerQueryTest.cs" />
     <Compile Remove="Query\CitextQueryTest.cs" />
     <Compile Remove="Query\EnumQueryTest.cs" />
     <Compile Remove="Query\FullTextSearchDbFunctionsH2Test.cs" />
     <Compile Remove="Query\FuzzyStringMatchQueryH2Test.cs" />
     <Compile Remove="Query\IncludeH2Fixture.cs" />
-    <Compile Remove="Query\NavigationTest.cs" />
     <Compile Remove="Query\NodaTimeQueryH2Test.cs" />
     <Compile Remove="Query\TimestampQueryTest.cs" />
     <Compile Remove="Query\TrigramsQueryH2Test.cs" />
