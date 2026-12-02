@@ -21,9 +21,9 @@ public class UdfDbFunctionH2Tests : UdfDbFunctionTestBase<UdfDbFunctionH2Tests.U
 
         AssertSql(
             """
-SELECT count(*)::int
-FROM "Customers" AS c
-WHERE "IsDate"(c."FirstName") = FALSE
+SELECT CAST(count(*) AS integer)
+FROM "Customers" "c"
+WHERE "IsDate"("c"."FirstName") = FALSE
 """);
     }
 
@@ -36,9 +36,9 @@ WHERE "IsDate"(c."FirstName") = FALSE
             """
 $__customerId_0='3'
 
-SELECT length(c."LastName")
-FROM "Customers" AS c
-WHERE c."Id" = $__customerId_0
+SELECT length("c"."LastName")
+FROM "Customers" "c"
+WHERE "c"."Id" = $__customerId_0
 LIMIT 2
 """);
     }
@@ -57,7 +57,7 @@ LIMIT 2
 $__customerId_0='1'
 
 SELECT "CustomerOrderCount"($__customerId_0)
-FROM "Customers" AS c
+FROM "Customers" "c"
 """);
     }
 
@@ -68,9 +68,9 @@ FROM "Customers" AS c
 
         AssertSql(
             """
-SELECT c."LastName", "CustomerOrderCount"(c."Id") AS "OrderCount"
-FROM "Customers" AS c
-WHERE c."Id" = 1
+SELECT "c"."LastName", "CustomerOrderCount"("c"."Id") AS "OrderCount"
+FROM "Customers" "c"
+WHERE "c"."Id" = 1
 LIMIT 2
 """);
     }
@@ -82,9 +82,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT c."LastName", "CustomerOrderCount"(1) AS "OrderCount"
-FROM "Customers" AS c
-WHERE c."Id" = 1
+SELECT "c"."LastName", "CustomerOrderCount"(1) AS "OrderCount"
+FROM "Customers" "c"
+WHERE "c"."Id" = 1
 LIMIT 2
 """);
     }
@@ -98,9 +98,9 @@ LIMIT 2
             """
 $__customerId_0='1'
 
-SELECT c."LastName", "CustomerOrderCount"($__customerId_0) AS "OrderCount"
-FROM "Customers" AS c
-WHERE c."Id" = $__customerId_0
+SELECT "c"."LastName", "CustomerOrderCount"($__customerId_0) AS "OrderCount"
+FROM "Customers" "c"
+WHERE "c"."Id" = $__customerId_0
 LIMIT 2
 """);
     }
@@ -115,9 +115,9 @@ LIMIT 2
 $__starCount_1='3'
 $__customerId_0='3'
 
-SELECT c."LastName", "StarValue"($__starCount_1, "CustomerOrderCount"($__customerId_0)) AS "OrderCount"
-FROM "Customers" AS c
-WHERE c."Id" = $__customerId_0
+SELECT "c"."LastName", "StarValue"($__starCount_1, "CustomerOrderCount"($__customerId_0)) AS "OrderCount"
+FROM "Customers" "c"
+WHERE "c"."Id" = $__customerId_0
 LIMIT 2
 """);
     }
@@ -129,9 +129,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT lower(c."Id"::text)
-FROM "Customers" AS c
-WHERE "IsTopCustomer"(c."Id")
+SELECT lower(CAST("c"."Id" AS text))
+FROM "Customers" "c"
+WHERE "IsTopCustomer"("c"."Id")
 """);
     }
 
@@ -144,9 +144,9 @@ WHERE "IsTopCustomer"(c."Id")
             """
 $__startDate_0='2000-04-01T00:00:00.0000000' (Nullable = true) (DbType = DateTime)
 
-SELECT c."Id"
-FROM "Customers" AS c
-WHERE "GetCustomerWithMostOrdersAfterDate"($__startDate_0) = c."Id"
+SELECT "c"."Id"
+FROM "Customers" "c"
+WHERE "GetCustomerWithMostOrdersAfterDate"($__startDate_0) = "c"."Id"
 LIMIT 2
 """);
     }
@@ -160,9 +160,9 @@ LIMIT 2
             """
 $__period_0='0'
 
-SELECT c."Id"
-FROM "Customers" AS c
-WHERE c."Id" = "GetCustomerWithMostOrdersAfterDate"("GetReportingPeriodStartDate"($__period_0))
+SELECT "c"."Id"
+FROM "Customers" "c"
+WHERE "c"."Id" = "GetCustomerWithMostOrdersAfterDate"("GetReportingPeriodStartDate"($__period_0))
 LIMIT 2
 """);
     }
@@ -174,9 +174,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT c."Id"
-FROM "Customers" AS c
-WHERE c."Id" = "GetCustomerWithMostOrdersAfterDate"("GetReportingPeriodStartDate"(0))
+SELECT "c"."Id"
+FROM "Customers" "c"
+WHERE "c"."Id" = "GetCustomerWithMostOrdersAfterDate"("GetReportingPeriodStartDate"(0))
 LIMIT 2
 """);
     }
@@ -188,9 +188,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT c."LastName", "CustomerOrderCount"(c."Id") AS "OrderCount"
-FROM "Customers" AS c
-WHERE c."Id" = 2
+SELECT "c"."LastName", "CustomerOrderCount"("c"."Id") AS "OrderCount"
+FROM "Customers" "c"
+WHERE "c"."Id" = 2
 LIMIT 2
 """);
     }
@@ -202,9 +202,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT c."LastName", "CustomerOrderCount"(2) AS "OrderCount"
-FROM "Customers" AS c
-WHERE c."Id" = 2
+SELECT "c"."LastName", "CustomerOrderCount"(2) AS "OrderCount"
+FROM "Customers" "c"
+WHERE "c"."Id" = 2
 LIMIT 2
 """);
     }
@@ -218,9 +218,9 @@ LIMIT 2
             """
 $__customerId_0='2'
 
-SELECT c."LastName", "CustomerOrderCount"($__customerId_0) AS "OrderCount"
-FROM "Customers" AS c
-WHERE c."Id" = $__customerId_0
+SELECT "c"."LastName", "CustomerOrderCount"($__customerId_0) AS "OrderCount"
+FROM "Customers" "c"
+WHERE "c"."Id" = $__customerId_0
 LIMIT 2
 """);
     }
@@ -235,9 +235,9 @@ LIMIT 2
 $__starCount_1='3'
 $__customerId_0='1'
 
-SELECT c."LastName", "StarValue"($__starCount_1, "CustomerOrderCount"($__customerId_0)) AS "OrderCount"
-FROM "Customers" AS c
-WHERE c."Id" = $__customerId_0
+SELECT "c"."LastName", "StarValue"($__starCount_1, "CustomerOrderCount"($__customerId_0)) AS "OrderCount"
+FROM "Customers" "c"
+WHERE "c"."Id" = $__customerId_0
 LIMIT 2
 """);
     }
@@ -249,9 +249,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT c."Id"
-FROM "Customers" AS c
-ORDER BY c."Id" NULLS FIRST
+SELECT "c"."Id"
+FROM "Customers" "c"
+ORDER BY "c"."Id" NULLS FIRST
 """);
     }
 
@@ -262,9 +262,9 @@ ORDER BY c."Id" NULLS FIRST
 
         AssertSql(
             """
-SELECT c."Id"
-FROM "Customers" AS c
-WHERE 3 = abs("CustomerOrderCount"(c."Id"))
+SELECT "c"."Id"
+FROM "Customers" "c"
+WHERE 3 = abs("CustomerOrderCount"("c"."Id"))
 LIMIT 2
 """);
     }
@@ -276,9 +276,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT c."Id"
-FROM "Customers" AS c
-WHERE 3 = "CustomerOrderCount"(abs(c."Id"))
+SELECT "c"."Id"
+FROM "Customers" "c"
+WHERE 3 = "CustomerOrderCount"(abs("c"."Id"))
 LIMIT 2
 """);
     }
@@ -290,10 +290,10 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT dbo."IdentityString"(c."FirstName")
-FROM "Orders" AS o
-INNER JOIN "Customers" AS c ON o."CustomerId" = c."Id"
-ORDER BY o."Id" NULLS FIRST
+SELECT "IdentityString"("c"."FirstName")
+FROM "Orders" "o"
+INNER JOIN "Customers" "c" ON "o"."CustomerId" = "c"."Id"
+ORDER BY "o"."Id" NULLS FIRST
 LIMIT 1
 """);
     }
@@ -309,9 +309,9 @@ LIMIT 1
 
         AssertSql(
             """
-SELECT "StarValue"(4, c."Id") AS "Id", "DollarValue"(2, c."LastName") AS "LastName"
-FROM "Customers" AS c
-WHERE c."Id" = 1
+SELECT "StarValue"(4, "c"."Id") AS "Id", "DollarValue"(2, "c"."LastName") AS "LastName"
+FROM "Customers" "c"
+WHERE "c"."Id" = 1
 LIMIT 2
 """);
     }
@@ -323,9 +323,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT count(*)::int
-FROM "Customers" AS c
-WHERE "IsDate"(c."FirstName") = FALSE
+SELECT CAST(count(*) AS integer)
+FROM "Customers" "c"
+WHERE "IsDate"("c"."FirstName") = FALSE
 """);
     }
 
@@ -338,9 +338,9 @@ WHERE "IsDate"(c."FirstName") = FALSE
             """
 $__customerId_0='3'
 
-SELECT length(c."LastName")
-FROM "Customers" AS c
-WHERE c."Id" = $__customerId_0
+SELECT length("c"."LastName")
+FROM "Customers" "c"
+WHERE "c"."Id" = $__customerId_0
 LIMIT 2
 """);
     }
@@ -355,7 +355,7 @@ LIMIT 2
 $__customerId_1='1'
 
 SELECT "CustomerOrderCount"($__customerId_1)
-FROM "Customers" AS c
+FROM "Customers" "c"
 """);
     }
 
@@ -366,9 +366,9 @@ FROM "Customers" AS c
 
         AssertSql(
             """
-SELECT c."LastName", "CustomerOrderCount"(c."Id") AS "OrderCount"
-FROM "Customers" AS c
-WHERE c."Id" = 1
+SELECT "c"."LastName", "CustomerOrderCount"("c"."Id") AS "OrderCount"
+FROM "Customers" "c"
+WHERE "c"."Id" = 1
 LIMIT 2
 """);
     }
@@ -380,9 +380,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT c."LastName", "CustomerOrderCount"(1) AS "OrderCount"
-FROM "Customers" AS c
-WHERE c."Id" = 1
+SELECT "c"."LastName", "CustomerOrderCount"(1) AS "OrderCount"
+FROM "Customers" "c"
+WHERE "c"."Id" = 1
 LIMIT 2
 """);
     }
@@ -396,9 +396,9 @@ LIMIT 2
             """
 $__customerId_0='1'
 
-SELECT c."LastName", "CustomerOrderCount"($__customerId_0) AS "OrderCount"
-FROM "Customers" AS c
-WHERE c."Id" = $__customerId_0
+SELECT "c"."LastName", "CustomerOrderCount"($__customerId_0) AS "OrderCount"
+FROM "Customers" "c"
+WHERE "c"."Id" = $__customerId_0
 LIMIT 2
 """);
     }
@@ -413,9 +413,9 @@ LIMIT 2
 $__starCount_2='3'
 $__customerId_0='3'
 
-SELECT c."LastName", "StarValue"($__starCount_2, "CustomerOrderCount"($__customerId_0)) AS "OrderCount"
-FROM "Customers" AS c
-WHERE c."Id" = $__customerId_0
+SELECT "c"."LastName", "StarValue"($__starCount_2, "CustomerOrderCount"($__customerId_0)) AS "OrderCount"
+FROM "Customers" "c"
+WHERE "c"."Id" = $__customerId_0
 LIMIT 2
 """);
     }
@@ -427,9 +427,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT lower(c."Id"::text)
-FROM "Customers" AS c
-WHERE "IsTopCustomer"(c."Id")
+SELECT lower(CAST("c"."Id" AS text))
+FROM "Customers" "c"
+WHERE "IsTopCustomer"("c"."Id")
 """);
     }
 
@@ -442,9 +442,9 @@ WHERE "IsTopCustomer"(c."Id")
             """
 $__startDate_1='2000-04-01T00:00:00.0000000' (Nullable = true) (DbType = DateTime)
 
-SELECT c."Id"
-FROM "Customers" AS c
-WHERE "GetCustomerWithMostOrdersAfterDate"($__startDate_1) = c."Id"
+SELECT "c"."Id"
+FROM "Customers" "c"
+WHERE "GetCustomerWithMostOrdersAfterDate"($__startDate_1) = "c"."Id"
 LIMIT 2
 """);
     }
@@ -458,9 +458,9 @@ LIMIT 2
             """
 $__period_1='0'
 
-SELECT c."Id"
-FROM "Customers" AS c
-WHERE c."Id" = "GetCustomerWithMostOrdersAfterDate"("GetReportingPeriodStartDate"($__period_1))
+SELECT "c"."Id"
+FROM "Customers" "c"
+WHERE "c"."Id" = "GetCustomerWithMostOrdersAfterDate"("GetReportingPeriodStartDate"($__period_1))
 LIMIT 2
 """);
     }
@@ -472,9 +472,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT c."Id"
-FROM "Customers" AS c
-WHERE c."Id" = "GetCustomerWithMostOrdersAfterDate"("GetReportingPeriodStartDate"(0))
+SELECT "c"."Id"
+FROM "Customers" "c"
+WHERE "c"."Id" = "GetCustomerWithMostOrdersAfterDate"("GetReportingPeriodStartDate"(0))
 LIMIT 2
 """);
     }
@@ -486,9 +486,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT c."LastName", "CustomerOrderCount"(c."Id") AS "OrderCount"
-FROM "Customers" AS c
-WHERE c."Id" = 2
+SELECT "c"."LastName", "CustomerOrderCount"("c"."Id") AS "OrderCount"
+FROM "Customers" "c"
+WHERE "c"."Id" = 2
 LIMIT 2
 """);
     }
@@ -500,9 +500,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT c."LastName", "CustomerOrderCount"(2) AS "OrderCount"
-FROM "Customers" AS c
-WHERE c."Id" = 2
+SELECT "c"."LastName", "CustomerOrderCount"(2) AS "OrderCount"
+FROM "Customers" "c"
+WHERE "c"."Id" = 2
 LIMIT 2
 """);
     }
@@ -516,9 +516,9 @@ LIMIT 2
             """
 $__customerId_1='2'
 
-SELECT c."LastName", "CustomerOrderCount"($__customerId_1) AS "OrderCount"
-FROM "Customers" AS c
-WHERE c."Id" = $__customerId_1
+SELECT "c"."LastName", "CustomerOrderCount"($__customerId_1) AS "OrderCount"
+FROM "Customers" "c"
+WHERE "c"."Id" = $__customerId_1
 LIMIT 2
 """);
     }
@@ -533,9 +533,9 @@ LIMIT 2
 $__starCount_2='3'
 $__customerId_1='1'
 
-SELECT c."LastName", "StarValue"($__starCount_2, "CustomerOrderCount"($__customerId_1)) AS "OrderCount"
-FROM "Customers" AS c
-WHERE c."Id" = $__customerId_1
+SELECT "c"."LastName", "StarValue"($__starCount_2, "CustomerOrderCount"($__customerId_1)) AS "OrderCount"
+FROM "Customers" "c"
+WHERE "c"."Id" = $__customerId_1
 LIMIT 2
 """);
     }
@@ -547,9 +547,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT c."Id"
-FROM "Customers" AS c
-ORDER BY c."Id" NULLS FIRST
+SELECT "c"."Id"
+FROM "Customers" "c"
+ORDER BY "c"."Id" NULLS FIRST
 """);
     }
 
@@ -560,9 +560,9 @@ ORDER BY c."Id" NULLS FIRST
 
         AssertSql(
             """
-SELECT c."Id"
-FROM "Customers" AS c
-WHERE 3 = abs("CustomerOrderCount"(c."Id"))
+SELECT "c"."Id"
+FROM "Customers" "c"
+WHERE 3 = abs("CustomerOrderCount"("c"."Id"))
 LIMIT 2
 """);
     }
@@ -574,9 +574,9 @@ LIMIT 2
 
         AssertSql(
             """
-SELECT c."Id"
-FROM "Customers" AS c
-WHERE 3 = "CustomerOrderCount"(abs(c."Id"))
+SELECT "c"."Id"
+FROM "Customers" "c"
+WHERE 3 = "CustomerOrderCount"(abs("c"."Id"))
 LIMIT 2
 """);
     }
@@ -642,6 +642,22 @@ LIMIT 2
                         argumentsPropagateNullability: args.Select(_ => true).ToList(),
                         methodInfo2.ReturnType,
                         typeMapping: null));
+
+            // The model attributes this function to the dbo schema. Registered .NET functions are
+            // session-scoped and have no schema, so the translation drops it; H2's parser would
+            // otherwise look for a schema object the engine does not create.
+            var identityMethodInfo = typeof(UDFSqlContext).GetMethod(
+                nameof(UDFSqlContext.IdentityString), [typeof(string)]);
+            modelBuilder.HasDbFunction(identityMethodInfo)
+                .HasTranslation(
+                    args => new SqlFunctionExpression(
+                        schema: null,
+                        "IdentityString",
+                        args,
+                        nullable: true,
+                        argumentsPropagateNullability: args.Select(_ => true).ToList(),
+                        identityMethodInfo.ReturnType,
+                        typeMapping: null));
         }
     }
 
@@ -650,7 +666,7 @@ LIMIT 2
         protected override string StoreName { get; } = "UDFDbFunctionH2Tests";
 
         protected override ITestStoreFactory TestStoreFactory
-            => H2TestStoreFactory.Instance;
+            => new H2TestStoreFactory(configureExtensions: UdfSqlFunctions.Register);
 
         protected override Type ContextType { get; } = typeof(H2UDFSqlContext);
 
@@ -659,122 +675,21 @@ LIMIT 2
             base.OnModelCreating(modelBuilder, context);
 
             // We default to mapping DateTime to 'timestamp with time zone', but the seeding data has Unspecified DateTimes which aren't
-            // supported.
-            modelBuilder.Entity<Order>().Property(o => o.OrderDate).HasColumnType("timestamp without time zone");
+            // supported. H2 spells the without-time-zone type just "timestamp".
+            modelBuilder.Entity<Order>().Property(o => o.OrderDate).HasColumnType("timestamp");
 
-            // The following should make us send 'timestamp without time zone' for these functions, but it doesn't:
+            // The following should make us send a plain timestamp for these functions, but it doesn't:
             // https://github.com/dotnet/efcore/issues/25980
             var typeMappingSource = context.GetService<IRelationalTypeMappingSource>();
             modelBuilder.HasDbFunction(typeof(UDFSqlContext).GetMethod(nameof(UDFSqlContext.GetCustomerWithMostOrdersAfterDateStatic)))
-                .HasParameter("startDate").Metadata.TypeMapping = typeMappingSource.GetMapping("timestamp without time zone");
+                .HasParameter("startDate").Metadata.TypeMapping = typeMappingSource.GetMapping("timestamp");
             modelBuilder.HasDbFunction(typeof(UDFSqlContext).GetMethod(nameof(UDFSqlContext.GetCustomerWithMostOrdersAfterDateInstance)))
-                .HasParameter("startDate").Metadata.TypeMapping = typeMappingSource.GetMapping("timestamp without time zone");
+                .HasParameter("startDate").Metadata.TypeMapping = typeMappingSource.GetMapping("timestamp");
         }
 
         protected override async Task SeedAsync(DbContext context)
         {
             await base.SeedAsync(context);
-
-            await context.Database.ExecuteSqlRawAsync(
-                """
-CREATE FUNCTION "CustomerOrderCount" ("customerId" INTEGER) RETURNS INTEGER
-AS $$ SELECT COUNT("Id")::INTEGER FROM "Orders" WHERE "CustomerId" = $1 $$
-LANGUAGE SQL;
-
-CREATE FUNCTION "StarValue" ("starCount" INTEGER, value TEXT) RETURNS TEXT
-AS $$ SELECT repeat('*', $1) || $2 $$
-LANGUAGE SQL;
-
-CREATE FUNCTION "StarValue" ("starCount" INTEGER, value INTEGER) RETURNS TEXT
-AS $$ SELECT repeat('*', $1) || $2 $$
-LANGUAGE SQL;
-
-CREATE FUNCTION "DollarValue" ("starCount" INTEGER, value TEXT) RETURNS TEXT
-AS $$ SELECT repeat('$', $1) || $2 $$
-LANGUAGE SQL;
-
-CREATE FUNCTION "GetReportingPeriodStartDate" (period INTEGER) RETURNS DATE
-AS $$ SELECT DATE '1998-01-01' $$
-LANGUAGE SQL;
-
-CREATE FUNCTION "GetCustomerWithMostOrdersAfterDate" (searchDate TIMESTAMP) RETURNS INTEGER
-AS $$
-    SELECT "CustomerId"
-    FROM "Orders"
-    WHERE "OrderDate" > $1
-    GROUP BY "CustomerId"
-    ORDER BY COUNT("Id") DESC
-    LIMIT 1
-$$ LANGUAGE SQL;
-
-CREATE FUNCTION "IsTopCustomer" ("customerId" INTEGER) RETURNS BOOL
-AS $$ SELECT $1 = 1 $$
-LANGUAGE SQL;
-
-CREATE SCHEMA IF NOT EXISTS dbo;
-
-CREATE FUNCTION dbo."IdentityString" ("customerName" TEXT) RETURNS TEXT
-AS $$ SELECT $1 $$
-LANGUAGE SQL;
-
-CREATE FUNCTION "GetCustomerOrderCountByYear"("customerId" INT)
-RETURNS TABLE ("CustomerId" INT, "Count" INT, "Year" INT)
-AS $$
-    SELECT "CustomerId", COUNT("Id")::INT, EXTRACT(year FROM "OrderDate")::INT
-    FROM "Orders"
-    WHERE "CustomerId" = $1
-    GROUP BY "CustomerId", EXTRACT(year FROM "OrderDate")
-    ORDER BY EXTRACT(year FROM "OrderDate")
-$$ LANGUAGE SQL;
-
-CREATE FUNCTION "StringLength"("s" TEXT) RETURNS INT
-AS $$ SELECT LENGTH($1) $$
-LANGUAGE SQL;
-
-CREATE FUNCTION "GetCustomerOrderCountByYearOnlyFrom2000"("customerId" INT, "onlyFrom2000" BOOL)
-RETURNS TABLE ("CustomerId" INT, "Count" INT, "Year" INT)
-AS $$
-    SELECT $1, COUNT("Id")::INT, EXTRACT(year FROM "OrderDate")::INT
-    FROM "Orders"
-    WHERE "CustomerId" = 1 AND (NOT $2 OR $2 IS NULL OR ($2 AND EXTRACT(year FROM "OrderDate") = 2000))
-    GROUP BY "CustomerId", EXTRACT(year FROM "OrderDate")
-    ORDER BY EXTRACT(year FROM "OrderDate")
-$$ LANGUAGE SQL;
-
-CREATE FUNCTION "GetTopTwoSellingProducts"()
-RETURNS TABLE ("ProductId" INT, "AmountSold" INT)
-AS $$
-    SELECT "ProductId", SUM("Quantity")::INT AS "totalSold"
-    FROM "LineItem"
-    GROUP BY "ProductId"
-    ORDER BY "totalSold" DESC
-    LIMIT 2
-$$ LANGUAGE SQL;
-
-CREATE FUNCTION "GetOrdersWithMultipleProducts"("customerId" INT)
-RETURNS TABLE ("OrderId" INT, "CustomerId" INT, "OrderDate" TIMESTAMP)
-AS $$
-    SELECT o."Id", $1, "OrderDate"
-    FROM "Orders" AS o
-    JOIN "LineItem" li ON o."Id" = li."OrderId"
-    WHERE o."CustomerId" = $1
-    GROUP BY o."Id", "OrderDate"
-    HAVING COUNT("ProductId") > 1
-$$ LANGUAGE SQL;
-
-CREATE FUNCTION "AddValues" (a INT, b INT) RETURNS INT
-AS $$ SELECT $1 + $2 $$ LANGUAGE SQL;
-
-CREATE FUNCTION "IsDate"(s TEXT) RETURNS BOOLEAN
-AS $$
-BEGIN
-    PERFORM s::DATE;
-    RETURN TRUE;
-EXCEPTION WHEN OTHERS THEN
-    RETURN FALSE;
-END;
-$$ LANGUAGE PLPGSQL;
-""");
 
             await context.SaveChangesAsync();
         }

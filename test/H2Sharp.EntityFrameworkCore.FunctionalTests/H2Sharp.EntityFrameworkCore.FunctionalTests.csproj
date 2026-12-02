@@ -55,7 +55,6 @@
     <Compile Remove="Query\NodaTimeQueryH2Test.cs" />
     <Compile Remove="Query\TimestampQueryTest.cs" />
     <Compile Remove="Query\TrigramsQueryH2Test.cs" />
-    <Compile Remove="Query\UdfDbFunctionH2Tests.cs" />
     <Compile Remove="SystemColumnTest.cs" />
   </ItemGroup>
 

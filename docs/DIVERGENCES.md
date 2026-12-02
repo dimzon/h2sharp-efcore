@@ -1936,3 +1936,27 @@ alias-таблицу, `bytea`/`text`/`uuid`/`json`/`int[]` — через H2-а�
 свойства (`macaddr`, `hstore`, `jsonb`, `xid`, `regconfig`) в этих 30 тестах не
 участвуют. Класс снят с `Compile Remove`; 30/30. Полный functional — **22544 passed /
 0 failed / 168 skipped** на `net9.0` и `net10.0`.
+
+### `UdfDbFunctionH2Tests` включён на `RegisterUdf` (2 декабря 2026)
+
+Фикстура больше не создаёт функции через PostgreSQL `CREATE FUNCTION ... LANGUAGE SQL`:
+все скалярные функции зарегистрированы через `IH2Extensions.RegisterUdf`, табличные —
+через `RegisterTableUdf` (ADR-001, D-037). Реализации, которым нужны данные, читают
+`H2Database.CurrentSessionConnection`, то есть ту же сессию и транзакцию, что и внешний
+запрос; это тот же приём, которым уже пользуется `NorthwindTableUdfs`.
+
+Три H2-особенности, закреплённые в `UdfSqlFunctions`:
+
+* Коррелированная табличная функция опрашивается на список колонок ещё при подготовке
+  запроса, когда внешняя колонка не имеет значения и аргумент приходит NULL. Параметры
+  таких функций объявлены nullable, и NULL отвечает пустым результатом с колонками;
+  строки запрашиваются заново на каждом выполнении.
+* `TIME`/`TIMESTAMP` в модели заданы H2-именами (`timestamp`), а не PG
+  `timestamp without time zone`.
+* `[DbFunction(Schema = "dbo")]` у `IdentityString` переведён в вызов без схемы:
+  зарегистрированные .NET-функции живут в сессии и не являются schema-объектами,
+  поэтому парсер не ищет `dbo."IdentityString"`.
+
+Базлайны переписаны на фактический SQL H2: quoted-алиасы, `CAST(count(*) AS integer)`,
+`CAST("c"."Id" AS text)`. Итог: **103 passed / 3 skipped / 0 failed**.
+Полный functional — **22647 passed / 0 failed / 171 skipped** на `net9.0` и `net10.0`.

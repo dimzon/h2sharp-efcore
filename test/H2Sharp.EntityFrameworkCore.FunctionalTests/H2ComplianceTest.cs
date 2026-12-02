@@ -13,7 +13,6 @@ public class H2ComplianceTest : RelationalComplianceTestBase
         // Not implemented
         typeof(CompiledModelTestBase), typeof(CompiledModelRelationalTestBase), // #3087
         typeof(FromSqlSprocQueryTestBase<>),
-        typeof(UdfDbFunctionTestBase<>),
         typeof(UpdateSqlGeneratorTestBase),
 
         // Postgres-only: these bases rely on Npgsql DbFunctions, GlobalTypeMapper, PostGIS
