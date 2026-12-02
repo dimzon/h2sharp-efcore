@@ -337,6 +337,22 @@ public class H2ArrayTypeMapping<TCollection, TConcreteCollection, TElement> : H2
             value = bytes.Select(b => (short)b).ToArray();
         }
 
+        if (typeof(System.Runtime.CompilerServices.ITuple).IsAssignableFrom(typeof(TElement)))
+        {
+            // EF represents the closure as Tuple[] (or ValueTuple[]) and its row-value
+            // converter refuses to make a parameter from it. H2 reads the array as
+            // ARRAY of ROW, so hand it over as the parameter value untouched.
+            DbParameter tupleParameter = base.CreateParameter(
+                command, name, value: null, nullable, direction);
+            if (tupleParameter is not H2Parameter tupleH2Parameter)
+            {
+                return tupleParameter;
+            }
+
+            tupleH2Parameter.Value = value;
+            return tupleParameter;
+        }
+
         var param = base.CreateParameter(command, name, value, nullable, direction);
         if (param is not H2Parameter)
         {

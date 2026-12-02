@@ -190,10 +190,22 @@ guard для JSON-коллекции и не задевает обычные в�
 внешнего ключа (эталон проверен), поэтому тест ждёт `H2SharpException` и
 сверяет SQL.
 
-После этих правок блокированный набор: **69 passed / 13 failed / 82** на TFM;
-остались `CREATE ALIAS` (stored procedures), row-value параметры
-(`Contains_with_local_tuple_array_closure`), два ComplexNavigations-теста с
-пустой вложенной коллекцией и негативный multidimensional-array тест.
+Stored procedures в H2-фикстуре заменены двумя табличными UDF
+(`"Ten Most Expensive Products"`, `"CustOrderHist"`), зарегистрированными по
+ADR-001. Их колбэки не открывают новое соединение: они читают
+`H2Database.CurrentSessionConnection` — borrowed view текущей сессии и
+транзакции, как и положено CLR-функции в движке. `SqlExecutorH2Test` снят с
+`BlockedByPort` (6/6).
+
+Row-value `Contains` поддержан нативно: `H2ValueMapper` переводит
+Tuple/ValueTuple в `ValueRow`, `H2ArrayTypeMapping` пропускает `Tuple[]`
+параметр без EF row-конвертера, и H2 исполняет
+`(A, B) = ANY (ARRAY of ROW)`. `Contains_with_local_tuple_array_closure`
+проверяет результат и H2-базлайн.
+
+После этих правок блокированный набор: **69 passed / 5 failed / 74** на TFM;
+остались два ComplexNavigations-теста с пустой вложенной коллекцией и
+негативный multidimensional-array тест.
 
 ## Реестр пересмотра: что трогать, когда порт закрывает issue
 

@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using H2Sharp.Data;
 
 namespace H2Sharp.EntityFrameworkCore.TestUtilities;
 
@@ -8,7 +9,8 @@ public class H2TestStoreFactory(
         string? scriptPath = null,
         string? additionalSql = null,
         string? connectionStringOptions = null,
-        bool useConnectionString = false) : RelationalTestStoreFactory
+        bool useConnectionString = false,
+        Action<IH2Extensions>? configureExtensions = null) : RelationalTestStoreFactory
 {
     public static H2TestStoreFactory Instance { get; } = new();
 
@@ -29,12 +31,16 @@ public class H2TestStoreFactory(
     private readonly ConcurrentDictionary<string, TestStore> sharedStores = new(StringComparer.Ordinal);
 
     public override TestStore Create(string storeName)
-        => new H2TestStore(storeName, scriptPath, additionalSql, connectionStringOptions, shared: false, useConnectionString);
+        => new H2TestStore(
+            storeName, scriptPath, additionalSql, connectionStringOptions,
+            shared: false, useConnectionString, configureExtensions);
 
     public override TestStore GetOrCreate(string storeName)
         => sharedStores.GetOrAdd(
             storeName,
-            name => new H2TestStore(name, scriptPath, additionalSql, connectionStringOptions, shared: true, useConnectionString));
+            name => new H2TestStore(
+                name, scriptPath, additionalSql, connectionStringOptions,
+                shared: true, useConnectionString, configureExtensions));
 
     public override IServiceCollection AddProviderServices(IServiceCollection serviceCollection)
         => serviceCollection.AddEntityFrameworkH2();

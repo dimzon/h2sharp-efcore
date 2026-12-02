@@ -99,9 +99,19 @@ WHERE "e"."EmployeeID" = ANY ($__ids_0)
         // Aggregates. Issue #15937.
         => AssertTranslationFailed(() => base.Contains_with_local_anonymous_type_array_closure(async));
 
-    [Trait("Category", "BlockedByPort")]
-    public override Task Contains_with_local_tuple_array_closure(bool async)
-        => Assert.ThrowsAsync<InvalidCastException>(() => base.Contains_with_local_tuple_array_closure(async: true));
+    public override async Task Contains_with_local_tuple_array_closure(bool async)
+    {
+        await base.Contains_with_local_tuple_array_closure(async);
+
+        AssertSql(
+            """
+$__ids_0={ '(1, 2)', '(10248, 11)' } (DbType = String)
+
+SELECT "o"."OrderID", "o"."ProductID", "o"."Discount", "o"."Quantity", "o"."UnitPrice"
+FROM "Order Details" "o"
+WHERE ("o"."OrderID", "o"."ProductID") = ANY ($__ids_0)
+""");
+    }
 
     // H2 2.5 has no ARRAY_REMOVE function, so the inline part of the mix keeps the
     // correlated UNNEST + IS NOT NULL shape instead of array_remove.

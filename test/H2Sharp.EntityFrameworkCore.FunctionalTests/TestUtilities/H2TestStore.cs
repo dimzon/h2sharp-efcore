@@ -1,6 +1,7 @@
 using System.Data;
 using System.Data.Common;
 using System.Text.RegularExpressions;
+using H2Sharp.Data;
 using H2Sharp.EntityFrameworkCore.Infrastructure;
 using H2Sharp.EntityFrameworkCore.Storage;
 
@@ -48,10 +49,11 @@ public class H2TestStore : RelationalTestStore
         string? additionalSql = null,
         string? connectionStringOptions = null,
         bool shared = true,
-        bool useConnectionString = false)
+        bool useConnectionString = false,
+        Action<IH2Extensions>? configureExtensions = null)
         : this(
             name, scriptPath, additionalSql, shared, useConnectionString,
-            CreateConnectionString(name, connectionStringOptions))
+            CreateConnectionString(name, connectionStringOptions), configureExtensions)
     {
     }
 
@@ -61,10 +63,13 @@ public class H2TestStore : RelationalTestStore
         string? additionalSql,
         bool shared,
         bool useConnectionString,
-        string connectionString)
-        : base(name, shared, (H2Connection)H2DataSources.GetOrCreate(connectionString).CreateConnection())
+        string connectionString,
+        Action<IH2Extensions>? configureExtensions)
+        : base(
+            name, shared,
+            (H2Connection)H2DataSources.GetOrCreate(connectionString, configureExtensions).CreateConnection())
     {
-        _dataSource = H2DataSources.GetOrCreate(connectionString);
+        _dataSource = H2DataSources.GetOrCreate(connectionString, configureExtensions);
 
         if (useConnectionString)
         {

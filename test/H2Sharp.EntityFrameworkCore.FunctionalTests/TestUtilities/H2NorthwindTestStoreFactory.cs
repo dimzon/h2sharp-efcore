@@ -16,7 +16,10 @@ public class H2NorthwindTestStoreFactory : H2TestStoreFactory
         // still querying; H2Connection.Close() cancels its session and produces 57014.
         // The converted dump supplies the full schema and data; H2TestStore skips EF seeding
         // when a script is present, so the rows are loaded exactly once.
-        : base(scriptPath: "NorthwindH2.sql", useConnectionString: useConnectionString)
+        : base(
+            scriptPath: "NorthwindH2.sql",
+            useConnectionString: useConnectionString,
+            configureExtensions: NorthwindTableUdfs.Register)
     {
     }
 

@@ -42,11 +42,31 @@ public static class H2DataSources
     /// <param name="connectionString">The connection string of the database.</param>
     /// <returns>The data source that owns the database.</returns>
     public static H2DataSource GetOrCreate(string connectionString)
+        => GetOrCreate(connectionString, configureExtensions: null);
+
+    /// <summary>
+    ///     The data source that owns the database the connection string names, configuring the
+    ///     extensions of every connection it hands out.
+    /// </summary>
+    /// <param name="connectionString">The connection string of the database.</param>
+    /// <param name="configureExtensions">The extra extensions, or null.</param>
+    /// <returns>The data source that owns the database.</returns>
+    internal static H2DataSource GetOrCreate(
+        string connectionString,
+        Action<IH2Extensions>? configureExtensions)
         => Sources.GetOrAdd(
             Key(connectionString),
-            _ => new H2DataSourceBuilder(connectionString)
-                .ConfigureExtensions(H2JsonPathUdfs.Register)
-                .Build());
+            _ =>
+            {
+                H2DataSourceBuilder builder = new H2DataSourceBuilder(connectionString)
+                    .ConfigureExtensions(H2JsonPathUdfs.Register);
+                if (configureExtensions is not null)
+                {
+                    builder.ConfigureExtensions(configureExtensions);
+                }
+
+                return builder.Build();
+            });
 
     /// <summary>
     ///     The data source that owns the database the connection string names, if there is one.
