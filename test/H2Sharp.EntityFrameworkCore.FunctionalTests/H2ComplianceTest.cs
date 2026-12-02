@@ -17,7 +17,8 @@ public class H2ComplianceTest : RelationalComplianceTestBase
         typeof(UpdateSqlGeneratorTestBase),
 
         // Postgres-only: these bases rely on Npgsql DbFunctions, GlobalTypeMapper, PostGIS
-        // types and jsonb-specific values (BitArray, inet, GeoJson) that H2 2.5 does not expose.
+        // types and PostgreSQL SQL shapes that H2 2.5 does not expose. JsonTypesTestBase is
+        // implemented by JsonTypesH2Test and is no longer listed here.
         typeof(Microsoft.EntityFrameworkCore.Query.GearsOfWarQueryTestBase<>),
         typeof(Microsoft.EntityFrameworkCore.Query.GearsOfWarFromSqlQueryTestBase<>),
         typeof(Microsoft.EntityFrameworkCore.Query.GearsOfWarQueryRelationalTestBase<>),
@@ -29,8 +30,6 @@ public class H2ComplianceTest : RelationalComplianceTestBase
         typeof(Microsoft.EntityFrameworkCore.Query.NorthwindFunctionsQueryRelationalTestBase<>),
         typeof(Microsoft.EntityFrameworkCore.Query.SpatialQueryTestBase<>),
         typeof(Microsoft.EntityFrameworkCore.Query.SpatialQueryRelationalTestBase<>),
-        typeof(Microsoft.EntityFrameworkCore.JsonTypesTestBase),
-        typeof(Microsoft.EntityFrameworkCore.JsonTypesRelationalTestBase),
 
         // Disabled
         typeof(GraphUpdatesTestBase<>),

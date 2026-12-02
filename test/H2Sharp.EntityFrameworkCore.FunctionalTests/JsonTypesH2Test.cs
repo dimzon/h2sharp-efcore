@@ -179,7 +179,8 @@ public class JsonTypesH2Test : JsonTypesRelationalTestBase
 
     [ConditionalTheory]
     [InlineData("1/1/0001", """{"Prop":"-infinity"}""")]
-    [InlineData("12/31/9999", """{"Prop":"infinity"}""")]
+    // H2 has no infinity DATE; its maximum DATE is the maximum representable date.
+    [InlineData("12/31/9999", """{"Prop":"9999-12-31"}""")]
     [InlineData("5/29/2023", """{"Prop":"2023-05-29"}""")]
     public virtual Task Can_read_write_DateOnly_JSON_values_npgsql(string value, string json)
         => Can_read_and_write_JSON_value<DateOnlyType, DateOnly>(
@@ -442,7 +443,7 @@ public class JsonTypesH2Test : JsonTypesRelationalTestBase
         public BigInteger BigInteger { get; set; }
     }
 
-    [ConditionalTheory]
+    [ConditionalTheory(Skip = "H2 2.5 has no bit string type; BIT is an alias for BOOLEAN")]
     [InlineData(new[] { true, false, true }, """{"Prop":"101"}""")]
     [InlineData(new[] { true, false, true, true, false, true, false, true, false }, """{"Prop":"101101010"}""")]
     [InlineData(new bool[0], """{"Prop":""}""")]
@@ -459,6 +460,17 @@ public class JsonTypesH2Test : JsonTypesRelationalTestBase
 
 
 
+
+    [ConditionalFact]
+    public override async Task Can_read_write_point()
+    {
+        var factory = NtsGeometryServices.Instance.CreateGeometryFactory(srid: 4326);
+
+        await Can_read_and_write_JSON_value<PointType, Point>(
+            nameof(PointType.Point),
+            factory.CreatePoint(new Coordinate(2, 4)),
+            """{"Prop":"SRID=4326;POINT (2 4)"}""");
+    }
 
     [ConditionalFact]
     public override async Task Can_read_write_point_with_M()
@@ -537,6 +549,23 @@ public class JsonTypesH2Test : JsonTypesRelationalTestBase
             factory.CreatePolygon([new Coordinate(0, 0), new Coordinate(1, 0), new Coordinate(0, 1), new Coordinate(0, 0)]),
             """{"Prop":"SRID=4326;POLYGON ((0 0, 1 0, 0 1, 0 0))"}""");
     }
+
+    public override Task Can_read_write_TimeOnly_JSON_values(string value, string json)
+        => base.Can_read_write_TimeOnly_JSON_values(
+            value,
+            value == "00:00:00.0000000" ? """{"Prop":"0:00:00"}""" : json);
+
+    public override Task Can_read_write_nullable_TimeOnly_JSON_values(string? value, string json)
+        => base.Can_read_write_nullable_TimeOnly_JSON_values(
+            value,
+            value == "00:00:00.0000000" ? """{"Prop":"0:00:00"}""" : json);
+
+    public override Task Can_read_write_binary_as_collection()
+        => Can_read_and_write_JSON_value<BinaryAsJsonType, byte[]>(
+            nameof(BinaryAsJsonType.BinaryAsJson),
+            [77, 78, 79, 80],
+            """{"Prop":"TU5PUA=="}""",
+            mappedCollection: true);
 
     protected override ITestStoreFactory TestStoreFactory => H2TestStoreFactory.Instance;
 

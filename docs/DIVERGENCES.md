@@ -337,8 +337,9 @@ EF их не отдаёт генератору, как в апстриме).
    (`FINAL TABLE`/`OLD TABLE`) и снят с `BlockedByPort`: 38/38 зелёных на net9 и net10.
    `MONEY` из PG-моделей отображается в `numeric(19,4)`, а предупреждение TPC identity
    подавлено как применимое к H2; отказы BulkUpdates упали с 357/356 до 330/341.
-   `JsonTypesH2Test` выведен из компиляции и его bases добавлены в `IgnoredTestBases`:
-   18 отказов на PG-специфичные jsonb-значения (`BitArray`, `inet`, GeoJson, infinity).
+   `JsonTypesH2Test` на тот момент выведен из компиляции, а его bases добавлены в
+   `IgnoredTestBases`: 18 отказов на PG-специфичные jsonb-значения (`BitArray`, `inet`,
+   GeoJson, infinity). Позже класс включён в набор — см. раздел «JsonTypesH2Test включён».
    `NorthwindMiscellaneousQueryH2Test` снят с `BlockedByPort`: 965/976 зелёных,
    H2-базлайны заменяют PG-формы (`::text`, `LIKE ANY/ALL`, `#`, `~`), BITNOT
    транслируется как функция, а LATERAL/вложенные коррелированные формы пропущены
@@ -1831,3 +1832,27 @@ qualified ORDER BY-колонку в отдельных derived-формах. Э
 
 Регрессия: `H2CollectionConversionTests.Read_only_collections_and_null_handling_converters_keep_their_shape`,
 `JsonUpdateH2Test` — 141 passed / 0 skipped, `JsonQueryH2Test` — 539 passed / 8 skipped.
+
+### `JsonTypesH2Test` включён (2 декабря 2026)
+
+Класс выведен из `<Compile Remove>` и больше не входит в `IgnoredTestBases`. Его
+SQL-базлайны уже были в форме H2, а расхождения с ожиданиями PostgreSQL-форка
+оказались в четырёх местах, каждое из которых — свойство H2 2.5, а не дефект порта:
+
+* `can_read_write_point` — writer добавляет префикс `SRID=4326;` (форма PostGIS,
+  которую H2 принимает); ожидание форка было без SRID. Добавлен H2-override.
+* `TimeOnly` в полночь — H2 канонизирует `00:00:00.0000000` в `0:00:00`.
+* `binary_as_collection` — H2 возвращает JSON-строку с base64 (`TU5PUA==`), а не
+  JSON-массив чисел.
+* `DateOnly` максимум — у H2 нет бесконечных DATE, `9999-12-31` и есть максимум.
+* `BitArray` — `[ConditionalTheory(Skip = ...)]`: в H2 нет bit string типа, `BIT`
+  это алиас `BOOLEAN`, поэтому маппинга нет и быть не может без нового типа в
+  диалекте.
+
+`InlineData` с decimal-строками xUnit преобразует до запуска конструктора класса,
+поэтому культура выставляется `CultureModuleInitializer` (`en-US`), иначе на машине
+с запятой в качестве десятичного разделителя литерал `0.0` не парсится.
+
+Итог класса: **597 passed / 1 skipped / 0 failed**. Полный functional с включённым
+классом — **22072 passed / 0 failed / 167 skipped** на `net9.0` и `net10.0`;
+unit 164/164 и model 325/325 на обоих TFM.
