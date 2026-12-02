@@ -1876,8 +1876,25 @@ builder (заменено на `DataSource`) и падал, потому что 
 Полный functional после включения обоих классов — **22088 passed / 0 failed / 167 skipped**
 на `net9.0` и `net10.0`; движковый gate (`Category!=BlockedByPort`) — 6859 passed / 0 failed.
 
-`EnumQueryTest` проверен и пока остаётся вне компиляции. У H2 2.5 есть настоящий
-`ENUM`, и DDL создаёт колонки, но `MapEnum`-путь провайдера ещё не переводит значения:
-H2-тип содержит `('HAPPY', 'SAD')`, а параметр уходит как `0` (byte-enum) без
-преобразования в H2-label. Нужна доработка enum mapping (DDL, литералы, параметры,
-массивы), а не переписывание базлайнов; при её появлении тест включается.
+### `EnumQueryTest` включён: H2 ENUM как отображение (2 декабря 2026)
+
+Проверка показала, что DDL и метаданные `MapEnum` уже есть, а не хватало преобразования
+значений: H2-тип создавался с метками `('HAPPY', 'SAD')`, но параметр уходил числом `0`
+(CLR enum через `H2ValueMapper`), поэтому seed падал с «Value not permitted for column».
+
+`H2EnumTypeMapping` теперь несёт `ValueConverter<TEnum, string>`, построенный по тем же
+`Labels`, что и литералы: enum → H2-метка на параметре, метка → enum при чтении
+(обратный словарь, а не `Enum.Parse`, потому что `[Column("Happy (PgName)")]` переименовывает
+метку). Массивы получают тот же конвертер через element mapping, поэтому `Contains` по
+enum-колонке уходит как `{ 'Sad' }`, а не как `0x01`.
+
+Заодно `H2UpperCaseNameTranslator.TranslateMemberName` перестал складывать enum-метки в
+верхний регистр: метка — это данные, а не идентификатор, и `Enum.ToString()` в CLR должен
+совпадать с текстом колонки. `Translate`/`TranslateTypeName` по-прежнему складывают
+идентификаторы. `Enum_ToString` сравнивает `Contains("Sa")` с меткой `Sad` — это H2-форма
+теста (в PostgreSQL метки строчные и тест сравнивает `sa`).
+
+Базлайны переписаны на фактический SQL H2: quoted-алиасы, `FROM "test"."SomeEntities" "s"`,
+`CAST(..., AS "test"."mapped_enum")` вместо `::test.mapped_enum`, `DbType = String` у
+массива enum-меток. Итог: **21/21**. Полный functional — **22109 passed / 0 failed /
+167 skipped** на `net9.0` и `net10.0`.

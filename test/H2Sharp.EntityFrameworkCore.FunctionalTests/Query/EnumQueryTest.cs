@@ -40,9 +40,9 @@ public class EnumQueryTest : QueryTestBase<EnumQueryTest.EnumFixture>
 
         AssertSql(
             """
-SELECT s."Id", s."ByteEnum", s."EnumValue", s."InferredEnum", s."MappedEnum", s."SchemaQualifiedEnum", s."UnmappedByteEnum", s."UnmappedEnum", s."UppercaseNamedEnum"
-FROM test."SomeEntities" AS s
-WHERE s."MappedEnum" = 'sad'::test.mapped_enum
+SELECT "s"."Id", "s"."ByteEnum", "s"."EnumValue", "s"."InferredEnum", "s"."MappedEnum", "s"."SchemaQualifiedEnum", "s"."UnmappedByteEnum", "s"."UnmappedEnum", "s"."UppercaseNamedEnum"
+FROM "test"."SomeEntities" "s"
+WHERE "s"."MappedEnum" = CAST('Sad' AS "test"."mapped_enum")
 """);
     }
 
@@ -58,9 +58,9 @@ WHERE s."MappedEnum" = 'sad'::test.mapped_enum
 
         AssertSql(
             """
-SELECT s."Id", s."ByteEnum", s."EnumValue", s."InferredEnum", s."MappedEnum", s."SchemaQualifiedEnum", s."UnmappedByteEnum", s."UnmappedEnum", s."UppercaseNamedEnum"
-FROM test."SomeEntities" AS s
-WHERE s."SchemaQualifiedEnum" = 'Happy (PgName)'::test.schema_qualified_enum
+SELECT "s"."Id", "s"."ByteEnum", "s"."EnumValue", "s"."InferredEnum", "s"."MappedEnum", "s"."SchemaQualifiedEnum", "s"."UnmappedByteEnum", "s"."UnmappedEnum", "s"."UppercaseNamedEnum"
+FROM "test"."SomeEntities" "s"
+WHERE "s"."SchemaQualifiedEnum" = CAST('Happy (PgName)' AS "test"."schema_qualified_enum")
 """);
     }
 
@@ -77,11 +77,11 @@ WHERE s."SchemaQualifiedEnum" = 'Happy (PgName)'::test.schema_qualified_enum
 
         AssertSql(
             """
-$__sad_0='Sad' (DbType = Object)
+$__sad_0='Sad' (Nullable = false)
 
-SELECT s."Id", s."ByteEnum", s."EnumValue", s."InferredEnum", s."MappedEnum", s."SchemaQualifiedEnum", s."UnmappedByteEnum", s."UnmappedEnum", s."UppercaseNamedEnum"
-FROM test."SomeEntities" AS s
-WHERE s."MappedEnum" = $__sad_0
+SELECT "s"."Id", "s"."ByteEnum", "s"."EnumValue", "s"."InferredEnum", "s"."MappedEnum", "s"."SchemaQualifiedEnum", "s"."UnmappedByteEnum", "s"."UnmappedEnum", "s"."UppercaseNamedEnum"
+FROM "test"."SomeEntities" "s"
+WHERE "s"."MappedEnum" = $__sad_0
 """);
     }
 
@@ -100,9 +100,9 @@ WHERE s."MappedEnum" = $__sad_0
             """
 $__sad_0='1'
 
-SELECT s."Id", s."ByteEnum", s."EnumValue", s."InferredEnum", s."MappedEnum", s."SchemaQualifiedEnum", s."UnmappedByteEnum", s."UnmappedEnum", s."UppercaseNamedEnum"
-FROM test."SomeEntities" AS s
-WHERE s."UnmappedEnum" = $__sad_0
+SELECT "s"."Id", "s"."ByteEnum", "s"."EnumValue", "s"."InferredEnum", "s"."MappedEnum", "s"."SchemaQualifiedEnum", "s"."UnmappedByteEnum", "s"."UnmappedEnum", "s"."UppercaseNamedEnum"
+FROM "test"."SomeEntities" "s"
+WHERE "s"."UnmappedEnum" = $__sad_0
 """);
     }
 
@@ -121,9 +121,9 @@ WHERE s."UnmappedEnum" = $__sad_0
             """
 $__sad_0='1'
 
-SELECT s."Id", s."ByteEnum", s."EnumValue", s."InferredEnum", s."MappedEnum", s."SchemaQualifiedEnum", s."UnmappedByteEnum", s."UnmappedEnum", s."UppercaseNamedEnum"
-FROM test."SomeEntities" AS s
-WHERE s."UnmappedEnum" = $__sad_0
+SELECT "s"."Id", "s"."ByteEnum", "s"."EnumValue", "s"."InferredEnum", "s"."MappedEnum", "s"."SchemaQualifiedEnum", "s"."UnmappedByteEnum", "s"."UnmappedEnum", "s"."UppercaseNamedEnum"
+FROM "test"."SomeEntities" "s"
+WHERE "s"."UnmappedEnum" = $__sad_0
 """);
     }
 
@@ -140,11 +140,11 @@ WHERE s."UnmappedEnum" = $__sad_0
 
         AssertSql(
             """
-$__sad_0='Sad' (DbType = Object)
+$__sad_0='Sad' (Nullable = false)
 
-SELECT s."Id", s."ByteEnum", s."EnumValue", s."InferredEnum", s."MappedEnum", s."SchemaQualifiedEnum", s."UnmappedByteEnum", s."UnmappedEnum", s."UppercaseNamedEnum"
-FROM test."SomeEntities" AS s
-WHERE s."MappedEnum" = $__sad_0
+SELECT "s"."Id", "s"."ByteEnum", "s"."EnumValue", "s"."InferredEnum", "s"."MappedEnum", "s"."SchemaQualifiedEnum", "s"."UnmappedByteEnum", "s"."UnmappedEnum", "s"."UppercaseNamedEnum"
+FROM "test"."SomeEntities" "s"
+WHERE "s"."MappedEnum" = $__sad_0
 """);
     }
 
@@ -154,16 +154,19 @@ WHERE s."MappedEnum" = $__sad_0
     {
         await using var ctx = CreateContext();
 
+        // PostgreSQL labels are lower case, so the fork compares the lower-case "sa" against
+        // the cast text. H2 keeps the label as the CLR member name ("Sad"); the same query over
+        // the CLR values says "Sa", and the SQL comparison uses that text.
         await AssertQuery(
             async,
-            ss => ss.Set<SomeEnumEntity>().Where(e => e.MappedEnum.ToString().Contains("sa")),
+            ss => ss.Set<SomeEnumEntity>().Where(e => e.MappedEnum.ToString().Contains("Sa")),
             ss => ss.Set<SomeEnumEntity>().Where(e => e.MappedEnum.ToString().Contains("Sa")));
 
         AssertSql(
             """
-SELECT s."Id", s."ByteEnum", s."EnumValue", s."InferredEnum", s."MappedEnum", s."SchemaQualifiedEnum", s."UnmappedByteEnum", s."UnmappedEnum", s."UppercaseNamedEnum"
-FROM test."SomeEntities" AS s
-WHERE s."MappedEnum"::text LIKE '%sa%'
+SELECT "s"."Id", "s"."ByteEnum", "s"."EnumValue", "s"."InferredEnum", "s"."MappedEnum", "s"."SchemaQualifiedEnum", "s"."UnmappedByteEnum", "s"."UnmappedEnum", "s"."UppercaseNamedEnum"
+FROM "test"."SomeEntities" "s"
+WHERE CAST("s"."MappedEnum" AS text) LIKE '%Sa%'
 """);
     }
 
@@ -180,11 +183,11 @@ WHERE s."MappedEnum"::text LIKE '%sa%'
 
         AssertSql(
             """
-$__values_0='0x01' (DbType = Object)
+$__values_0={ 'Sad' } (DbType = String)
 
-SELECT s."Id", s."ByteEnum", s."EnumValue", s."InferredEnum", s."MappedEnum", s."SchemaQualifiedEnum", s."UnmappedByteEnum", s."UnmappedEnum", s."UppercaseNamedEnum"
-FROM test."SomeEntities" AS s
-WHERE s."ByteEnum" = ANY ($__values_0)
+SELECT "s"."Id", "s"."ByteEnum", "s"."EnumValue", "s"."InferredEnum", "s"."MappedEnum", "s"."SchemaQualifiedEnum", "s"."UnmappedByteEnum", "s"."UnmappedEnum", "s"."UppercaseNamedEnum"
+FROM "test"."SomeEntities" "s"
+WHERE "s"."ByteEnum" = ANY ($__values_0)
 """);
     }
 
@@ -201,11 +204,11 @@ WHERE s."ByteEnum" = ANY ($__values_0)
 
         AssertSql(
             """
-$__values_0='0x01' (DbType = Object)
+$__values_0='0x01' (DbType = Byte)
 
-SELECT s."Id", s."ByteEnum", s."EnumValue", s."InferredEnum", s."MappedEnum", s."SchemaQualifiedEnum", s."UnmappedByteEnum", s."UnmappedEnum", s."UppercaseNamedEnum"
-FROM test."SomeEntities" AS s
-WHERE s."UnmappedByteEnum" = ANY ($__values_0)
+SELECT "s"."Id", "s"."ByteEnum", "s"."EnumValue", "s"."InferredEnum", "s"."MappedEnum", "s"."SchemaQualifiedEnum", "s"."UnmappedByteEnum", "s"."UnmappedEnum", "s"."UppercaseNamedEnum"
+FROM "test"."SomeEntities" "s"
+WHERE "s"."UnmappedByteEnum" = ANY ($__values_0)
 """);
     }
 
@@ -222,11 +225,11 @@ WHERE s."UnmappedByteEnum" = ANY ($__values_0)
 
         AssertSql(
             """
-$__values_0={ 'Sad' } (DbType = Object)
+$__values_0={ 'Sad' } (DbType = String)
 
-SELECT s."Id", s."ByteEnum", s."EnumValue", s."InferredEnum", s."MappedEnum", s."SchemaQualifiedEnum", s."UnmappedByteEnum", s."UnmappedEnum", s."UppercaseNamedEnum"
-FROM test."SomeEntities" AS s
-WHERE s."UppercaseNamedEnum" = ANY ($__values_0)
+SELECT "s"."Id", "s"."ByteEnum", "s"."EnumValue", "s"."InferredEnum", "s"."MappedEnum", "s"."SchemaQualifiedEnum", "s"."UnmappedByteEnum", "s"."UnmappedEnum", "s"."UppercaseNamedEnum"
+FROM "test"."SomeEntities" "s"
+WHERE "s"."UppercaseNamedEnum" = ANY ($__values_0)
 """);
     }
 

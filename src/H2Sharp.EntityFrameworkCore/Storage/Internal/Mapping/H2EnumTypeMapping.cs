@@ -54,19 +54,31 @@ public class H2EnumTypeMapping : RelationalTypeMapping
         string unquotedStoreType,
         Type enumType,
         IReadOnlyDictionary<object, string> labels)
-        : base(
-            quotedStoreType,
-            enumType,
-            jsonValueReaderWriter: (JsonValueReaderWriter?)Activator.CreateInstance(
-                typeof(JsonPgEnumReaderWriter<>).MakeGenericType(enumType)))
+        : this(CreateParameters(quotedStoreType, enumType, labels), unquotedStoreType, labels)
+    {
+    }
+
+    private static RelationalTypeMappingParameters CreateParameters(
+        string quotedStoreType,
+        Type enumType,
+        IReadOnlyDictionary<object, string> labels)
     {
         if (!enumType.IsEnum || !enumType.IsValueType)
         {
             throw new ArgumentException($"Enum type mappings require a CLR enum. {enumType.FullName} is not an enum.");
         }
 
-        UnquotedStoreType = unquotedStoreType;
-        Labels = labels;
+        var converter = (ValueConverter)Activator.CreateInstance(
+            typeof(EnumToLabelConverter<>).MakeGenericType(enumType), labels)!;
+        var jsonReaderWriter = (JsonValueReaderWriter?)Activator.CreateInstance(
+            typeof(JsonPgEnumReaderWriter<>).MakeGenericType(enumType));
+
+        return new RelationalTypeMappingParameters(
+            new CoreTypeMappingParameters(
+                enumType,
+                converter,
+                jsonValueReaderWriter: jsonReaderWriter),
+            quotedStoreType);
     }
 
     /// <summary>
@@ -143,9 +155,42 @@ public class H2EnumTypeMapping : RelationalTypeMapping
     ///     error, and takes "CAST('a' AS my_enum)".
     /// </remarks>
     protected override string GenerateNonNullSqlLiteral(object value)
-        => Dialect.AppendEnum(new StringBuilder(), Labels[value], StoreType).ToString();
+        // GenerateSqlLiteral runs the converter first, so value is normally the H2 label;
+        // the dictionary lookup keeps the mapping usable when a caller passes the CLR enum.
+        => Dialect.AppendEnum(
+            new StringBuilder(), value is string label ? label : Labels[value], StoreType).ToString();
 
     // This is public for the compiled model
+    /// <summary>
+    ///     Maps a CLR enum member to its H2 enum label and back.
+    /// </summary>
+    /// <remarks>
+    ///     The reference provider leaves this to the Npgsql driver, which carries the PostgreSQL enum
+    ///     metadata on the wire. H2's ADO layer has no per-type metadata, so the mapping converts the
+    ///     value before it reaches the parameter and after it leaves the reader; arrays use the same
+    ///     converter through their element mapping.
+    /// </remarks>
+    private sealed class EnumToLabelConverter<T> : ValueConverter<T, string>
+        where T : struct, Enum
+    {
+        public EnumToLabelConverter(IReadOnlyDictionary<object, string> labels)
+            : base(
+                value => labels[value],
+                ByLabel(labels))
+        {
+        }
+
+        // The label is not necessarily the CLR member name: a [Column] attribute on a member
+        // renames it, so the reverse conversion goes through the same dictionary the forward
+        // one uses instead of Enum.Parse.
+        private static Expression<Func<string, T>> ByLabel(
+            IReadOnlyDictionary<object, string> labels)
+        {
+            var byLabel = labels.ToDictionary(pair => pair.Value, pair => (T)pair.Key);
+            return label => byLabel[label];
+        }
+    }
+
     /// <summary>
     ///     This is an internal API that supports the Entity Framework Core infrastructure and not subject to
     ///     the same compatibility standards as public APIs. It may be changed or removed without notice in
