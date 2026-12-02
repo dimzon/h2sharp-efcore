@@ -52,12 +52,11 @@ public class NonSharedPrimitiveCollectionsQueryH2Test : NonSharedPrimitiveCollec
             new DateTimeOffset(2023, 1, 2, 12, 30, 0, TimeSpan.Zero));
 
     [ConditionalFact]
-    [Trait("Category", "BlockedByPort")]
     public override async Task Multidimensional_array_is_not_supported()
     {
-        // Multidimensional arrays are supported in PostgreSQL (via the regular array type); the H2Sharp.EntityFrameworkCore maps .NET
-        // multidimensional arrays. However, arrays of multidimensional arrays aren't supported (since arrays of arrays generally aren't
-        // supported).
+        // H2 stores a multidimensional array as nested ARRAY types and the provider maps .NET
+        // multidimensional arrays onto them. Querying an array of such arrays is still refused,
+        // because arrays of arrays are not a supported primitive collection shape.
         var contextFactory = await InitializeAsync<TestContext>(
             mb => mb.Entity<TestEntity>().Property<int[,]>("MultidimensionalArray"),
             seed: async context =>

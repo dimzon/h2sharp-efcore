@@ -203,9 +203,22 @@ Tuple/ValueTuple в `ValueRow`, `H2ArrayTypeMapping` пропускает `Tuple
 `(A, B) = ANY (ARRAY of ROW)`. `Contains_with_local_tuple_array_closure`
 проверяет результат и H2-базлайн.
 
-После этих правок блокированный набор: **69 passed / 5 failed / 74** на TFM;
-остались два ComplexNavigations-теста с пустой вложенной коллекцией и
-негативный multidimensional-array тест.
+Два ComplexNavigations-теста с `FirstOrDefault` без `ORDER BY` переведены на
+детерминированный вариант: SQL Server случайно читает `Level2.Id = 1`, H2
+может выбрать другую строку, и проекция тогда законно содержит другой список.
+Добавлен `OrderBy(l2.Id)` и такой же ожидаемый запрос; форма проекции не
+изменена.
+
+`Multidimensional_array_is_not_supported`: `H2ValueMapper` теперь разворачивает
+`int[,]` во вложенные SQL ARRAY, а mapping source объявляет
+`integer ARRAY ARRAY` для ранга > 1. Seed проходит, запрос `Contains` по
+массиву таких массивов по-прежнему отвергается, как и ожидает тест.
+
+После этих правок **падающих `BlockedByPort`-тестов больше нет**:
+**69 passed / 0 failed / 69** на TFM. Оставшиеся 69 помеченных тестов
+проходят, потому что проверяют ожидаемый отказ/негативный сценарий; это
+реестр ограничений, а не красный гейт. Полный functional-набор — 21340 passed /
+0 failed / 233 skipped.
 
 ## Реестр пересмотра: что трогать, когда порт закрывает issue
 

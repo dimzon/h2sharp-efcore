@@ -447,9 +447,21 @@ public class H2TypeMappingSource : RelationalTypeMappingSource
             // Multiranges are gone with the range types themselves: H2 has no range types, so there is
             // no multirange to build an array over. Everything below maps as a plain H2 array.
 
-            // Not a multirange - map as a PG array type
+            // H2 writes an array as the element type with ARRAY after it. A CLR multidimensional
+            // array is one array per dimension, so its column type repeats the word.
+            int rank = modelType.IsArray ? modelType.GetArrayRank() : 1;
             concreteCollectionType = FindTypeToInstantiate(modelType, elementType);
 
+            if (rank > 1)
+            {
+                string multidimensionalStoreType = relationalElementMapping.StoreType
+                    + string.Concat(Enumerable.Repeat(" ARRAY", rank));
+                return (H2ArrayTypeMapping)Activator.CreateInstance(
+                    typeof(H2ArrayTypeMapping<,,>).MakeGenericType(modelType, concreteCollectionType, elementType),
+                    multidimensionalStoreType, relationalElementMapping)!;
+            }
+
+            // Not a multirange - map as a PG array type
             return (H2ArrayTypeMapping)Activator.CreateInstance(
                 typeof(H2ArrayTypeMapping<,,>).MakeGenericType(modelType, concreteCollectionType, elementType),
                 relationalElementMapping)!;
