@@ -1926,3 +1926,13 @@ SQL-базлайны переписаны на фактический H2: quoted
 
 Полный functional с классом — **22514 passed / 0 failed / 168 skipped** на `net9.0`
 и `net10.0`.
+
+### `BuiltInDataTypesH2Test` включён (2 декабря 2026)
+
+Класс был выведен из компиляции вместе с PG-only наборами, но прогон показал, что его
+30 тестов проходят без правок: типы модели, которые нужны набору, provider уже
+отображает (`money` → `numeric(19,4)`, `timestamptz`/`timetz`/`interval` через
+alias-таблицу, `bytea`/`text`/`uuid`/`json`/`int[]` — через H2-алиасы), а PG-специфичные
+свойства (`macaddr`, `hstore`, `jsonb`, `xid`, `regconfig`) в этих 30 тестах не
+участвуют. Класс снят с `Compile Remove`; 30/30. Полный functional — **22544 passed /
+0 failed / 168 skipped** на `net9.0` и `net10.0`.
