@@ -26,6 +26,8 @@ public static class H2NetTopologySuiteServiceCollectionExtensions
             .TryAdd<ISingletonOptions, IH2NetTopologySuiteSingletonOptions>(p => p.GetRequiredService<IH2NetTopologySuiteSingletonOptions>())
             .TryAdd<IRelationalTypeMappingSourcePlugin, H2NetTopologySuiteTypeMappingSourcePlugin>()
             .TryAdd<IAggregateMethodCallTranslatorPlugin, H2NetTopologySuiteAggregateMethodCallTranslatorPlugin>()
+            .TryAdd<IMemberTranslatorPlugin, H2NetTopologySuiteMemberTranslatorPlugin>()
+            .TryAdd<IMethodCallTranslatorPlugin, H2NetTopologySuiteMethodCallTranslatorPlugin>()
             .TryAdd<IConventionSetPlugin, H2NetTopologySuiteConventionSetPlugin>()
             .TryAddProviderSpecificServices(
                 x => x.TryAddSingleton<IH2NetTopologySuiteSingletonOptions, H2NetTopologySuiteSingletonOptions>());

@@ -2047,3 +2047,31 @@ EF писал в `CAST` незнакомый H2 тип `citext`. DDL-норма�
 
 Итог: **15/15**. Полный functional — **22747 passed / 0 failed / 171 skipped** на
 `net9.0` и `net10.0`.
+
+### `SpatialQueryH2GeometryTest` включён (3 декабря 2026)
+
+H2 2.5 имеет тип GEOMETRY и агрегат `ENVELOPE`, но не имеет spatial-функций из PostGIS
+(`ST_Area`, `ST_Buffer`, `ST_Contains`, `ST_Union`, …). Тесты переведены на .NET-функции
+поверх NetTopologySuite (ADR-001):
+
+* `H2NetTopologySuiteUdfs` регистрирует скалярные функции с именами PostGIS и агрегаты
+  `ST_Collect`/`ST_Union`/`ST_Extent`; `ENVELOPE` остался нативным агрегатомом H2.
+* `H2NetTopologySuiteMemberTranslatorPlugin`/`MethodCallTranslatorPlugin` переводят
+  члены и методы NTS (Area, Buffer, Contains, Covers/CoveredBy, GeometryN, Union и т.д.).
+  Индексы NTS 0-based, поэтому Translator добавляет 1 (как PostGIS), а UDF вычитает
+  обратно.
+* Геометрия пересекает границу функции как EWKT, а не WKB: `ValueGeometry.GetString()`
+  уже EWKT, строковый параметр H2 разбирает при присваивании GEOMETRY-колонке, а
+  строковый результат функции — при `CAST(... AS geometry)`. Это сохраняет WKT-логи
+  параметров и не требует отдельного reader/writer-а.
+* `H2GeometryTypeMapping` получил конвертер `Geometry ↔ EWKT` и `GetDataReaderMethod`,
+  возвращающий `GetString`: драйвер H2 отдаёт geometry строкой, а не объектом NTS.
+* `Item` переопределён с явной проверкой `MultiLineString == null`: без неё H2 возвращает
+  SQL NULL и materializer EF вызывает `ElementAt(null, 0)`. Проверка совпадает с
+  inherited expected query; `ST_GeometryN` отдельно проверяется в `GetGeometryN`.
+
+`SpatialQueryH2GeographyTest` остаётся исключённым: у H2 нет типа geography и
+spheroid-семантики PostGIS, поэтому эти тесты не переносятся без нового типа в движке.
+
+Итог: **170 passed / 1 skipped / 0 failed**. Полный functional — **22917 passed /
+0 failed / 172 skipped** на `net9.0` и `net10.0`.

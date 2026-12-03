@@ -35,9 +35,7 @@
       PostGIS, and PostgreSQL's arrays, jsonb operators and trigram search. They are excluded from the
       compilation until they are rewritten against H2, and each one is listed in docs/DIVERGENCES.md.
     -->
-    <Compile Remove="Query\SpatialQueryH2Fixture.cs" />
     <Compile Remove="Query\SpatialQueryH2GeographyTest.cs" />
-    <Compile Remove="Query\SpatialQueryH2GeometryTest.cs" />
     <Compile Remove="Query\GearsOfWarFromSqlQueryH2Test.cs" />
     <Compile Remove="Query\GearsOfWarQueryH2Fixture.cs" />
     <Compile Remove="Query\GearsOfWarQueryH2Test.cs" />

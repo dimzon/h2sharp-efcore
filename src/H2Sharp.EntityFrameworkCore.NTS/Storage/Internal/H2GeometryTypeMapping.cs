@@ -14,7 +14,8 @@ namespace H2Sharp.EntityFrameworkCore.Storage.Internal;
 ///     doing so can result in application failures when updating to a new Entity Framework Core release.
 /// </summary>
 [UsedImplicitly]
-public class H2GeometryTypeMapping<TGeometry> : RelationalGeometryTypeMapping<TGeometry, TGeometry>
+public class H2GeometryTypeMapping<TGeometry> : RelationalGeometryTypeMapping<TGeometry, string>
+    where TGeometry : Geometry
 {
     /// <summary>
     ///     This is an internal API that supports the Entity Framework Core infrastructure and not subject to
@@ -23,7 +24,10 @@ public class H2GeometryTypeMapping<TGeometry> : RelationalGeometryTypeMapping<TG
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
     public H2GeometryTypeMapping(string storeType)
-        : base(converter: null, storeType, H2JsonGeometryWktReaderWriter.Instance)
+        : base(
+            converter: new H2GeometryEwktConverter<TGeometry>(),
+            storeType,
+            H2JsonGeometryWktReaderWriter.Instance)
     {
     }
 
@@ -34,7 +38,7 @@ public class H2GeometryTypeMapping<TGeometry> : RelationalGeometryTypeMapping<TG
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
     protected H2GeometryTypeMapping(RelationalTypeMappingParameters parameters)
-        : base(parameters, converter: null)
+        : base(parameters, converter: new H2GeometryEwktConverter<TGeometry>())
     {
     }
 
@@ -60,6 +64,33 @@ public class H2GeometryTypeMapping<TGeometry> : RelationalGeometryTypeMapping<TG
     ///     any release. You should only use it directly in your code with extreme caution and knowing that
     ///     doing so can result in application failures when updating to a new Entity Framework Core release.
     /// </summary>
+    private static readonly MethodInfo GetStringMethod
+        = typeof(DbDataReader).GetRuntimeMethod(nameof(DbDataReader.GetString), [typeof(int)])!;
+
+    /// <summary>
+    ///     The provider CLR type is string (EWKT), so the reader expression must ask for a
+    ///     string before the converter parses it into a geometry.
+    /// </summary>
+    public override MethodInfo GetDataReaderMethod()
+        => GetStringMethod;
+
+    /// <summary>
+    ///     H2 reads a binary parameter assigned to a GEOMETRY column as WKB/EWKB. The engine has
+    ///     no compile-time knowledge of NetTopologySuite, so the mapping hands it the bytes.
+    /// </summary>
+    protected override void ConfigureParameter(DbParameter parameter)
+    {
+        base.ConfigureParameter(parameter);
+        if (parameter.Value is Geometry geometry)
+        {
+            // The mapping's converter normally hands over EWKT already. A value that arrives
+            // as a geometry (a literal, a resource) is written in the same form; H2 parses a
+            // string assigned to a GEOMETRY column.
+            parameter.Value = H2GeometryEwktConverter<TGeometry>.ToEwkt((TGeometry)geometry);
+        }
+    }
+
+    /// <inheritdoc />
     protected override string GenerateNonNullSqlLiteral(object value)
     {
         var geometry = (Geometry)value;
