@@ -21,10 +21,12 @@ modelBuilder.Entity<City>()
 `EnvelopeCombiner.CombineAsGeometry` over a group translates to H2's `ENVELOPE`
 aggregate, which returns the minimum bounding box in the 2D coordinate plane.
 
-H2 has no PostGIS `ST_*` built-ins, `GEOGRAPHY` type or KNN `<->` operator.
-NetTopologySuite computations without an H2 SQL equivalent can be performed after
-materializing the geometries. Geometry equality, bounding-box overlap and topological
-intersection have different semantics and are not substituted for one another.
+H2 2.5 has no native PostGIS `ST_*` functions and no `GEOGRAPHY` type. The package
+registers NetTopologySuite-backed functions under the familiar PostGIS names
+(`ST_Area`, `ST_Buffer`, `ST_Contains`, `ST_Union`, `ST_Collect`, …) and translates the
+NTS members and methods to them; geometries cross the function boundary as EWKT. Aggregate
+envelopes use H2's native `ENVELOPE`. Geography/spheroid semantics and a KNN index operator
+are not available; `DistanceKnn` answers the planar distance.
 
 The provider targets H2 2.5. Port-specific implementation gaps are tracked in
 [DIVERGENCES.md](https://github.com/dimzon/h2sharp-efcore/blob/h2-provider/docs/DIVERGENCES.md).

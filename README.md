@@ -11,7 +11,7 @@ Entity Framework Core provider for **H2Sharp** — the C# port of H2 Database 2.
 > [docs/DIVERGENCES.md](docs/DIVERGENCES.md).
 
 The provider is built for **.NET 8** and **.NET 10**; the engine under it has both as well.
-Released packages: `H2Sharp.EntityFrameworkCore` `9.0.12-alpha.12`, with
+Released packages: `H2Sharp.EntityFrameworkCore` `9.0.12-alpha.13`, with
 `H2Sharp.EntityFrameworkCore.NetTopologySuite` and `.NodaTime` of the same version.
 
 

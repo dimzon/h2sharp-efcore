@@ -67,7 +67,7 @@ checkout is optional and is selected with the `H2SharpProject` property:
 ```
 
 The released lines at the time of writing are `H2Sharp` `0.1.44-alpha.2` and the provider
-`9.0.12-alpha.12`.
+`9.0.12-alpha.13`.
 
 ## Opening a connection
 

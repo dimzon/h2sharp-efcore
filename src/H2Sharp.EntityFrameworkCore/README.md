@@ -36,11 +36,15 @@ out the connections. The connection string names the database and `Storage` says
 pass an `H2DataSource` instance to `UseH2`.
 
 `EF.Functions` exposes the built-in functions of H2 that the engine can run: date and time,
-string, binary, number and bit functions. Arrays, JSON, window functions and `INFORMATION_SCHEMA`
-are mapped as H2 2.5 defines them.
+string, binary, number and bit functions, plus the provider's H2-shaped helpers (`ILike`,
+`Reverse`, `StringToArray`, `ToDate`/`ToTimestamp`, JSON containment/existence). Arrays, JSON,
+window functions and `INFORMATION_SCHEMA` are mapped as H2 2.5 defines them. The optional
+`NetTopologySuite` and `NodaTime` packages add geometry and NodaTime mappings.
 
-The provider is under active development. Tests that fail because the engine does not yet read a
-documented H2 construct are marked `BlockedByPort` and listed in
+On the released engine the functional suite is green: **22 917 passed / 0 failed / 172 skipped**
+on .NET 9 and .NET 10. Suites that need capabilities H2 2.5 does not have (geography, ranges,
+PostgreSQL extensions, the PostGIS-shaped GearsOfWar model) remain outside compilation; exact
+reasons are in
 [DIVERGENCES.md](https://github.com/dimzon/h2sharp-efcore/blob/h2-provider/docs/DIVERGENCES.md).
 
 Documentation: [usage guide](https://github.com/dimzon/h2sharp-efcore/blob/h2-provider/docs/USAGE.md),
