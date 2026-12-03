@@ -18,7 +18,7 @@
     <PackageVersion Include="NodaTime" Version="3.2.2" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="9.0.14" />
     <PackageVersion Include="NetTopologySuite" Version="2.6.0" />
-    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.303" />
+    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.100" />
     <!--
       EF Core's design-time packages bring Microsoft.Build.Tasks.Core 17.7.2 transitively,
       which has two high-severity advisories: GHSA-h4j7-5rxr-p4wc (patched in 17.14.8) and
