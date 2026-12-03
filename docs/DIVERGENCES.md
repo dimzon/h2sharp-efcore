@@ -16,6 +16,11 @@
 * `dotnet test --filter "Category=BlockedByPort"` — перечень дефектов порта, на которые
   провайдер подписан.
 
+Сейчас в functional-проекте провайдера `BlockedByPort`-трейтов нет: всё, что перенесено,
+зелёное (22 917 passed / 0 failed / 172 skipped). Оставшиеся ограничения — это наборы,
+исключённые из компиляции (`SpatialQueryH2GeographyTest`, `GearsOfWar*`, NodaTime/Timestamp,
+PG-расширения), и условные skip'ы внутри обычных тестов.
+
 Отдельно: по прямой просьбе пользователя движок получил `LATERAL` как одобренное
 отклонение D-057 (эталон H2 2.5 его не имеет). Теперь `H2QuerySqlGenerator`
 выпускает `CROSS JOIN LATERAL` / `LEFT JOIN LATERAL … ON TRUE` вместо отказа,

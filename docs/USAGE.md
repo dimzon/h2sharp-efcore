@@ -59,12 +59,15 @@ The provider is built for **.NET 8** and **.NET 10**, and so is the engine under
 dotnet add package H2Sharp.EntityFrameworkCore
 ```
 
-The provider sits on the engine, and the engine is a sibling checkout while it is not published
-as a package. The path to it is overridden with the `H2SharpProject` property:
+The provider sits on the published `H2Sharp` package. Building against a sibling engine
+checkout is optional and is selected with the `H2SharpProject` property:
 
 ```xml
 <ProjectReference Include="..\..\h2sharp\src\H2Sharp\H2Sharp.csproj" />
 ```
+
+The released lines at the time of writing are `H2Sharp` `0.1.44-alpha.2` and the provider
+`9.0.12-alpha.12`.
 
 ## Opening a connection
 
@@ -369,35 +372,32 @@ that declared the engine's abilities would be describing a database that does no
 
 ## What does not work yet
 
-The engine is a port in work, and the provider is written for H2 2.5 rather than for the port as
-it stands. The things that wait for the engine:
+The compiled provider suite is green on the current engine: **22 917 passed / 0 failed /
+172 skipped** on `net9.0` and `net10.0`. The skips are upstream EF Core skips and documented
+H2 limitations inside otherwise-running tests.
 
-   | What | What happens |
-   |---|---|
-| `OVER` | window functions |
-| `COMMENT ON` | `COMMENT ON TABLE …` |
-| large objects | `ValueLob.copyToResult: lob storage is not ported` — the storage of a large object is in the port (`ValueLob`, `LobData`, MVStore); the copy from the storage into the result is not, so a column asked for as `clob` cannot be read back |
-| a file database | `Not ported yet: Engine.openSession: persistent databases need the file store` — the store itself is in the port and its format is compatible with H2 2.5, but a session does not open a file database |
+What remains outside the compiled suite are the tests that need a kind H2 2.5 does not have:
 
-The full list, with what each of them costs, is in
+| Suite | Why it is not compiled |
+|---|---|
+| `SpatialQueryH2GeographyTest` | H2 has GEOMETRY but no geography type or spheroid semantics |
+| `NodaTimeQueryH2Test`, `TimestampQueryTest` | PostgreSQL range types, `RangeAgg`, range distance |
+| `GearsOfWar*` | Npgsql/PostGIS-shaped model and functions |
+| `FullTextSearch*`, `FuzzyStringMatch*`, `Trigrams*` | PostgreSQL extensions with no H2 equivalent |
+
+The full list, with the exact reason for each, is in
 [docs/DIVERGENCES.md](DIVERGENCES.md).
 
 ## Building and testing
 
-The engine is a sibling checkout; the path is overridden with the `H2SharpProject` property.
+The published `H2Sharp` package is used by default. To test against a sibling engine checkout,
+pass the path with `H2SharpProject`:
 
 ```bash
 dotnet build H2Sharp.EntityFrameworkCore.sln -c Release
-dotnet test H2Sharp.EntityFrameworkCore.sln -c Release --no-build
+dotnet test test/H2Sharp.EntityFrameworkCore.FunctionalTests/H2Sharp.EntityFrameworkCore.FunctionalTests.csproj \
+  -p:H2SharpProject=../h2sharp/src/H2Sharp/H2Sharp.csproj
 ```
 
-The tests come in two runs. The first is what the provider can do; the second is what the
-engine cannot do yet, and every test in it is a defect of the engine:
-
-```bash
-# green: everything that can pass does pass
-dotnet test H2Sharp.EntityFrameworkCore.sln -c Release --no-build --filter "Category!=BlockedByPort"
-
-# the port's defects, listed
-dotnet test H2Sharp.EntityFrameworkCore.sln -c Release --no-build --filter "Category=BlockedByPort"
-```
+There are no `BlockedByPort` methods left in the functional project. Suites that need kinds
+H2 does not have stay outside compilation and are listed in `DIVERGENCES.md`.

@@ -1,5 +1,16 @@
 # Roadmap — H2Sharp.EntityFrameworkCore
 
+## Состояние на 3 декабря 2026
+
+* Functional: **22 917 passed / 0 failed / 172 skipped** на `net9.0` и `net10.0`.
+* Unit 172/172, model 325/325 на обоих TFM.
+* Включены и зелёные: JsonTypes, JsonQuery/Update/Dom/String, UdfDbFunction,
+  NorthwindFunctions, NorthwindDbFunctions, BuiltInDataTypes, Citext, Spatial geometry,
+  BigInteger, Navigation, Enum.
+* Вне компиляции остались только наборы, которым нужны отсутствующие в H2 2.5 типы и
+  расширения: geography, ranges/`RangeAgg`, GearsOfWar/PostGIS-модель, full-text и trigram.
+  Точные причины — в [`DIVERGENCES.md`](DIVERGENCES.md).
+
 ## Готово
 
 * Форк EFCore.PG v9.0.5: пространство имён, сборка, пакет и точка входа переименованы
@@ -9,8 +20,10 @@
   `H2DataSource` и `H2DataSourceBuilder`. База принадлежит data source, и провайдер держит
   один на базу: `H2DataSources.GetOrCreate`.
 * Удалена поверхность PostgreSQL, которой у H2 нет: ranges и multiranges, inet/cidr/macaddr,
-  tsvector/tsquery и полнотекстовый поиск, hstore, ltree, reg\*, tid, pg_lsn, money, varbit,
-  семь геометрических типов, unsigned-типы. Перечисление — в истории коммитов.
+  tsvector/tsquery и полнотекстовый поиск, hstore, ltree, reg\*, tid, pg_lsn, varbit,
+  unsigned-типы. H2-эквиваленты добавлены отдельно: `money` → `numeric(19,4)`,
+  `citext` → `VARCHAR_IGNORECASE`, spatial — через `H2Sharp.EntityFrameworkCore.NTS` над
+  H2 `GEOMETRY`, `jsonb` → `json`.
 * Таблица store-типов — H2-овая; типы пишутся теми написаниями, которые читает парсер
   движка (`VARCHAR`, `CLOB`, `VARBINARY`, `BLOB`, `TIMESTAMP`, `TIME`, `JSON`).
 * `SerialColumn` трактуется как identity: в H2 нет псевдотипа `serial`, единственный
