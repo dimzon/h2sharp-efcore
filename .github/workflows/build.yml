@@ -46,7 +46,7 @@ jobs:
           path: h2sharp
 
       - name: Setup .NET Core SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
 
       - name: Build
         run: dotnet build --configuration ${{ matrix.config }} -p:H2SharpProject="$H2SHARP_PROJECT_PATH"
@@ -78,7 +78,7 @@ jobs:
           path: h2sharp
 
       - name: Setup .NET Core SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
 
       - name: Test with the collector of the coverage
         run: >-
