@@ -35,12 +35,12 @@ jobs:
       # package: the CI tests the two heads together. `H2SharpProject` is what switches the
       # provider from the package reference to the checkout.
       - name: Checkout the provider
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: provider
 
       - name: Checkout the engine
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: dimzon/h2sharp
           path: h2sharp
@@ -67,12 +67,12 @@ jobs:
 
     steps:
       - name: Checkout the provider
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: provider
 
       - name: Checkout the engine
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: dimzon/h2sharp
           path: h2sharp
