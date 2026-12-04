@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/h2sharp-icon-512.png" alt="H2Sharp" width="120">
+</p>
+
 # H2Sharp.EntityFrameworkCore
 
 Entity Framework Core provider for **H2Sharp** — the C# port of H2 Database 2.5.
@@ -11,8 +15,18 @@ Entity Framework Core provider for **H2Sharp** — the C# port of H2 Database 2.
 > [docs/DIVERGENCES.md](docs/DIVERGENCES.md).
 
 The provider is built for **.NET 8** and **.NET 10**; the engine under it has both as well.
-Released packages: `H2Sharp.EntityFrameworkCore` `9.0.12-alpha.13`, with
+Released packages: `H2Sharp.EntityFrameworkCore` `9.0.12-alpha.14`, with
 `H2Sharp.EntityFrameworkCore.NetTopologySuite` and `.NodaTime` of the same version.
+
+## Documentation and packages
+
+| | |
+|---|---|
+| **Documentation** | [dimzon.github.io/h2sharp-site](https://dimzon.github.io/h2sharp-site/) — the SQL reference pinned to the ported version, the .NET API and the status |
+| **This provider** | [`H2Sharp.EntityFrameworkCore`](https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore) · [`.NetTopologySuite`](https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore.NetTopologySuite) · [`.NodaTime`](https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore.NodaTime) |
+| **Engine** | [H2Sharp](https://github.com/dimzon/h2sharp) — [`H2Sharp`](https://www.nuget.org/packages/H2Sharp) |
+| **linq2db provider** | [H2Sharp.Linq2Db](https://github.com/dimzon/h2sharp-linq2db) — [`H2Sharp.Linq2Db`](https://www.nuget.org/packages/H2Sharp.Linq2Db) |
+| **Window and binary functions** | [H2Sharp.EntityFrameworkCore.Extensions](https://github.com/dimzon/h2sharp-efcore-extensions) — [`WindowFunctions`](https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore.WindowFunctions) · [`BinaryFunctions`](https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore.BinaryFunctions) |
 
 
 ## What it is
@@ -102,8 +116,15 @@ The list of what is offered and what the engine does not run yet is in
 
 ## Related projects
 
-* The engine this provider talks to: **H2Sharp**, <https://github.com/dimzon/h2sharp> — a
-  sibling checkout, `../h2sharp`.
+* The engine this provider talks to: **[H2Sharp](https://github.com/dimzon/h2sharp)** —
+  [`H2Sharp`](https://www.nuget.org/packages/H2Sharp) on NuGet.
+* The sibling provider for linq2db: **[H2Sharp.Linq2Db](https://github.com/dimzon/h2sharp-linq2db)** —
+  [`H2Sharp.Linq2Db`](https://www.nuget.org/packages/H2Sharp.Linq2Db) on NuGet.
+* Window and binary functions for this provider:
+  **[H2Sharp.EntityFrameworkCore.Extensions](https://github.com/dimzon/h2sharp-efcore-extensions)** —
+  [`WindowFunctions`](https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore.WindowFunctions)
+  and [`BinaryFunctions`](https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore.BinaryFunctions).
+* The documentation site: **[dimzon.github.io/h2sharp-site](https://dimzon.github.io/h2sharp-site/)**.
 * The provider's own documentation: [docs/DIVERGENCES.md](docs/DIVERGENCES.md) for what
   differs from EF Core and from H2, [docs/DIALECT.md](docs/DIALECT.md) for the SQL it
   generates, and [docs/ROADMAP.md](docs/ROADMAP.md) for the plan.

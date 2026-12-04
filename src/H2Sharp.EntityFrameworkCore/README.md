@@ -49,6 +49,14 @@ reasons are in
 
 Documentation: [usage guide](https://github.com/dimzon/h2sharp-efcore/blob/h2-provider/docs/USAGE.md),
 [SQL dialect](https://github.com/dimzon/h2sharp-efcore/blob/h2-provider/docs/DIALECT.md),
-[repository](https://github.com/dimzon/h2sharp-efcore).
+[repository](https://github.com/dimzon/h2sharp-efcore). The
+[documentation site](https://dimzon.github.io/h2sharp-site/) carries the SQL reference, the
+.NET API and the status.
+
+Related packages: [H2Sharp](https://www.nuget.org/packages/H2Sharp) — the engine;
+[H2Sharp.Linq2Db](https://www.nuget.org/packages/H2Sharp.Linq2Db) — the linq2db provider;
+[H2Sharp.EntityFrameworkCore.WindowFunctions](https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore.WindowFunctions)
+and [H2Sharp.EntityFrameworkCore.BinaryFunctions](https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore.BinaryFunctions) —
+window and binary functions.
 
 Licensed under the PostgreSQL License, inherited from EFCore.PG.

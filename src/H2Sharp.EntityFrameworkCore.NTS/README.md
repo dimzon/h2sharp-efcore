@@ -30,3 +30,12 @@ are not available; `DistanceKnn` answers the planar distance.
 
 The provider targets H2 2.5. Port-specific implementation gaps are tracked in
 [DIVERGENCES.md](https://github.com/dimzon/h2sharp-efcore/blob/h2-provider/docs/DIVERGENCES.md).
+
+The [documentation site](https://dimzon.github.io/h2sharp-site/) covers the SQL reference, the
+.NET API and the status. Related packages:
+[H2Sharp](https://www.nuget.org/packages/H2Sharp) — the engine;
+[H2Sharp.EntityFrameworkCore](https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore) — the
+provider this plugin extends;
+[H2Sharp.EntityFrameworkCore.WindowFunctions](https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore.WindowFunctions)
+and [H2Sharp.EntityFrameworkCore.BinaryFunctions](https://www.nuget.org/packages/H2Sharp.EntityFrameworkCore.BinaryFunctions) —
+window and binary functions.

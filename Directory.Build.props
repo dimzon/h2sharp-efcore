@@ -5,7 +5,7 @@
       the other provider, are in the engine's docs/VERSIONING.md: the number says which EF Core
       the provider is for, the suffix says that the work is not finished.
     -->
-    <Version>9.0.12-alpha.13</Version>
+    <Version>9.0.12-alpha.14</Version>
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest</AnalysisLevel>
@@ -28,8 +28,13 @@
     <Company>H2Sharp</Company>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageLicenseExpression>PostgreSQL</PackageLicenseExpression>
+    <PackageIcon>assets/h2sharp-icon-512.png</PackageIcon>
     <PackageProjectUrl>https://github.com/dimzon/h2sharp-efcore</PackageProjectUrl>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)assets\h2sharp-icon-512.png" Pack="true" PackagePath="assets\" Link="assets\h2sharp-icon-512.png" />
+  </ItemGroup>
 
   <ItemGroup>
     <Using Include="System.Diagnostics" />

@@ -66,8 +66,8 @@ checkout is optional and is selected with the `H2SharpProject` property:
 <ProjectReference Include="..\..\h2sharp\src\H2Sharp\H2Sharp.csproj" />
 ```
 
-The released lines at the time of writing are `H2Sharp` `0.1.44-alpha.2` and the provider
-`9.0.12-alpha.13`.
+The released lines at the time of writing are `H2Sharp` `0.1.45-alpha.1` and the provider
+`9.0.12-alpha.14`.
 
 ## Opening a connection
 
