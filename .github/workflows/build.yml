@@ -14,6 +14,7 @@ env:
   DOTNET_SKIP_FIRST_EXPERIENCE: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   DOTNET_NOLOGO: true
+  H2SHARP_PROJECT_PATH: ${{ github.workspace }}/h2sharp/src/H2Sharp/H2Sharp.csproj
 
 jobs:
   build:
@@ -30,9 +31,9 @@ jobs:
             config: Debug
 
     steps:
-      # The provider is built against the engine, and the engine is a sibling checkout rather
-      # than a package: it is not on nuget.org yet. The two are checked out side by side,
-      # which is the layout the provider's project reference expects.
+      # The provider is built against the engine as a sibling checkout, not as the last published
+      # package: the CI tests the two heads together. `H2SharpProject` is what switches the
+      # provider from the package reference to the checkout.
       - name: Checkout the provider
         uses: actions/checkout@v4
         with:
@@ -48,12 +49,12 @@ jobs:
         uses: actions/setup-dotnet@v4
 
       - name: Build
-        run: dotnet build --configuration ${{ matrix.config }}
+        run: dotnet build --configuration ${{ matrix.config }} -p:H2SharpProject="$H2SHARP_PROJECT_PATH"
         working-directory: provider
         shell: bash
 
       - name: Test
-        run: dotnet test --configuration ${{ matrix.config }} --no-build --logger "GitHubActions;report-warnings=false"
+        run: dotnet test --configuration ${{ matrix.config }} --no-build -p:H2SharpProject="$H2SHARP_PROJECT_PATH" --logger "GitHubActions;report-warnings=false"
         working-directory: provider
         shell: bash
 
@@ -83,6 +84,7 @@ jobs:
         run: >-
           dotnet test test/H2Sharp.EntityFrameworkCore.ModelTests
           --configuration Debug --settings coverlet.runsettings
+          -p:H2SharpProject="$H2SHARP_PROJECT_PATH"
           --collect "XPlat Code Coverage" --results-directory TestResults
         working-directory: provider
         shell: bash
